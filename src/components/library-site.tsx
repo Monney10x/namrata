@@ -5,7 +5,6 @@ import {
   Armchair,
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Cctv,
   Check,
   Clock,
@@ -148,12 +147,24 @@ export function LibrarySite() {
 
   useEffect(() => {
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    const seen = (() => {
+      try {
+        return window.sessionStorage.getItem("namrata-splash-seen") === "1";
+      } catch {
+        return false;
+      }
+    })();
+    if (reduce || seen) {
       setLoaderVisible(false);
       return;
     }
-    const slideTimer = window.setTimeout(() => setLoaderSliding(true), 1400);
-    const hideTimer = window.setTimeout(() => setLoaderVisible(false), 2150);
+    try {
+      window.sessionStorage.setItem("namrata-splash-seen", "1");
+    } catch {
+      // ignore storage quota errors
+    }
+    const slideTimer = window.setTimeout(() => setLoaderSliding(true), 420);
+    const hideTimer = window.setTimeout(() => setLoaderVisible(false), 900);
     return () => {
       window.clearTimeout(slideTimer);
       window.clearTimeout(hideTimer);
@@ -299,8 +310,8 @@ export function LibrarySite() {
         >
           <div className="flex items-center justify-between gap-3">
             <a href="#home" className="flex shrink-0 items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep shadow-xs">
-                <BookOpen className="size-4.5" aria-hidden />
+              <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-[#12110e] p-1 shadow-xs ring-1 ring-[#e5c779]/60">
+                <img src="/namrata-logo-mark.png" alt="Namrata Library logo" className="size-full object-contain" />
               </span>
               <span className="text-lg font-extrabold tracking-tight text-white">
                 {lang === "hi" ? "नम्रता" : "Namrata"}
@@ -459,6 +470,8 @@ export function LibrarySite() {
                   <img
                     src="/library/real-reception-hd.jpg"
                     alt="Namrata Study Library front reception desk in Jamui"
+                    fetchPriority="high"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -554,6 +567,7 @@ export function LibrarySite() {
                   alt="Rows of study desks inside Namrata Study Library"
                   className="h-full w-full object-cover"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               {/* Floating Dark Green & Gold Pill Tags */}
@@ -682,6 +696,7 @@ export function LibrarySite() {
                         alt={img.alt}
                         className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                         loading="lazy"
+                        decoding="async"
                       />
                     </button>
                     <div className="mt-4 flex items-end justify-between gap-4 px-1 pb-1">
@@ -1144,8 +1159,8 @@ export function LibrarySite() {
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="lg:col-span-1">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep">
-                  <BookOpen className="size-4" aria-hidden />
+                <span className="grid size-10 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 shadow-xs ring-1 ring-[#c4a35a]/45">
+                  <img src="/namrata-logo-mark.png" alt="Namrata Library logo" className="size-full object-contain" />
                 </span>
                 <span className="text-lg font-extrabold">{lang === "hi" ? "नम्रता" : "Namrata"}</span>
               </div>

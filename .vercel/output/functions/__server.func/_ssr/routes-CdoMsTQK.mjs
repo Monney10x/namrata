@@ -1,8 +1,8 @@
 import { o as __toESM } from "../_runtime.mjs";
 import { Vt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { A as Clock, B as Armchair, D as GraduationCap, E as Languages, F as BookOpen, L as ArrowUpRight, M as Check, N as Cctv, O as Droplets, R as ArrowRight, S as MapPin, V as AirVent, _ as Minus, a as Volume2, d as ShieldCheck, g as Phone, h as Plus, i as VolumeX, n as Wifi, p as Send, t as X, u as Sparkles, v as Mic, w as Lightbulb, x as Menu, y as MicOff, z as ArrowLeftRight } from "../_libs/lucide-react.mjs";
+import { A as Clock, B as Armchair, D as GraduationCap, E as Languages, L as ArrowUpRight, M as Check, N as Cctv, O as Droplets, R as ArrowRight, S as MapPin, V as AirVent, _ as Minus, a as Volume2, d as ShieldCheck, g as Phone, h as Plus, i as VolumeX, n as Wifi, p as Send, t as X, u as Sparkles, v as Mic, w as Lightbulb, x as Menu, y as MicOff, z as ArrowLeftRight } from "../_libs/lucide-react.mjs";
 import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-CV6Kgj2K.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/routes-_BtNTxqd.js
+// node_modules/.nitro/vite/services/ssr/assets/routes-CdoMsTQK.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function downsampleTo16k(input, inRate) {
@@ -1379,12 +1379,23 @@ function LibrarySite() {
 		};
 	}, []);
 	(0, import_react.useEffect)(() => {
-		if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+		const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+		const seen = (() => {
+			try {
+				return window.sessionStorage.getItem("namrata-splash-seen") === "1";
+			} catch {
+				return false;
+			}
+		})();
+		if (reduce || seen) {
 			setLoaderVisible(false);
 			return;
 		}
-		const slideTimer = window.setTimeout(() => setLoaderSliding(true), 1400);
-		const hideTimer = window.setTimeout(() => setLoaderVisible(false), 2150);
+		try {
+			window.sessionStorage.setItem("namrata-splash-seen", "1");
+		} catch {}
+		const slideTimer = window.setTimeout(() => setLoaderSliding(true), 420);
+		const hideTimer = window.setTimeout(() => setLoaderVisible(false), 900);
 		return () => {
 			window.clearTimeout(slideTimer);
 			window.clearTimeout(hideTimer);
@@ -1499,10 +1510,11 @@ function LibrarySite() {
 										href: "#home",
 										className: "flex shrink-0 items-center gap-2.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "grid size-9 place-items-center rounded-full bg-amber text-forest-deep shadow-xs",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, {
-												className: "size-4.5",
-												"aria-hidden": true
+											className: "grid size-9 place-items-center overflow-hidden rounded-full bg-[#12110e] p-1 shadow-xs ring-1 ring-[#e5c779]/60",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: "/namrata-logo-mark.png",
+												alt: "Namrata Library logo",
+												className: "size-full object-contain"
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-lg font-extrabold tracking-tight text-white",
@@ -1694,6 +1706,8 @@ function LibrarySite() {
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 													src: "/library/real-reception-hd.jpg",
 													alt: "Namrata Study Library front reception desk in Jamui",
+													fetchPriority: "high",
+													decoding: "async",
 													className: "h-full w-full object-cover"
 												})
 											}),
@@ -1821,7 +1835,8 @@ function LibrarySite() {
 											src: "/library/real-hall-hd.jpg",
 											alt: "Rows of study desks inside Namrata Study Library",
 											className: "h-full w-full object-cover",
-											loading: "lazy"
+											loading: "lazy",
+											decoding: "async"
 										})
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "mt-5 flex flex-wrap justify-center gap-2 lg:mt-4",
@@ -1978,7 +1993,8 @@ function LibrarySite() {
 													src: img.src,
 													alt: img.alt,
 													className: "aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]",
-													loading: "lazy"
+													loading: "lazy",
+													decoding: "async"
 												})
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "mt-4 flex items-end justify-between gap-4 px-1 pb-1",
@@ -2590,10 +2606,11 @@ function LibrarySite() {
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "flex items-center gap-2.5",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "grid size-9 place-items-center rounded-full bg-amber text-forest-deep",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, {
-													className: "size-4",
-													"aria-hidden": true
+												className: "grid size-10 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 shadow-xs ring-1 ring-[#c4a35a]/45",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+													src: "/namrata-logo-mark.png",
+													alt: "Namrata Library logo",
+													className: "size-full object-contain"
 												})
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-lg font-extrabold",

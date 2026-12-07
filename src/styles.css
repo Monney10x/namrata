@@ -326,11 +326,53 @@
 }
 
 .press {
-  transition: transform 150ms ease-out;
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .press:active {
   transform: scale(0.97);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes adminViewEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.admin-view-enter {
+  animation: adminViewEnter 190ms cubic-bezier(0.2, 0, 0, 1) both;
+  will-change: opacity, transform;
+}
+
+.admin-shell button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.admin-shell button,
+.admin-shell a {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .admin-view-enter {
+    animation: none;
+  }
+  .admin-shell button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .menu-panel {

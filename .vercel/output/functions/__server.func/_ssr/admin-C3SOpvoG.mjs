@@ -4,7 +4,7 @@ import { A as Clock, B as Armchair, C as LogOut, F as BookOpen, I as Bell, P as 
 import { a as sendEmailVerification, c as signInWithPopup, i as onAuthStateChanged, l as signOut, o as sendPasswordResetEmail, s as signInWithEmailAndPassword, u as updatePassword } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-CV6Kgj2K.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-NqG5KE38.js
+// node_modules/.nitro/vite/services/ssr/assets/admin-C3SOpvoG.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FirebaseErrorBoundary = class extends import_react.Component {
@@ -440,7 +440,7 @@ function normalize(raw) {
 	parsed.former = archived.filter((member) => !parsed.members.some((row) => row.id === member.id));
 	return parsed;
 }
-var SPLASH_MS = 2200;
+var SPLASH_MS = 350;
 function DeskSplash() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OrbitLoader, {
 		caption: "Admin Desk Portal",
@@ -484,6 +484,12 @@ function AdminDesk() {
 		const timer = window.setTimeout(() => setShown(true), SPLASH_MS);
 		return () => window.clearTimeout(timer);
 	}, []);
+	(0, import_react.useEffect)(() => {
+		window.scrollTo({
+			top: 0,
+			behavior: "smooth"
+		});
+	}, [view]);
 	(0, import_react.useEffect)(() => {
 		const unsub = onAuthStateChanged(auth, async (nextUser) => {
 			if (!nextUser) {
@@ -931,9 +937,9 @@ function AdminDesk() {
 			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: "/favicon.svg",
-					alt: "",
-					className: "mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(20,51,42,0.18)]"
+					src: "/namrata-logo.png",
+					alt: "Namrata Library",
+					className: "mx-auto size-24 rounded-2xl bg-[#12110e] object-cover shadow-[0_10px_28px_rgba(18,17,14,0.18)] ring-1 ring-[#c4a35a]/45"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "mt-5 text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
@@ -1135,7 +1141,7 @@ function AdminDesk() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskContext.Provider, {
 		value: configOf(data.config),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "admin-shell desk-bg min-h-svh text-[#1c1915]",
+			className: "admin-shell desk-bg min-h-svh overflow-x-hidden text-[#1c1915]",
 			children: [
 				menu ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
@@ -1148,19 +1154,33 @@ function AdminDesk() {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "grid size-9 shrink-0 place-items-center rounded-xl bg-[#e2c275]/18 text-[#ecd088] ring-1 ring-[#e2c275]/35",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "size-4.5" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "block truncate text-[16px] leading-tight font-bold tracking-tight text-[#fffdf8]",
-									children: "Namrata Library"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "block text-[12px] font-medium text-[#b2c4ae]",
-									children: "Admin Workspace"
-								})]
-							})]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 ring-1 ring-[#e5c779]/45",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: "/namrata-logo-mark.png",
+										alt: "Namrata Library",
+										className: "size-full object-contain"
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block truncate text-[16px] leading-tight font-bold tracking-tight text-[#fffdf8]",
+										children: "Namrata Library"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block text-[12px] font-medium text-[#b2c4ae]",
+										children: "Admin Workspace"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setMenu(false),
+									"aria-label": "Close menu",
+									className: "grid size-8 shrink-0 place-items-center rounded-lg text-[#c7d7c3] hover:bg-white/10 hover:text-white lg:hidden",
+									children: "✕"
+								})
+							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 							className: "admin-sidebar-nav flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5",
@@ -1226,25 +1246,25 @@ function AdminDesk() {
 					className: "lg:pl-64",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-							className: "sticky top-0 z-20 flex items-center gap-3 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8",
+							className: "sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
-									className: "rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden",
+									className: "shrink-0 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3 py-2 text-[13px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden",
 									onClick: () => setMenu((open) => !open),
 									children: "Menu"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "flex min-w-0 flex-1 max-w-xl items-center gap-2.5 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-4 py-2.5 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4.5 shrink-0 text-[#72685c]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: "flex min-w-0 flex-1 max-w-xl items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3 py-2 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12 sm:gap-2.5 sm:px-4 sm:py-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4 shrink-0 text-[#72685c] sm:size-4.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 										value: query,
 										onChange: (event) => setQuery(event.target.value),
-										placeholder: "Search by name, phone, seat no...",
-										className: "w-full bg-transparent text-[15px] text-[#161410] placeholder:text-[#867c6f] outline-none"
+										placeholder: "Search name, phone, seat...",
+										className: "min-w-0 w-full bg-transparent text-[14px] text-[#161410] placeholder:text-[#867c6f] outline-none sm:text-[15px]"
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "ml-auto flex items-center gap-2.5",
+									className: "ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 											className: "hidden items-center gap-2 px-2.5 text-[14px] font-medium text-[#4a4339] tabular-nums lg:inline-flex",
@@ -1253,17 +1273,18 @@ function AdminDesk() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											"aria-label": "Notifications",
-											className: "relative grid size-10 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]",
+											className: "relative grid size-9.5 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:size-10",
 											onClick: () => setView("notifications"),
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "size-4.5" }), expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "size-4 sm:size-4.5" }), expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-500 text-[10px] font-semibold text-white tabular-nums",
 												children: Math.min(expiring.length, 9)
 											}) : null]
 										}),
 										view === "trash" ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
+											"aria-label": "Recycle Bin",
 											onClick: () => setView("trash"),
-											className: "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]",
+											className: "relative inline-flex h-9.5 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-2.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:h-10 sm:px-3.5",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-4 text-[#5a5247]" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -1289,152 +1310,155 @@ function AdminDesk() {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, { className: "size-3.5" }), item.label]
 							}, item.id))
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-							className: "mx-auto max-w-[1380px] space-y-6 p-4 sm:p-6 lg:p-8",
-							children: [
-								adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd5c4] bg-[#fffdf8] px-5 py-3.5 text-sm shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-[#1c1915]",
-										children: [
-											"Open Settings to activate your custom ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-semibold",
-												children: "Admin ID and Password"
-											}),
-											"."
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setView("settings"),
-										className: "rounded-xl bg-[#1d321b] px-3.5 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
-										children: "Open Settings"
-									})]
-								}) : null,
-								view === "guide" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Guide, { onOpen: setView }) : null,
-								view === "dashboard" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dashboard, {
-									active,
-									expiring,
-									expired,
-									pending,
-									payments: data.payments,
-									books,
-									seats: filled,
-									onRemind: remind,
-									onRenew: (member) => {
-										setRenewId(member.id);
-										setView("members");
-									},
-									onVerify: verify,
-									onView: setView,
-									onOpenShift: (next) => {
-										setSeatShift(next);
-										setView("seats");
-									},
-									members: data.members
-								}) : null,
-								view === "members" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Members, {
-									members: data.members,
-									query: q,
-									payments: data.payments,
-									onAdd: (member, payment) => {
-										commit((current) => ({
-											...current,
-											members: [member, ...current.members],
-											payments: payment ? [payment, ...current.payments] : current.payments
-										}), payment ? `${member.name} added · ${payment.status === "Pending" ? `Pending ${rupee(payment.amount)}` : `${rupee(payment.amount)} ${payment.mode}`}` : `${member.name} added on seat ${member.seat}`);
-										if (payment?.status === "Confirmed") setSlip(slipOf(member, payment));
-									},
-									onRemove: removeMember,
-									onRenew: renew,
-									renewId,
-									onReceipt: (member, payment) => setSlip(slipOf(member, payment)),
-									former: data.former ?? [],
-									onRemoveFormer: removeFormer,
-									onClearFormer: clearFormer
-								}) : null,
-								view === "seats" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Seats, {
-									members: data.members,
-									payments: data.payments,
-									shift: seatShift,
-									onShiftChange: setSeatShift,
-									onMove: moveSeat,
-									onSave: saveStudent
-								}) : null,
-								view === "shifts" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shifts, {
-									members: data.members,
-									onOpenShift: (next) => {
-										setSeatShift(next);
-										setView("seats");
-									}
-								}) : null,
-								view === "payments" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Payments, {
-									payments: data.payments,
-									books,
-									onVerify: verify,
-									onRemove: removePayment,
-									onCash: (payment) => {
-										commit((current) => ({
-											...current,
-											payments: [payment, ...current.payments]
-										}), `${payment.mode} ${rupee(payment.amount)} recorded for ${payment.name}`);
-										const member = data.members.find((item) => payFor(item, payment));
-										if (payment.status === "Confirmed" && member) setSlip(slipOf(member, payment));
-									}
-								}) : null,
-								view === "renewals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Renewals, {
-									expiring,
-									expired,
-									former: data.former ?? [],
-									onRemind: remind,
-									onRenew: (member) => {
-										setRenewId(member.id);
-										setView("members");
-									}
-								}) : null,
-								view === "notifications" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, {
-									expiring,
-									expired,
-									pending,
-									onRemind: remind,
-									onVerify: verify
-								}) : null,
-								view === "whatsapp" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WhatsApp, {
-									members: [...data.members].sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry)),
-									text: waText,
-									onText: setWaText,
-									onSend: (member) => remind(member, waText)
-								}) : null,
-								view === "reports" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Reports, {
-									books,
-									members: data.members,
-									seats: filled
-								}) : null,
-								view === "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsView, {
-									currentUser: user,
-									adminUsers,
-									onRefreshAdmins: async () => {
-										const rows = await listAdminUsers();
-										setAdminUsers(rows);
-										setAdminUsersLoaded(true);
-									},
-									onNotify: note,
-									onSave: (config) => {
-										commit((current) => ({
-											...current,
-											config: {
-												...config,
-												at: Date.now()
-											}
-										}), "Settings save ho gayi. Dono phone par yeh lagegi.");
-									}
-								}) : null,
-								view === "trash" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecycleBin, {
-									items: data.trash ?? [],
-									onRestore: restoreTrash,
-									onPurge: purgeTrash
-								}) : null
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+							className: "mx-auto max-w-[1380px] p-4 sm:p-6 lg:p-8",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "admin-view-enter space-y-6",
+								children: [
+									adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd5c4] bg-[#fffdf8] px-5 py-3.5 text-sm shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[#1c1915]",
+											children: [
+												"Open Settings to activate your custom ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "font-semibold",
+													children: "Admin ID and Password"
+												}),
+												"."
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setView("settings"),
+											className: "rounded-xl bg-[#1d321b] px-3.5 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
+											children: "Open Settings"
+										})]
+									}) : null,
+									view === "guide" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Guide, { onOpen: setView }) : null,
+									view === "dashboard" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dashboard, {
+										active,
+										expiring,
+										expired,
+										pending,
+										payments: data.payments,
+										books,
+										seats: filled,
+										onRemind: remind,
+										onRenew: (member) => {
+											setRenewId(member.id);
+											setView("members");
+										},
+										onVerify: verify,
+										onView: setView,
+										onOpenShift: (next) => {
+											setSeatShift(next);
+											setView("seats");
+										},
+										members: data.members
+									}) : null,
+									view === "members" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Members, {
+										members: data.members,
+										query: q,
+										payments: data.payments,
+										onAdd: (member, payment) => {
+											commit((current) => ({
+												...current,
+												members: [member, ...current.members],
+												payments: payment ? [payment, ...current.payments] : current.payments
+											}), payment ? `${member.name} added · ${payment.status === "Pending" ? `Pending ${rupee(payment.amount)}` : `${rupee(payment.amount)} ${payment.mode}`}` : `${member.name} added on seat ${member.seat}`);
+											if (payment?.status === "Confirmed") setSlip(slipOf(member, payment));
+										},
+										onRemove: removeMember,
+										onRenew: renew,
+										renewId,
+										onReceipt: (member, payment) => setSlip(slipOf(member, payment)),
+										former: data.former ?? [],
+										onRemoveFormer: removeFormer,
+										onClearFormer: clearFormer
+									}) : null,
+									view === "seats" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Seats, {
+										members: data.members,
+										payments: data.payments,
+										shift: seatShift,
+										onShiftChange: setSeatShift,
+										onMove: moveSeat,
+										onSave: saveStudent
+									}) : null,
+									view === "shifts" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shifts, {
+										members: data.members,
+										onOpenShift: (next) => {
+											setSeatShift(next);
+											setView("seats");
+										}
+									}) : null,
+									view === "payments" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Payments, {
+										payments: data.payments,
+										books,
+										onVerify: verify,
+										onRemove: removePayment,
+										onCash: (payment) => {
+											commit((current) => ({
+												...current,
+												payments: [payment, ...current.payments]
+											}), `${payment.mode} ${rupee(payment.amount)} recorded for ${payment.name}`);
+											const member = data.members.find((item) => payFor(item, payment));
+											if (payment.status === "Confirmed" && member) setSlip(slipOf(member, payment));
+										}
+									}) : null,
+									view === "renewals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Renewals, {
+										expiring,
+										expired,
+										former: data.former ?? [],
+										onRemind: remind,
+										onRenew: (member) => {
+											setRenewId(member.id);
+											setView("members");
+										}
+									}) : null,
+									view === "notifications" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, {
+										expiring,
+										expired,
+										pending,
+										onRemind: remind,
+										onVerify: verify
+									}) : null,
+									view === "whatsapp" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WhatsApp, {
+										members: [...data.members].sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry)),
+										text: waText,
+										onText: setWaText,
+										onSend: (member) => remind(member, waText)
+									}) : null,
+									view === "reports" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Reports, {
+										books,
+										members: data.members,
+										seats: filled
+									}) : null,
+									view === "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsView, {
+										currentUser: user,
+										adminUsers,
+										onRefreshAdmins: async () => {
+											const rows = await listAdminUsers();
+											setAdminUsers(rows);
+											setAdminUsersLoaded(true);
+										},
+										onNotify: note,
+										onSave: (config) => {
+											commit((current) => ({
+												...current,
+												config: {
+													...config,
+													at: Date.now()
+												}
+											}), "Settings save ho gayi. Dono phone par yeh lagegi.");
+										}
+									}) : null,
+									view === "trash" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecycleBin, {
+										items: data.trash ?? [],
+										onRestore: restoreTrash,
+										onPurge: purgeTrash
+									}) : null
+								]
+							}, view)
 						})
 					]
 				}),
@@ -1457,12 +1481,12 @@ function Guide({ onOpen }) {
 		"1 महीना (या प्लान) पूरा होते ही छात्र अपने-आप Expired हो जाता है और उसकी सीट गोल्ड (Held) रंग में दिखती है।",
 		"छात्र को Delete करने से उसका पुराना पेमेंट नहीं हटता — Total Collection कम करने के लिए Payments टैब से एंट्री Delete करें।",
 		"Renew / Edit करने से केवल तारीख (Start / Expiry) आगे बढ़ती है; नई फीस अलग से Payments टैब में जोड़ें।",
-		"Settings से बनाई गई हर Admin ID को पूरा अधिकार (Add, Edit, Verify, Delete) मिलता है — पासवर्ड केवल भरोसेमंद व्यक्ति को दें।"
+		"ऊपर दिए Search बॉक्स से किसी भी छात्र को नाम, फोन नंबर या सीट नंबर से तुरंत खोज सकते हैं।"
 	] : [
 		"Students automatically turn Expired after their plan end date; their seat stays held in Gold until reassigned or deleted.",
 		"Deleting a student does NOT erase past payments — delete entries inside the Payments tab to adjust Total Collection.",
 		"Renew / Edit updates membership dates back to Active; always add the new fee separately in the Payments tab.",
-		"Every Admin ID created in Settings has full access (add, edit, verify, and delete) — share login details only with trusted staff."
+		"Use the top Search bar anytime to quickly find any student by name, phone number, or seat number."
 	];
 	const steps = isHi ? [
 		{
@@ -1527,7 +1551,17 @@ function Guide({ onOpen }) {
 			]
 		},
 		{
-			title: "7. WhatsApp रिमाइंडर",
+			title: "7. नोटिफिकेशन और क्विक सर्च (Notifications)",
+			icon: Bell,
+			view: "notifications",
+			lines: [
+				"अगले 7 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
+				"यहीं से एक क्लिक में WhatsApp रिमाइंडर भेजें या Pending पेमेंट Verify करें।",
+				"ऊपर दाईं ओर घंटी (Bell) आइकन पर लाल नंबर आने वाले एक्सपायरी छात्रों की गिनती दिखाता है।"
+			]
+		},
+		{
+			title: "8. WhatsApp रिमाइंडर",
 			icon: MessageCircle,
 			view: "whatsapp",
 			lines: [
@@ -1537,29 +1571,19 @@ function Guide({ onOpen }) {
 			]
 		},
 		{
-			title: "8. मासिक रिपोर्ट्स (PDF & Excel)",
+			title: "9. मासिक रिपोर्ट्स (PDF & Excel)",
 			icon: Wallet,
 			view: "reports",
 			lines: ["Reports में किसी भी महीने को चुनकर उस महीने के सभी एडमिशन और कलेक्शन देखें।", "एक क्लिक में पूरा रजिस्टर PDF या Excel (CSV) फ़ाइल के रूप में डाउनलोड करें।"]
 		},
 		{
-			title: "9. रीसायकल बिन और पुराने छात्र (Bin & Archive)",
+			title: "10. रीसायकल बिन और पुराने छात्र (Bin & Archive)",
 			icon: Trash2,
 			view: "trash",
 			lines: [
 				"छात्र या पेमेंट Delete करने पर उसकी सीट तुरंत खाली हो जाती है और रिकॉर्ड 30 दिन तक Bin में सुरक्षित रहता है।",
 				"ऊपर दाईं ओर Bin बटन से किसी भी रिकॉर्ड को Restore (वापस) कर सकते हैं या Delete Forever से हमेशा के लिए हटा सकते हैं।",
 				"Student Admission पेज के नीचे Past & Former Students से भी एक-एक Delete या Clear All करके हमेशा के लिए हटाया जा सकता है।"
-			]
-		},
-		{
-			title: "10. एडमिन लॉगिन और सुरक्षा नियम (Settings)",
-			icon: Settings,
-			view: "settings",
-			lines: [
-				"सभी डेटा Firebase Firestore में रियल-टाइम सेव और सिंक होता है — रिफ्रेश या दूसरे फ़ोन पर भी सुरक्षित रहता है।",
-				"डिफ़ॉल्ट मालिक लॉगिन Google (monney10x@gmail.com) है। Settings से आप कस्टम Admin ID और पासवर्ड भी बना/हटा सकते हैं।",
-				"हर अधिकृत Admin ID को Add, Edit, Verify और Delete का पूरा अधिकार है। साझा डिवाइस पर काम खत्म होने के बाद Sign out ज़रूर करें।"
 			]
 		}
 	] : [
@@ -1625,7 +1649,17 @@ function Guide({ onOpen }) {
 			]
 		},
 		{
-			title: "7. WhatsApp Reminders",
+			title: "7. Notifications & Alerts",
+			icon: Bell,
+			view: "notifications",
+			lines: [
+				"See students expiring within 7 days, already expired memberships, and pending payments in one place.",
+				"Send a WhatsApp reminder or Verify a pending payment directly from the list.",
+				"The red badge on the top-right Bell icon shows how many memberships are expiring soon."
+			]
+		},
+		{
+			title: "8. WhatsApp Reminders",
 			icon: MessageCircle,
 			view: "whatsapp",
 			lines: [
@@ -1635,29 +1669,19 @@ function Guide({ onOpen }) {
 			]
 		},
 		{
-			title: "8. Monthly Reports (PDF & Excel)",
+			title: "9. Monthly Reports (PDF & Excel)",
 			icon: Wallet,
 			view: "reports",
 			lines: ["Select any month in Reports to view all admissions and collections for that period.", "Download the monthly admission register as PDF or Excel (CSV) in one click."]
 		},
 		{
-			title: "9. Recycle Bin & Past Students",
+			title: "10. Recycle Bin & Past Students",
 			icon: Trash2,
 			view: "trash",
 			lines: [
 				"Deleting a student immediately frees their seat and keeps the record safe in Bin for 30 days.",
 				"Open Bin from the top-right bar to Restore any item, or click Delete Forever to erase it permanently.",
 				"You can also remove archived records directly under Past & Former Students on the Student Admission page (Delete or Clear All)."
-			]
-		},
-		{
-			title: "10. Admin Login & Security Rules",
-			icon: Settings,
-			view: "settings",
-			lines: [
-				"All data syncs live with Firebase Firestore across authorized devices — safe after refresh or logout.",
-				"Default owner login is Google Sign-In (monney10x@gmail.com). Custom Admin IDs & passwords can be managed in Settings.",
-				"Every authorized Admin ID currently has full access (add, edit, verify, delete). Always Sign out on shared computers."
 			]
 		}
 	];
@@ -1681,7 +1705,7 @@ function Guide({ onOpen }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-2 text-[14.5px] leading-relaxed text-[#d7e3d4]",
-								children: isHi ? "यह एडमिन पैनल सभी अधिकृत डिवाइस पर रियल-टाइम सिंक होता है। छात्र, सीट या पेमेंट का हर बदलाव तुरंत Firebase में सेव होता है।" : "This workspace stays synced across all authorized admin devices in real time. Every student, seat, and payment change is saved directly to Firebase."
+								children: isHi ? "यह एडमिन पैनल सभी अधिकृत डिवाइस पर रियल-टाइम सिंक होता है। छात्र, सीट या पेमेंट का हर बदलाव तुरंत सुरक्षित सेव होता है।" : "This workspace stays synced across all authorized admin devices in real time. Every student, seat, and payment update is saved automatically."
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -1750,24 +1774,24 @@ function Guide({ onOpen }) {
 }
 function Stat({ label, value, hint, tone: _tone }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "flex flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6",
+		className: "flex min-w-0 flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between gap-2",
+				className: "flex items-start justify-between gap-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[14.5px] font-semibold text-[#4c453c]",
+					className: "text-[13px] leading-snug font-semibold text-[#4c453c] sm:text-[14.5px]",
 					children: label
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "grid size-8 shrink-0 place-items-center rounded-xl bg-[#f3ede2] text-[#2a4427]",
+					className: "grid size-7 shrink-0 place-items-center rounded-lg bg-[#f3ede2] text-[#2a4427] sm:size-8 sm:rounded-xl",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatIcon, { label })
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-3.5 text-[34px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums",
+				className: "mt-3 truncate text-[25px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums sm:mt-3.5 sm:text-[34px]",
 				children: value
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2.5 text-[13px] font-medium text-[#665e53]",
+				className: "mt-2 text-[12px] font-medium text-[#665e53] sm:mt-2.5 sm:text-[13px]",
 				children: hint
 			})
 		]
@@ -1905,20 +1929,20 @@ function Dashboard(props) {
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-				className: "relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-6 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8",
+				className: "relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-4 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#e5c779]/10 blur-3xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center",
+					className: "relative grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-6",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[14.5px] font-medium tracking-[0.01em] text-[#c7d7c3]",
+							className: "text-[13.5px] font-medium tracking-[0.01em] text-[#c7d7c3] sm:text-[14.5px]",
 							children: "Total Collection"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-2 text-[44px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]",
+							className: "mt-2 text-[36px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]",
 							children: rupee(props.books.total)
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "mt-3.5 text-[15px] text-[#dde7da]",
+							className: "mt-3 text-[13.5px] leading-relaxed text-[#dde7da] sm:mt-3.5 sm:text-[15px]",
 							children: [
 								"This month ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -1927,7 +1951,7 @@ function Dashboard(props) {
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									"aria-hidden": "true",
-									className: "mx-2.5 opacity-50",
+									className: "mx-2 opacity-50 sm:mx-2.5",
 									children: "·"
 								}),
 								"Pending ",
@@ -1939,56 +1963,56 @@ function Dashboard(props) {
 							]
 						})
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-3 divide-x divide-white/14 rounded-2xl border !border-white/14 bg-white/[0.07] py-4 text-left backdrop-blur-xs",
+						className: "grid grid-cols-3 divide-x divide-white/14 rounded-xl border !border-white/14 bg-white/[0.07] py-3 text-left backdrop-blur-xs sm:rounded-2xl sm:py-4",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 sm:px-5",
+								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[13px] font-medium text-[#c7d7c3]",
+										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "Cash"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]",
+										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.cash)
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-[12px] text-[#b1c4ad] tabular-nums",
+										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
 										children: [props.books.cashCount, " confirmed"]
 									})
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 sm:px-5",
+								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[13px] font-medium text-[#c7d7c3]",
+										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "UPI"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]",
+										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.upi)
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-[12px] text-[#b1c4ad] tabular-nums",
+										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
 										children: [props.books.upiCount, " confirmed"]
 									})
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 sm:px-5",
+								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-[13px] font-medium text-[#c7d7c3]",
+										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "Pending"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1.5 text-[21px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:text-[24px]",
+										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.pendingAmount)
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-[12px] text-[#b1c4ad] tabular-nums",
-										children: [props.books.pendingCount, " unconfirmed"]
+										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
+										children: [props.books.pendingCount, " pending"]
 									})
 								]
 							})
@@ -2005,7 +2029,7 @@ function Dashboard(props) {
 							className: "text-[15px] font-semibold text-[#474037]",
 							children: "Library Overview"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "grid gap-4 sm:grid-cols-2 xl:grid-cols-4",
+							className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
 									label: "Total Members",
@@ -2058,7 +2082,7 @@ function Dashboard(props) {
 							className: "text-[15px] font-semibold text-[#474037]",
 							children: "Collection Breakdown"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "grid gap-4 sm:grid-cols-2 xl:grid-cols-4",
+							className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
 									label: "Cash Collected",
@@ -3139,10 +3163,10 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 							children: "Select any seat to view student details, edit profiles, or assign a member."
 						})] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums",
+						className: "flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-2",
+								className: "inline-flex items-center gap-1.5 sm:gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
 									shift,
@@ -3155,11 +3179,11 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								"aria-hidden": "true",
-								className: "text-[#cfc5b5]",
+								className: "hidden text-[#cfc5b5] sm:inline",
 								children: "·"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-2",
+								className: "inline-flex items-center gap-1.5 sm:gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#d4ab4e]" }),
 									"Expired ",
@@ -3171,11 +3195,11 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								"aria-hidden": "true",
-								className: "text-[#cfc5b5]",
+								className: "hidden text-[#cfc5b5] sm:inline",
 								children: "·"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-2",
+								className: "inline-flex items-center gap-1.5 sm:gap-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }),
 									"Available ",
@@ -3526,7 +3550,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 						]
 					}) : null,
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10",
+						className: "grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10",
 						children: Array.from({ length: SEATS }, (_, index) => {
 							const seat = index + 1;
 							const member = sitting.get(seat) ?? waiting.get(seat);
@@ -3536,7 +3560,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 								type: "button",
 								onClick: () => openSeat(seat),
 								title: member ? member.name : "Available",
-								className: `flex min-h-[4.9rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all ${parkedSeat ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]" : member ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]" : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"} ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`,
+								className: `flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${parkedSeat ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]" : member ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]" : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"} ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`,
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: `size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}` }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -3650,10 +3674,10 @@ function Shifts({ members, onOpenShift }) {
 					children: "Live seat occupancy across all 4 daily shifts. Click any shift to open its seat map."
 				})] })]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums",
+				className: "flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "inline-flex items-center gap-2",
+						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
 							"Total Occupied ",
@@ -3665,11 +3689,11 @@ function Shifts({ members, onOpenShift }) {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-hidden": "true",
-						className: "text-[#cfc5b5]",
+						className: "hidden text-[#cfc5b5] sm:inline",
 						children: "·"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "inline-flex items-center gap-2",
+						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#d4ab4e]" }),
 							"Expired ",
@@ -3681,11 +3705,11 @@ function Shifts({ members, onOpenShift }) {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-hidden": "true",
-						className: "text-[#cfc5b5]",
+						className: "hidden text-[#cfc5b5] sm:inline",
 						children: "·"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "inline-flex items-center gap-2",
+						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }),
 							"Available ",
@@ -4337,17 +4361,26 @@ function Receipt({ slip, onClose }) {
 			className: "w-full max-w-sm rounded-2xl bg-[#fffdf8] p-5 text-[#1a1814] shadow-xl",
 			onClick: (event) => event.stopPropagation(),
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[11px] tracking-[0.22em] text-[#c4a35a]",
-					children: "NAMRATA STUDY LIBRARY"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "mt-1 text-2xl font-semibold",
-					children: "Receipt"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "text-xs text-slate-500",
-					children: [slip.no, " · Jamui"]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: "/namrata-icon.png",
+						alt: "Namrata Library",
+						className: "size-11 shrink-0 rounded-xl object-cover ring-1 ring-[#c4a35a]/40"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] font-semibold tracking-[0.2em] text-[#8a6624]",
+							children: "NAMRATA STUDY LIBRARY"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-xl leading-tight font-bold",
+							children: "Fee Receipt"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-[#6b6256] tabular-nums",
+							children: [slip.no, " · Jamui"]
+						})
+					] })]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
 					className: "mt-4 space-y-1.5 text-sm",

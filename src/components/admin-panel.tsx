@@ -457,7 +457,7 @@ function mergeDesk(local: Data, remote: Data): Data {
   };
 }
 
-const SPLASH_MS = 2200;
+const SPLASH_MS = 350;
 
 function DeskSplash() {
   return <OrbitLoader caption="Admin Desk Portal" label="Loading" />;
@@ -510,6 +510,10 @@ function AdminDesk() {
     const timer = window.setTimeout(() => setShown(true), SPLASH_MS);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [view]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -1004,7 +1008,11 @@ function AdminDesk() {
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" />
         <div className="relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]">
-          <img src="/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(20,51,42,0.18)]" />
+          <img
+            src="/namrata-logo.png"
+            alt="Namrata Library"
+            className="mx-auto size-24 rounded-2xl bg-[#12110e] object-cover shadow-[0_10px_28px_rgba(18,17,14,0.18)] ring-1 ring-[#c4a35a]/45"
+          />
           <p className="mt-5 text-[11px] font-semibold tracking-[0.26em] text-[#14332a]">NAMRATA STUDY LIBRARY</p>
           <h1
             className="mt-2 text-3xl font-semibold text-[#1a1814]"
@@ -1173,7 +1181,7 @@ function AdminDesk() {
 
   return (
     <DeskContext.Provider value={configOf(data.config)}>
-    <div className="admin-shell desk-bg min-h-svh text-[#1c1915]">
+    <div className="admin-shell desk-bg min-h-svh overflow-x-hidden text-[#1c1915]">
       {menu ? (
         <button
           type="button"
@@ -1184,13 +1192,21 @@ function AdminDesk() {
       ) : null}
       <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`}>
         <div className="flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e2c275]/18 text-[#ecd088] ring-1 ring-[#e2c275]/35">
-            <BookOpen className="size-4.5" />
+          <span className="grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 ring-1 ring-[#e5c779]/45">
+            <img src="/namrata-logo-mark.png" alt="Namrata Library" className="size-full object-contain" />
           </span>
-          <span className="min-w-0">
+          <span className="min-w-0 flex-1">
             <span className="block truncate text-[16px] leading-tight font-bold tracking-tight text-[#fffdf8]">Namrata Library</span>
             <span className="block text-[12px] font-medium text-[#b2c4ae]">Admin Workspace</span>
           </span>
+          <button
+            type="button"
+            onClick={() => setMenu(false)}
+            aria-label="Close menu"
+            className="grid size-8 shrink-0 place-items-center rounded-lg text-[#c7d7c3] hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            ✕
+          </button>
         </div>
         <nav className="admin-sidebar-nav flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
           {NAV.map((item) => {
@@ -1242,24 +1258,24 @@ function AdminDesk() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8">
           <button
             type="button"
-            className="rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden"
+            className="shrink-0 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3 py-2 text-[13px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden"
             onClick={() => setMenu((open) => !open)}
           >
             Menu
           </button>
-          <label className="flex min-w-0 flex-1 max-w-xl items-center gap-2.5 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-4 py-2.5 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12">
-            <Search className="size-4.5 shrink-0 text-[#72685c]" />
+          <label className="flex min-w-0 flex-1 max-w-xl items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3 py-2 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12 sm:gap-2.5 sm:px-4 sm:py-2.5">
+            <Search className="size-4 shrink-0 text-[#72685c] sm:size-4.5" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by name, phone, seat no..."
-              className="w-full bg-transparent text-[15px] text-[#161410] placeholder:text-[#867c6f] outline-none"
+              placeholder="Search name, phone, seat..."
+              className="min-w-0 w-full bg-transparent text-[14px] text-[#161410] placeholder:text-[#867c6f] outline-none sm:text-[15px]"
             />
           </label>
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <span className="hidden items-center gap-2 px-2.5 text-[14px] font-medium text-[#4a4339] tabular-nums lg:inline-flex">
               <Calendar className="size-4 text-[#8a6624]" />
               {today}
@@ -1267,10 +1283,10 @@ function AdminDesk() {
             <button
               type="button"
               aria-label="Notifications"
-              className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]"
+              className="relative grid size-9.5 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:size-10"
               onClick={() => setView("notifications")}
             >
-              <Bell className="size-4.5" />
+              <Bell className="size-4 sm:size-4.5" />
               {expiring.length > 0 ? (
                 <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-500 text-[10px] font-semibold text-white tabular-nums">
                   {Math.min(expiring.length, 9)}
@@ -1280,8 +1296,9 @@ function AdminDesk() {
             {view === "trash" ? null : (
               <button
                 type="button"
+                aria-label="Recycle Bin"
                 onClick={() => setView("trash")}
-                className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]"
+                className="relative inline-flex h-9.5 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-2.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:h-10 sm:px-3.5"
               >
                 <Trash2 className="size-4 text-[#5a5247]" />
                 <span className="hidden sm:inline">Bin</span>
@@ -1312,7 +1329,8 @@ function AdminDesk() {
           ))}
         </div>
 
-        <main className="mx-auto max-w-[1380px] space-y-6 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto max-w-[1380px] p-4 sm:p-6 lg:p-8">
+          <div key={view} className="admin-view-enter space-y-6">
           {adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd5c4] bg-[#fffdf8] px-5 py-3.5 text-sm shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
               <p className="text-[#1c1915]">
@@ -1452,6 +1470,7 @@ function AdminDesk() {
             />
           ) : null}
           {view === "trash" ? <RecycleBin items={data.trash ?? []} onRestore={restoreTrash} onPurge={purgeTrash} /> : null}
+          </div>
         </main>
       </div>
       {toast ? <p className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-[#162816] px-4 py-2.5 text-sm font-medium text-[#fffdf8] shadow-lg ring-1 ring-white/15">{toast}</p> : null}
@@ -1790,17 +1809,17 @@ function Stat({
   tone?: string;
 }) {
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[14.5px] font-semibold text-[#4c453c]">{label}</p>
-        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[#f3ede2] text-[#2a4427]">
+    <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[13px] leading-snug font-semibold text-[#4c453c] sm:text-[14.5px]">{label}</p>
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#f3ede2] text-[#2a4427] sm:size-8 sm:rounded-xl">
           <StatIcon label={label} />
         </span>
       </div>
-      <p className="mt-3.5 text-[34px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums">
+      <p className="mt-3 truncate text-[25px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums sm:mt-3.5 sm:text-[34px]">
         {value}
       </p>
-      <p className="mt-2.5 text-[13px] font-medium text-[#665e53]">{hint}</p>
+      <p className="mt-2 text-[12px] font-medium text-[#665e53] sm:mt-2.5 sm:text-[13px]">{hint}</p>
     </article>
   );
 }
@@ -1956,41 +1975,41 @@ function Dashboard(props: {
         </button>
       </div>
 
-      <article className="relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-6 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8">
+      <article className="relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-4 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#e5c779]/10 blur-3xl" />
-        <div className="relative grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <div className="relative grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-6">
           <div>
-            <p className="text-[14.5px] font-medium tracking-[0.01em] text-[#c7d7c3]">Total Collection</p>
-            <p className="mt-2 text-[44px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]">
+            <p className="text-[13.5px] font-medium tracking-[0.01em] text-[#c7d7c3] sm:text-[14.5px]">Total Collection</p>
+            <p className="mt-2 text-[36px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]">
               {rupee(props.books.total)}
             </p>
-            <p className="mt-3.5 text-[15px] text-[#dde7da]">
+            <p className="mt-3 text-[13.5px] leading-relaxed text-[#dde7da] sm:mt-3.5 sm:text-[15px]">
               This month <span className="font-semibold text-[#fffdf8] tabular-nums">{rupee(props.books.monthTotal)}</span>
-              <span aria-hidden="true" className="mx-2.5 opacity-50">·</span>
+              <span aria-hidden="true" className="mx-2 opacity-50 sm:mx-2.5">·</span>
               Pending <span className="font-semibold text-[#f5d484] tabular-nums">{rupee(props.books.pendingAmount)}</span> excluded from total
             </p>
           </div>
-          <div className="grid grid-cols-3 divide-x divide-white/14 rounded-2xl border !border-white/14 bg-white/[0.07] py-4 text-left backdrop-blur-xs">
-            <div className="px-4 sm:px-5">
-              <p className="text-[13px] font-medium text-[#c7d7c3]">Cash</p>
-              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]">
+          <div className="grid grid-cols-3 divide-x divide-white/14 rounded-xl border !border-white/14 bg-white/[0.07] py-3 text-left backdrop-blur-xs sm:rounded-2xl sm:py-4">
+            <div className="min-w-0 px-2.5 sm:px-5">
+              <p className="text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]">Cash</p>
+              <p className="mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]">
                 {rupee(props.books.cash)}
               </p>
-              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.cashCount} confirmed</p>
+              <p className="mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]">{props.books.cashCount} confirmed</p>
             </div>
-            <div className="px-4 sm:px-5">
-              <p className="text-[13px] font-medium text-[#c7d7c3]">UPI</p>
-              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]">
+            <div className="min-w-0 px-2.5 sm:px-5">
+              <p className="text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]">UPI</p>
+              <p className="mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]">
                 {rupee(props.books.upi)}
               </p>
-              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.upiCount} confirmed</p>
+              <p className="mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]">{props.books.upiCount} confirmed</p>
             </div>
-            <div className="px-4 sm:px-5">
-              <p className="text-[13px] font-medium text-[#c7d7c3]">Pending</p>
-              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:text-[24px]">
+            <div className="min-w-0 px-2.5 sm:px-5">
+              <p className="text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]">Pending</p>
+              <p className="mt-1 truncate text-[16px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:mt-1.5 sm:text-[24px]">
                 {rupee(props.books.pendingAmount)}
               </p>
-              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.pendingCount} unconfirmed</p>
+              <p className="mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]">{props.books.pendingCount} pending</p>
             </div>
           </div>
         </div>
@@ -1999,7 +2018,7 @@ function Dashboard(props: {
       <div className="space-y-5">
         <div className="space-y-3">
           <h2 className="text-[15px] font-semibold text-[#474037]">Library Overview</h2>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat label="Total Members" value={String(totalMembersCount)} hint="Active students" />
             <Stat label="Total Seats" value={String(SEATS)} hint="In each of the 4 shifts" />
             <Stat label="Expiring in 7 Days" value={String(props.expiring.length)} hint="Need renewal soon" />
@@ -2025,7 +2044,7 @@ function Dashboard(props: {
 
         <div className="space-y-3">
           <h2 className="text-[15px] font-semibold text-[#474037]">Collection Breakdown</h2>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat label="Cash Collected" value={rupee(props.books.cash)} hint={`${props.books.cashCount} confirmed`} />
             <Stat label="UPI Collected" value={rupee(props.books.upi)} hint={`${props.books.upiCount} confirmed`} />
             <Stat label="Overall Collected" value={rupee(props.books.total)} hint="Cash + UPI, real records" />
@@ -2902,18 +2921,18 @@ function Seats({
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums">
-              <span className="inline-flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
                 <span className="size-2.5 rounded-sm bg-[#b93848]" />
                 {shift} Occupied <strong className="font-bold text-[#14120e]">{full}</strong>
               </span>
-              <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
-              <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
                 <span className="size-2.5 rounded-sm bg-[#d4ab4e]" />
                 Expired <strong className="font-bold text-[#14120e]">{parked}</strong>
               </span>
-              <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
-              <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
+              <span className="inline-flex items-center gap-1.5 sm:gap-2">
                 <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" />
                 Available <strong className="font-bold text-[#14120e]">{empty}</strong>
               </span>
@@ -3104,7 +3123,7 @@ function Seats({
           </button>
         </form>
       ) : null}
-      <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10">
         {Array.from({ length: SEATS }, (_, index) => {
           const seat = index + 1;
           const member = sitting.get(seat) ?? waiting.get(seat);
@@ -3116,7 +3135,7 @@ function Seats({
               type="button"
               onClick={() => openSeat(seat)}
               title={member ? member.name : "Available"}
-              className={`flex min-h-[4.9rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all ${
+              className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${
                 parkedSeat
                   ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]"
                   : member
@@ -3223,18 +3242,18 @@ function Shifts({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums">
-          <span className="inline-flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]">
+          <span className="inline-flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 rounded-sm bg-[#b93848]" />
             Total Occupied <strong className="font-bold text-[#14120e]">{totals.occupied}</strong>
           </span>
-          <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
-          <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
+          <span className="inline-flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 rounded-sm bg-[#d4ab4e]" />
             Expired <strong className="font-bold text-[#14120e]">{totals.expired}</strong>
           </span>
-          <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
-          <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
+          <span className="inline-flex items-center gap-1.5 sm:gap-2">
             <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" />
             Available <strong className="font-bold text-[#14120e]">{totals.available}</strong>
           </span>
@@ -3665,9 +3684,14 @@ function Receipt({ slip, onClose }: { slip: Slip; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-[#1d321b]/45 p-3 sm:place-items-center" onClick={onClose}>
       <article className="w-full max-w-sm rounded-2xl bg-[#fffdf8] p-5 text-[#1a1814] shadow-xl" onClick={(event) => event.stopPropagation()}>
-        <p className="text-[11px] tracking-[0.22em] text-[#c4a35a]">NAMRATA STUDY LIBRARY</p>
-        <h2 className="mt-1 text-2xl font-semibold">Receipt</h2>
-        <p className="text-xs text-slate-500">{slip.no} · Jamui</p>
+        <div className="flex items-center gap-3">
+          <img src="/namrata-icon.png" alt="Namrata Library" className="size-11 shrink-0 rounded-xl object-cover ring-1 ring-[#c4a35a]/40" />
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#8a6624]">NAMRATA STUDY LIBRARY</p>
+            <h2 className="text-xl leading-tight font-bold">Fee Receipt</h2>
+            <p className="text-xs text-[#6b6256] tabular-nums">{slip.no} · Jamui</p>
+          </div>
+        </div>
         <dl className="mt-4 space-y-1.5 text-sm">
           <div className="flex justify-between gap-3"><dt>Name</dt><dd className="font-medium">{slip.name}</dd></div>
           <div className="flex justify-between gap-3"><dt>Phone</dt><dd>{slip.phone}</dd></div>
