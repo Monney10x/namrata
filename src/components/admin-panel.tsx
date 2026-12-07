@@ -635,6 +635,7 @@ function AdminDesk() {
     if (!ready || !isAdmin || !user) return;
     if (skipSave.current) {
       skipSave.current = false;
+      fromServer.current = false;
       return;
     }
     if (fromServer.current) {
@@ -665,6 +666,7 @@ function AdminDesk() {
   function commit(recipe: (current: Data) => Data, message?: string) {
     const next = recipe(dataRef.current);
     dataRef.current = next;
+    fromServer.current = false;
     dirty.current = true;
     setData(next);
     if (message) {
@@ -2939,6 +2941,9 @@ function SettingsView({
 }) {
   const saved = useDesk();
   const [form, setForm] = useState(saved);
+  useEffect(() => {
+    setForm(saved);
+  }, [saved]);
   const [newAdminId, setNewAdminId] = useState("");
   const [newAdminPass, setNewAdminPass] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
