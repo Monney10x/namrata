@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Namrata Study Library",
+      "hasCanvas": false,
+      "bodyTextLen": 3099,
+      "bodyTextHash": "adc534a77afbc690c17e76047de60ac1ffa1f00cb1f7898ffe22d69b1a8ec9b1",
+      "bodyTextPrefix": "Namrata Study Library Home The hall Facilities Gallery Seats Wri",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Namrata Study Library",
+      "hasCanvas": false,
+      "bodyTextLen": 3036,
+      "bodyTextHash": "b272765d8d6fb5107ccbdb5e2f0f21b4c501d65c01dd20b73a8dc608c2b2afc5",
+      "bodyTextPrefix": "Namrata Study Library Home The hall Facilities Gallery Seats Wri",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Namrata Study Library",
+      "hasCanvas": false,
+      "bodyTextLen": 3217,
+      "bodyTextHash": "9557ae98b00e66dc2e2c3b44217457af2d8fbfd8fb556897dd2b2ed112398404",
+      "bodyTextPrefix": "Namrata Study Library Home The hall Facilities Gallery Seats Wri",
+      "horizontalOverflow": false,
+      "consoleErrors": [
+        "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <Suspense fallback={null}>\n      <MatchImpl routeId=\"/\">\n        <MatchView router={{...}} match={{id:\"//\",ssr:true, ...}}>\n          <CatchBoundary getResetKey={function getResetKey} errorComponent={function AppErrorComponent} ...>\n            <MatchInnerImpl match={{id:\"//\",ssr:true, ...}}>\n              <Lazy>\n                <Home>\n                  <LibrarySite>\n                    <div className=\"min-h-svh ...\">\n                      <div>\n                      <header>\n                      <main>\n                        <section>\n                        <section>\n                        <section>\n                        <section>\n                        <section>\n                        <section>\n                        <section>\n                        <section id=\"contact\" className=\"mx-auto gr...\">\n                          <div>\n                          <form onSubmit={function submit} className=\"reveal rou...\" style={{...}}>\n                            <h3>\n                            <p>\n                            <label className=\"mt-4 block...\">\n                              <input\n                                className=\"mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3\"\n                                value=\"\"\n                                onChange={function onChange}\n                                autoComplete=\"name\"\n                                required={true}\n-                               style={{caret-color:\"transparent\"}}\n                              >\n                            <label className=\"mt-3 block...\">\n                              <input\n                                className=\"mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3\"\n                                value=\"\"\n                                onChange={function onChange}\n                                inputMode=\"numeric\"\n                                autoComplete=\"tel\"\n                                placeholder=\"10-digit number\"\n                                required={true}\n-                               style={{caret-color:\"transparent\"}}\n                              >\n                            <label>\n                            <label>\n                            <label className=\"mt-3 block...\">\n                              <textarea\n                                className=\"mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3\"\n                                rows={3}\n                                value=\"\"\n                                onChange={function onChange}\n-                               style={{caret-color:\"transparent\"}}\n                              >\n                            ...\n                      ...\n"
+      ],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Namrata Study Library",
+      "hasCanvas": false,
+      "bodyTextLen": 3154,
+      "bodyTextHash": "6d310fff6b72d9dd23a18393729c73caf3e121d39fb524523399df1ba3baf943",
+      "bodyTextPrefix": "Namrata Study Library Home The hall Facilities Gallery Seats Wri",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
