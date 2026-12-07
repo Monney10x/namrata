@@ -51,17 +51,17 @@ type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 const SEATS = 100;
 
 const SHIFTS: { id: Shift; time: string; bar: string }[] = [
-  { id: "Morning", time: "6:00 am – 12:00 pm", bar: "bg-[#2a4427]" },
-  { id: "Afternoon", time: "12:00 pm – 6:00 pm", bar: "bg-[#3f623b]" },
-  { id: "Evening", time: "6:00 pm – 9:00 pm", bar: "bg-[#c4a35a]" },
+  { id: "Morning", time: "6:00 am – 11:00 am", bar: "bg-[#2a4427]" },
+  { id: "Afternoon", time: "11:00 am – 4:00 pm", bar: "bg-[#3f623b]" },
+  { id: "Evening", time: "4:00 pm – 9:00 pm", bar: "bg-[#c4a35a]" },
   { id: "Night", time: "9:00 pm – 6:00 am", bar: "bg-[#8a6624]" },
 ];
 
 const PLANS: { id: string; label: string; time: string; shifts: Shift[] }[] = [
-  { id: "Morning", label: "Morning shift", time: "6:00 am – 12:00 pm", shifts: ["Morning"] },
-  { id: "Afternoon", label: "Afternoon shift", time: "12:00 pm – 6:00 pm", shifts: ["Afternoon"] },
-  { id: "Evening", label: "Evening shift", time: "6:00 pm – 9:00 pm", shifts: ["Evening"] },
-  { id: "12", label: "12 hour shift", time: "6:00 am – 6:00 pm", shifts: ["Morning", "Afternoon"] },
+  { id: "Morning", label: "Morning shift", time: "6:00 am – 11:00 am", shifts: ["Morning"] },
+  { id: "Afternoon", label: "Afternoon shift", time: "11:00 am – 4:00 pm", shifts: ["Afternoon"] },
+  { id: "Evening", label: "Evening shift", time: "4:00 pm – 9:00 pm", shifts: ["Evening"] },
+  { id: "12", label: "10 hour shift", time: "6:00 am – 4:00 pm", shifts: ["Morning", "Afternoon"] },
   { id: "15", label: "15 hour shift", time: "6:00 am – 9:00 pm", shifts: ["Morning", "Afternoon", "Evening"] },
   { id: "All", label: "All shift", time: "24 hours", shifts: ["Morning", "Afternoon", "Evening", "Night"] },
 ];
@@ -90,6 +90,13 @@ function defaultConfig(): DeskConfig {
   };
 }
 
+const LEGACY_SHIFT_TIMES: Record<string, string> = {
+  "6:00 am – 12:00 pm": "6:00 am – 11:00 am",
+  "12:00 pm – 6:00 pm": "11:00 am – 4:00 pm",
+  "6:00 pm – 9:00 pm": "4:00 pm – 9:00 pm",
+  "6:00 am – 6:00 pm": "6:00 am – 4:00 pm",
+};
+
 function configOf(raw?: DeskConfig): DeskConfig {
   const base = defaultConfig();
   if (!raw) return base;
@@ -99,12 +106,20 @@ function configOf(raw?: DeskConfig): DeskConfig {
     place: raw.place?.trim() || base.place,
     shifts: base.shifts.map((shift) => {
       const hit = raw.shifts?.find((item) => item.id === shift.id);
-      return { id: shift.id, label: hit?.label?.trim() || shift.label, time: hit?.time?.trim() || shift.time };
+      const rawTime = hit?.time?.trim() || "";
+      const time = (rawTime && LEGACY_SHIFT_TIMES[rawTime]) || rawTime || shift.time;
+      return { id: shift.id, label: hit?.label?.trim() || shift.label, time };
     }),
     plans: base.plans.map((plan) => {
       const hit = raw.plans?.find((item) => item.id === plan.id);
       const shifts = (hit?.shifts ?? plan.shifts).filter((id): id is Shift => base.shifts.some((shift) => shift.id === id));
-      return { id: plan.id, label: hit?.label?.trim() || plan.label, time: hit?.time?.trim() || plan.time, shifts: shifts.length ? shifts : plan.shifts };
+      const rawTime = hit?.time?.trim() || "";
+      const time = (rawTime && LEGACY_SHIFT_TIMES[rawTime]) || rawTime || plan.time;
+      const rawLabel = hit?.label?.trim() || "";
+      const label = plan.id === "12" && rawTime === "6:00 am – 6:00 pm" && rawLabel === "12 hour shift"
+        ? plan.label
+        : rawLabel || plan.label;
+      return { id: plan.id, label, time, shifts: shifts.length ? shifts : plan.shifts };
     }),
   };
 }
@@ -869,10 +884,10 @@ function AdminDesk() {
 
   const expiring = data.members.filter((member) => {
     const left = daysLeft(member.expiry);
-    return left > 0 && left <= 7;
+    return left > 0 && left <= 3;
   });
   const expired = data.members.filter((member) => !stillIn(member.expiry));
-  const active = data.members.filter((member) => daysLeft(member.expiry) > 7).length;
+  const active = data.members.filter((member) => daysLeft(member.expiry) > 3).length;
   const pending = data.payments.filter((payment) => payment.status === "Pending");
   const books = useMemo(() => booksOf(data.payments), [data.payments]);
   const filled = useMemo(() => {
@@ -1528,7 +1543,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           lines: [
             "हर शिफ्ट में 100 अलग सीटें होती हैं: हरा (Open) = खाली, लाल = भरी हुई (Active), गोल्ड = एक्सपायर (Held)।",
             "किसी भी सीट पर क्लिक करके छात्र की पूरी जानकारी देखें, एडिट करें, सीट/शिफ्ट बदलें या Renew Plan करें।",
-            "प्लान में Morning, Afternoon, Evening, Night, 12-घंटे, 15-घंटे या All shifts चुना जा सकता है।",
+            "प्लान में Morning, Afternoon, Evening, Night, 10-घंटे, 15-घंटे या All shifts चुना जा सकता है।",
           ],
         },
         {
@@ -1536,8 +1551,8 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           icon: Clock,
           view: "shifts",
           lines: [
-            "Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm",
-            "Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am",
+            "Morning: 6:00 am – 11:00 am · Afternoon: 11:00 am – 4:00 pm",
+            "Evening: 4:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am",
             "चारों शिफ्ट का रिकॉर्ड अलग-अलग चलता है। किसी भी शिफ्ट कार्ड पर क्लिक करके उसकी सीटें तुरंत खोलें।",
           ],
         },
@@ -1557,7 +1572,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           view: "renewals",
           lines: [
             "एक्सपायरी तारीख निकलते ही छात्र अपने-आप Expired सूची में चला जाता है (मैनुअल बदलने की ज़रूरत नहीं)।",
-            "एक्सपायरी से 7 दिन पहले छात्र Expiring Soon और Notifications में दिखने लगता है।",
+            "एक्सपायरी से 3 दिन पहले छात्र Expiring Soon और Notifications में दिखने लगता है।",
             "दोबारा फीस मिलने पर Edit / Renew Plan से तारीख आगे बढ़ाएं और नई फीस Payments टैब में दर्ज करें।",
           ],
         },
@@ -1566,7 +1581,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           icon: Bell,
           view: "notifications",
           lines: [
-            "अगले 7 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
+            "अगले 3 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
             "यहीं से एक क्लिक में WhatsApp रिमाइंडर भेजें या Pending पेमेंट Verify करें।",
             "ऊपर दाईं ओर घंटी (Bell) आइकन पर लाल नंबर आने वाले एक्सपायरी छात्रों की गिनती दिखाता है।",
           ],
@@ -1630,7 +1645,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           lines: [
             "Each shift has its own 100-seat map: Green (Open) = available, Red = occupied (Active), Gold = expired hold.",
             "Click any seat to view full student details, edit profile, switch seat/shift, or renew their plan.",
-            "Plans support Morning, Afternoon, Evening, Night, 12-hour, 15-hour, or All shifts.",
+            "Plans support Morning, Afternoon, Evening, Night, 10-hour, 15-hour, or All shifts.",
           ],
         },
         {
@@ -1638,8 +1653,8 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           icon: Clock,
           view: "shifts",
           lines: [
-            "Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm.",
-            "Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am.",
+            "Morning: 6:00 am – 11:00 am · Afternoon: 11:00 am – 4:00 pm.",
+            "Evening: 4:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am.",
             "All four shifts are tracked independently. Click any shift card to open its live seat map.",
           ],
         },
@@ -1659,7 +1674,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           view: "renewals",
           lines: [
             "Memberships automatically move to Expired once their end date passes (no manual action required).",
-            "Students within 7 days of expiry appear in Expiring Soon and Notifications.",
+            "Students within 3 days of expiry appear in Expiring Soon and Notifications.",
             "When a student pays again, update dates via Edit / Renew Plan and record the new fee in Payments.",
           ],
         },
@@ -1668,7 +1683,7 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           icon: Bell,
           view: "notifications",
           lines: [
-            "See students expiring within 7 days, already expired memberships, and pending payments in one place.",
+            "See students expiring within 3 days, already expired memberships, and pending payments in one place.",
             "Send a WhatsApp reminder or Verify a pending payment directly from the list.",
             "The red badge on the top-right Bell icon shows how many memberships are expiring soon.",
           ],
@@ -2021,7 +2036,7 @@ function Dashboard(props: {
           <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat label="Total Members" value={String(totalMembersCount)} hint="Active students" />
             <Stat label="Total Seats" value={String(SEATS)} hint="In each of the 4 shifts" />
-            <Stat label="Expiring in 7 Days" value={String(props.expiring.length)} hint="Need renewal soon" />
+            <Stat label="Expiring in 3 Days" value={String(props.expiring.length)} hint="Need renewal soon" />
             <Stat label="Expired Members" value={String(props.expired.length)} hint="Membership expired" />
           </section>
         </div>
@@ -2054,9 +2069,9 @@ function Dashboard(props: {
       </div>
 
       <section className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Membership Expiring Soon (Next 7 Days)" action="View All" onAction={() => props.onView("renewals")}>
+        <Panel title="Membership Expiring Soon (Next 3 Days)" action="View All" onAction={() => props.onView("renewals")}>
           {props.expiring.length === 0 ? (
-            <p className="py-4 text-[13.5px] text-[#7c7367]">No memberships expiring in the next 7 days.</p>
+            <p className="py-4 text-[13.5px] text-[#7c7367]">No memberships expiring in the next 3 days.</p>
           ) : (
             <ul className="divide-y divide-[#efe9de] text-sm">
               {props.expiring.slice(0, 5).map((member) => (
@@ -3346,7 +3361,7 @@ function Renewals({
     <div className="grid gap-3 xl:grid-cols-2">
       <Panel title="Expiring soon">
         <ul className="space-y-2 text-sm">
-          {expiring.length === 0 ? <li className="text-slate-500">No memberships expiring in the next 7 days.</li> : null}
+          {expiring.length === 0 ? <li className="text-slate-500">No memberships expiring in the next 3 days.</li> : null}
           {expiring.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
               <span>{member.name} · {placeText(member)} · {daysLeft(member.expiry)} days</span>
@@ -3395,12 +3410,12 @@ function Notifications({
       <h2 className="text-lg font-semibold">Notifications</h2>
       {empty ? (
         <p className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500">
-          No alerts right now. Upcoming renewals (within 7 days), expired memberships, and pending payments will appear here.
+          No alerts right now. Upcoming renewals (within 3 days), expired memberships, and pending payments will appear here.
         </p>
       ) : null}
       {expiring.length > 0 ? (
         <div className="rounded-2xl border border-amber-200 bg-white p-4">
-          <h3 className="font-semibold">Expiring within 7 days</h3>
+          <h3 className="font-semibold">Expiring within 3 days</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {expiring.map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
@@ -3462,7 +3477,7 @@ function WhatsApp({
         {members.length === 0 ? <li className="text-slate-500">Add members first to send WhatsApp reminders.</li> : null}
         {members.map((member) => {
           const left = daysLeft(member.expiry);
-          const tag = left <= 0 ? "Expired" : left <= 7 ? `${left} days left` : "Active";
+          const tag = left <= 0 ? "Expired" : left <= 3 ? `${left} days left` : "Active";
           return (
             <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <span>
@@ -3622,7 +3637,7 @@ function Reports({
         <Stat label="UPI" value={rupee(books.upi)} hint={`${books.upiCount} payments`} tone="bg-white" />
         <Stat label="Still pending" value={rupee(books.pendingAmount)} hint={`${books.pendingCount} not in the total`} tone="bg-white" />
         <Stat label="Members on roll" value={String(members.length)} hint="Saved on this desk" tone="bg-white" />
-        <Stat label="Morning fill" value={`${seats.Morning}/${SEATS}`} hint="6:00 am – 12:00 pm" tone="bg-white" />
+        <Stat label="Morning fill" value={`${seats.Morning}/${SEATS}`} hint="6:00 am – 11:00 am" tone="bg-white" />
         <Stat label="Night fill" value={`${seats.Night}/${SEATS}`} hint="9:00 pm – 6:00 am" tone="bg-white" />
       </div>
     </section>

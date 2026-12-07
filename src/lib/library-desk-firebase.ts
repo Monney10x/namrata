@@ -119,17 +119,17 @@ const DEFAULT_PHONE = "9341377075";
 const DEFAULT_PLACE = "Near MBS Mall, Jhajha Bus Stand, Jamui, Bihar";
 
 const DEFAULT_SHIFTS: { id: Shift; label: string; time: string }[] = [
-  { id: "Morning", label: "Morning shift", time: "6:00 am – 12:00 pm" },
-  { id: "Afternoon", label: "Afternoon shift", time: "12:00 pm – 6:00 pm" },
-  { id: "Evening", label: "Evening shift", time: "6:00 pm – 9:00 pm" },
+  { id: "Morning", label: "Morning shift", time: "6:00 am – 11:00 am" },
+  { id: "Afternoon", label: "Afternoon shift", time: "11:00 am – 4:00 pm" },
+  { id: "Evening", label: "Evening shift", time: "4:00 pm – 9:00 pm" },
   { id: "Night", label: "Night shift", time: "9:00 pm – 6:00 am" },
 ];
 
 const DEFAULT_PLANS: { id: string; label: string; time: string; shifts: Shift[] }[] = [
-  { id: "Morning", label: "Morning shift", time: "6:00 am – 12:00 pm", shifts: ["Morning"] },
-  { id: "Afternoon", label: "Afternoon shift", time: "12:00 pm – 6:00 pm", shifts: ["Afternoon"] },
-  { id: "Evening", label: "Evening shift", time: "6:00 pm – 9:00 pm", shifts: ["Evening"] },
-  { id: "12", label: "12 hour shift", time: "6:00 am – 6:00 pm", shifts: ["Morning", "Afternoon"] },
+  { id: "Morning", label: "Morning shift", time: "6:00 am – 11:00 am", shifts: ["Morning"] },
+  { id: "Afternoon", label: "Afternoon shift", time: "11:00 am – 4:00 pm", shifts: ["Afternoon"] },
+  { id: "Evening", label: "Evening shift", time: "4:00 pm – 9:00 pm", shifts: ["Evening"] },
+  { id: "12", label: "10 hour shift", time: "6:00 am – 4:00 pm", shifts: ["Morning", "Afternoon"] },
   { id: "15", label: "15 hour shift", time: "6:00 am – 9:00 pm", shifts: ["Morning", "Afternoon", "Evening"] },
   { id: "All", label: "All shift", time: "24 hours", shifts: ["Morning", "Afternoon", "Evening", "Night"] },
 ];

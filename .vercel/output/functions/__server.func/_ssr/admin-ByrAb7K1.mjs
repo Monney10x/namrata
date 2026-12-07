@@ -3,8 +3,8 @@ import { Vt as require_react, b as require_jsx_runtime, v as Link } from "../_li
 import { A as Clock, B as Armchair, C as LogOut, F as BookOpen, I as Bell, P as Calendar, T as LayoutDashboard, b as MessageCircle, f as Settings, h as Plus, j as CircleHelp, k as CreditCard, l as Trash2, m as Search, o as Users, r as Wallet, s as UserRound } from "../_libs/lucide-react.mjs";
 import { a as sendEmailVerification, c as signInWithPopup, i as onAuthStateChanged, l as signOut, o as sendPasswordResetEmail, s as signInWithEmailAndPassword, u as updatePassword } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
-import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-CV6Kgj2K.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-C3SOpvoG.js
+import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-DagC4ohZ.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/admin-ByrAb7K1.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FirebaseErrorBoundary = class extends import_react.Component {
@@ -56,17 +56,17 @@ var SEATS = 100;
 var SHIFTS = [
 	{
 		id: "Morning",
-		time: "6:00 am – 12:00 pm",
+		time: "6:00 am – 11:00 am",
 		bar: "bg-[#2a4427]"
 	},
 	{
 		id: "Afternoon",
-		time: "12:00 pm – 6:00 pm",
+		time: "11:00 am – 4:00 pm",
 		bar: "bg-[#3f623b]"
 	},
 	{
 		id: "Evening",
-		time: "6:00 pm – 9:00 pm",
+		time: "4:00 pm – 9:00 pm",
 		bar: "bg-[#c4a35a]"
 	},
 	{
@@ -79,25 +79,25 @@ var PLANS = [
 	{
 		id: "Morning",
 		label: "Morning shift",
-		time: "6:00 am – 12:00 pm",
+		time: "6:00 am – 11:00 am",
 		shifts: ["Morning"]
 	},
 	{
 		id: "Afternoon",
 		label: "Afternoon shift",
-		time: "12:00 pm – 6:00 pm",
+		time: "11:00 am – 4:00 pm",
 		shifts: ["Afternoon"]
 	},
 	{
 		id: "Evening",
 		label: "Evening shift",
-		time: "6:00 pm – 9:00 pm",
+		time: "4:00 pm – 9:00 pm",
 		shifts: ["Evening"]
 	},
 	{
 		id: "12",
-		label: "12 hour shift",
-		time: "6:00 am – 6:00 pm",
+		label: "10 hour shift",
+		time: "6:00 am – 4:00 pm",
 		shifts: ["Morning", "Afternoon"]
 	},
 	{
@@ -164,6 +164,12 @@ function defaultConfig() {
 		}))
 	};
 }
+var LEGACY_SHIFT_TIMES = {
+	"6:00 am – 12:00 pm": "6:00 am – 11:00 am",
+	"12:00 pm – 6:00 pm": "11:00 am – 4:00 pm",
+	"6:00 pm – 9:00 pm": "4:00 pm – 9:00 pm",
+	"6:00 am – 6:00 pm": "6:00 am – 4:00 pm"
+};
 function configOf(raw) {
 	const base = defaultConfig();
 	if (!raw) return base;
@@ -173,19 +179,25 @@ function configOf(raw) {
 		place: raw.place?.trim() || base.place,
 		shifts: base.shifts.map((shift) => {
 			const hit = raw.shifts?.find((item) => item.id === shift.id);
+			const rawTime = hit?.time?.trim() || "";
+			const time = rawTime && LEGACY_SHIFT_TIMES[rawTime] || rawTime || shift.time;
 			return {
 				id: shift.id,
 				label: hit?.label?.trim() || shift.label,
-				time: hit?.time?.trim() || shift.time
+				time
 			};
 		}),
 		plans: base.plans.map((plan) => {
 			const hit = raw.plans?.find((item) => item.id === plan.id);
 			const shifts = (hit?.shifts ?? plan.shifts).filter((id) => base.shifts.some((shift) => shift.id === id));
+			const rawTime = hit?.time?.trim() || "";
+			const time = rawTime && LEGACY_SHIFT_TIMES[rawTime] || rawTime || plan.time;
+			const rawLabel = hit?.label?.trim() || "";
+			const label = plan.id === "12" && rawTime === "6:00 am – 6:00 pm" && rawLabel === "12 hour shift" ? plan.label : rawLabel || plan.label;
 			return {
 				id: plan.id,
-				label: hit?.label?.trim() || plan.label,
-				time: hit?.time?.trim() || plan.time,
+				label,
+				time,
 				shifts: shifts.length ? shifts : plan.shifts
 			};
 		})
@@ -809,10 +821,10 @@ function AdminDesk() {
 	}, [data.members, q]);
 	const expiring = data.members.filter((member) => {
 		const left = daysLeft(member.expiry);
-		return left > 0 && left <= 7;
+		return left > 0 && left <= 3;
 	});
 	const expired = data.members.filter((member) => !stillIn(member.expiry));
-	const active = data.members.filter((member) => daysLeft(member.expiry) > 7).length;
+	const active = data.members.filter((member) => daysLeft(member.expiry) > 3).length;
 	const pending = data.payments.filter((payment) => payment.status === "Pending");
 	const books = (0, import_react.useMemo)(() => booksOf(data.payments), [data.payments]);
 	const filled = (0, import_react.useMemo)(() => {
@@ -1517,7 +1529,7 @@ function Guide({ onOpen }) {
 			lines: [
 				"हर शिफ्ट में 100 अलग सीटें होती हैं: हरा (Open) = खाली, लाल = भरी हुई (Active), गोल्ड = एक्सपायर (Held)।",
 				"किसी भी सीट पर क्लिक करके छात्र की पूरी जानकारी देखें, एडिट करें, सीट/शिफ्ट बदलें या Renew Plan करें।",
-				"प्लान में Morning, Afternoon, Evening, Night, 12-घंटे, 15-घंटे या All shifts चुना जा सकता है।"
+				"प्लान में Morning, Afternoon, Evening, Night, 10-घंटे, 15-घंटे या All shifts चुना जा सकता है।"
 			]
 		},
 		{
@@ -1525,8 +1537,8 @@ function Guide({ onOpen }) {
 			icon: Clock,
 			view: "shifts",
 			lines: [
-				"Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm",
-				"Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am",
+				"Morning: 6:00 am – 11:00 am · Afternoon: 11:00 am – 4:00 pm",
+				"Evening: 4:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am",
 				"चारों शिफ्ट का रिकॉर्ड अलग-अलग चलता है। किसी भी शिफ्ट कार्ड पर क्लिक करके उसकी सीटें तुरंत खोलें।"
 			]
 		},
@@ -1546,7 +1558,7 @@ function Guide({ onOpen }) {
 			view: "renewals",
 			lines: [
 				"एक्सपायरी तारीख निकलते ही छात्र अपने-आप Expired सूची में चला जाता है (मैनुअल बदलने की ज़रूरत नहीं)।",
-				"एक्सपायरी से 7 दिन पहले छात्र Expiring Soon और Notifications में दिखने लगता है।",
+				"एक्सपायरी से 3 दिन पहले छात्र Expiring Soon और Notifications में दिखने लगता है।",
 				"दोबारा फीस मिलने पर Edit / Renew Plan से तारीख आगे बढ़ाएं और नई फीस Payments टैब में दर्ज करें।"
 			]
 		},
@@ -1555,7 +1567,7 @@ function Guide({ onOpen }) {
 			icon: Bell,
 			view: "notifications",
 			lines: [
-				"अगले 7 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
+				"अगले 3 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
 				"यहीं से एक क्लिक में WhatsApp रिमाइंडर भेजें या Pending पेमेंट Verify करें।",
 				"ऊपर दाईं ओर घंटी (Bell) आइकन पर लाल नंबर आने वाले एक्सपायरी छात्रों की गिनती दिखाता है।"
 			]
@@ -1615,7 +1627,7 @@ function Guide({ onOpen }) {
 			lines: [
 				"Each shift has its own 100-seat map: Green (Open) = available, Red = occupied (Active), Gold = expired hold.",
 				"Click any seat to view full student details, edit profile, switch seat/shift, or renew their plan.",
-				"Plans support Morning, Afternoon, Evening, Night, 12-hour, 15-hour, or All shifts."
+				"Plans support Morning, Afternoon, Evening, Night, 10-hour, 15-hour, or All shifts."
 			]
 		},
 		{
@@ -1623,8 +1635,8 @@ function Guide({ onOpen }) {
 			icon: Clock,
 			view: "shifts",
 			lines: [
-				"Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm.",
-				"Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am.",
+				"Morning: 6:00 am – 11:00 am · Afternoon: 11:00 am – 4:00 pm.",
+				"Evening: 4:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am.",
 				"All four shifts are tracked independently. Click any shift card to open its live seat map."
 			]
 		},
@@ -1644,7 +1656,7 @@ function Guide({ onOpen }) {
 			view: "renewals",
 			lines: [
 				"Memberships automatically move to Expired once their end date passes (no manual action required).",
-				"Students within 7 days of expiry appear in Expiring Soon and Notifications.",
+				"Students within 3 days of expiry appear in Expiring Soon and Notifications.",
 				"When a student pays again, update dates via Edit / Renew Plan and record the new fee in Payments."
 			]
 		},
@@ -1653,7 +1665,7 @@ function Guide({ onOpen }) {
 			icon: Bell,
 			view: "notifications",
 			lines: [
-				"See students expiring within 7 days, already expired memberships, and pending payments in one place.",
+				"See students expiring within 3 days, already expired memberships, and pending payments in one place.",
 				"Send a WhatsApp reminder or Verify a pending payment directly from the list.",
 				"The red badge on the top-right Bell icon shows how many memberships are expiring soon."
 			]
@@ -2042,7 +2054,7 @@ function Dashboard(props) {
 									hint: "In each of the 4 shifts"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
-									label: "Expiring in 7 Days",
+									label: "Expiring in 3 Days",
 									value: String(props.expiring.length),
 									hint: "Need renewal soon"
 								}),
@@ -2112,12 +2124,12 @@ function Dashboard(props) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "grid gap-4 xl:grid-cols-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
-					title: "Membership Expiring Soon (Next 7 Days)",
+					title: "Membership Expiring Soon (Next 3 Days)",
 					action: "View All",
 					onAction: () => props.onView("renewals"),
 					children: props.expiring.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "py-4 text-[13.5px] text-[#7c7367]",
-						children: "No memberships expiring in the next 7 days."
+						children: "No memberships expiring in the next 3 days."
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 						className: "divide-y divide-[#efe9de] text-sm",
 						children: props.expiring.slice(0, 5).map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
@@ -3866,7 +3878,7 @@ function Renewals({ expiring, expired, former, onRemind, onRenew }) {
 				className: "space-y-2 text-sm",
 				children: [expiring.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
 					className: "text-slate-500",
-					children: "No memberships expiring in the next 7 days."
+					children: "No memberships expiring in the next 3 days."
 				}) : null, expiring.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 					className: "flex items-center justify-between gap-2 border-b border-slate-100 py-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
@@ -3938,13 +3950,13 @@ function Notifications({ expiring, expired, pending, onRemind, onVerify }) {
 			}),
 			empty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500",
-				children: "No alerts right now. Upcoming renewals (within 7 days), expired memberships, and pending payments will appear here."
+				children: "No alerts right now. Upcoming renewals (within 3 days), expired memberships, and pending payments will appear here."
 			}) : null,
 			expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "rounded-2xl border border-amber-200 bg-white p-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 					className: "font-semibold",
-					children: "Expiring within 7 days"
+					children: "Expiring within 3 days"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 					className: "mt-3 space-y-2 text-sm",
 					children: expiring.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
@@ -4036,7 +4048,7 @@ function WhatsApp({ members, text, onText, onSend }) {
 					children: "Add members first to send WhatsApp reminders."
 				}) : null, members.map((member) => {
 					const left = daysLeft(member.expiry);
-					const tag = left <= 0 ? "Expired" : left <= 7 ? `${left} days left` : "Active";
+					const tag = left <= 0 ? "Expired" : left <= 3 ? `${left} days left` : "Active";
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -4277,7 +4289,7 @@ function Reports({ members, books, seats }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
 					label: "Morning fill",
 					value: `${seats.Morning}/${SEATS}`,
-					hint: "6:00 am – 12:00 pm",
+					hint: "6:00 am – 11:00 am",
 					tone: "bg-white"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {

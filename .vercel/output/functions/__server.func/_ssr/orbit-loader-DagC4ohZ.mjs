@@ -4,7 +4,7 @@ import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from ".
 import { l as signOut, n as createUserWithEmailAndPassword, r as getAuth, s as signInWithEmailAndPassword, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { a as limit, c as setDoc, d as collection, f as doc, i as getDocs, l as updateDoc, m as serverTimestamp, n as getDoc, o as onSnapshot, p as getFirestore, r as getDocFromServer, s as query, t as deleteDoc, u as writeBatch } from "../_libs/@firebase/firestore+[...].mjs";
-// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-CV6Kgj2K.js
+// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-DagC4ohZ.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var firebase_applet_config_default = {
@@ -88,17 +88,17 @@ var DEFAULT_SHIFTS = [
 	{
 		id: "Morning",
 		label: "Morning shift",
-		time: "6:00 am – 12:00 pm"
+		time: "6:00 am – 11:00 am"
 	},
 	{
 		id: "Afternoon",
 		label: "Afternoon shift",
-		time: "12:00 pm – 6:00 pm"
+		time: "11:00 am – 4:00 pm"
 	},
 	{
 		id: "Evening",
 		label: "Evening shift",
-		time: "6:00 pm – 9:00 pm"
+		time: "4:00 pm – 9:00 pm"
 	},
 	{
 		id: "Night",
@@ -110,25 +110,25 @@ var DEFAULT_PLANS = [
 	{
 		id: "Morning",
 		label: "Morning shift",
-		time: "6:00 am – 12:00 pm",
+		time: "6:00 am – 11:00 am",
 		shifts: ["Morning"]
 	},
 	{
 		id: "Afternoon",
 		label: "Afternoon shift",
-		time: "12:00 pm – 6:00 pm",
+		time: "11:00 am – 4:00 pm",
 		shifts: ["Afternoon"]
 	},
 	{
 		id: "Evening",
 		label: "Evening shift",
-		time: "6:00 pm – 9:00 pm",
+		time: "4:00 pm – 9:00 pm",
 		shifts: ["Evening"]
 	},
 	{
 		id: "12",
-		label: "12 hour shift",
-		time: "6:00 am – 6:00 pm",
+		label: "10 hour shift",
+		time: "6:00 am – 4:00 pm",
 		shifts: ["Morning", "Afternoon"]
 	},
 	{
