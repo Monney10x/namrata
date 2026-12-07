@@ -1,0 +1,6 @@
+{
+  "name": "Namrata Study Library",
+  "description": "Namrata Study Library in Jamui, Bihar — quiet study hall with private desks, live Hindi-English speech translation, and seat management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

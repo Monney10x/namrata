@@ -1,8 +1,12 @@
+import { o as __toESM } from "../_runtime.mjs";
+import { Vt as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from "../_libs/@firebase/app+[...].mjs";
 import { l as signOut, n as createUserWithEmailAndPassword, r as getAuth, s as signInWithEmailAndPassword, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { a as limit, c as setDoc, d as collection, f as doc, i as getDocs, l as updateDoc, m as serverTimestamp, n as getDoc, o as onSnapshot, p as getFirestore, r as getDocFromServer, s as query, t as deleteDoc, u as writeBatch } from "../_libs/@firebase/firestore+[...].mjs";
-// node_modules/.nitro/vite/services/ssr/assets/library-desk-firebase-D5-l74s7.js
+// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-DjjT_e5z.js
+var import_react = /* @__PURE__ */ __toESM(require_react());
+var import_jsx_runtime = require_jsx_runtime();
 var firebase_applet_config_default = {
 	projectId: "gen-lang-client-0040244411",
 	appId: "1:204795191888:web:464c9f4bc9cecb8ae0a755",
@@ -624,4 +628,597 @@ async function saveDeskToFirestore(prev, next, uid, deskExistsOnServer) {
 	if (ops.length === 0) return;
 	await commitBatchedOps(ops, deskPath);
 }
-export { formatAdminIdLabel as a, readDeskFromFirestore as c, resolveAdminLoginEmail as d, saveDeskToFirestore as f, createOrAuthorizeAdminId as i, readPublicLibraryInfo as l, auth as n, googleAuthProvider as o, subscribeDeskFromFirestore as p, checkIsAdmin as r, listAdminUsers as s, ADMIN_ID_DOMAIN as t, removeAdminUser as u };
+var audioCtx = null;
+var soundEnabled = true;
+function getCtx() {
+	if (typeof window === "undefined") return null;
+	if (!soundEnabled) return null;
+	if (!audioCtx) {
+		const Ctor = window.AudioContext || window.webkitAudioContext;
+		if (!Ctor) return null;
+		audioCtx = new Ctor();
+	}
+	if (audioCtx.state === "suspended") audioCtx.resume().catch(() => void 0);
+	return audioCtx;
+}
+function isSoundEnabled() {
+	if (typeof window === "undefined") return soundEnabled;
+	try {
+		const saved = localStorage.getItem("namrata-sound");
+		if (saved === "off") soundEnabled = false;
+		else if (saved === "on") soundEnabled = true;
+	} catch {}
+	return soundEnabled;
+}
+function setSoundEnabled(next) {
+	soundEnabled = next;
+	if (typeof window !== "undefined") try {
+		localStorage.setItem("namrata-sound", next ? "on" : "off");
+	} catch {}
+}
+function unlockSound() {
+	const ctx = getCtx();
+	return Boolean(ctx);
+}
+/** Realistic soft water bubble "bloop" */
+function playBubbleSound(pitchScale = 1) {
+	const ctx = getCtx();
+	if (!ctx) return;
+	try {
+		const now = ctx.currentTime;
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = "sine";
+		const startFreq = 360 * pitchScale;
+		const endFreq = 860 * pitchScale;
+		osc.frequency.setValueAtTime(startFreq, now);
+		osc.frequency.exponentialRampToValueAtTime(endFreq, now + .09);
+		gain.gain.setValueAtTime(.001, now);
+		gain.gain.linearRampToValueAtTime(.075, now + .015);
+		gain.gain.exponentialRampToValueAtTime(1e-4, now + .11);
+		osc.connect(gain);
+		gain.connect(ctx.destination);
+		osc.start(now);
+		osc.stop(now + .12);
+	} catch {}
+}
+/** Gentle multi-bubble ripple used when loader appears / fish swims */
+function playWaterRipple() {
+	if (!soundEnabled) return;
+	playBubbleSound(.9);
+	if (typeof window !== "undefined") {
+		window.setTimeout(() => playBubbleSound(1.22), 110);
+		window.setTimeout(() => playBubbleSound(1.48), 230);
+	}
+}
+/** Subtle crisp tap sound for buttons, FAQs, tabs, and cards */
+function playTapSound() {
+	const ctx = getCtx();
+	if (!ctx) return;
+	try {
+		const now = ctx.currentTime;
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = "triangle";
+		osc.frequency.setValueAtTime(520, now);
+		osc.frequency.exponentialRampToValueAtTime(240, now + .045);
+		gain.gain.setValueAtTime(.001, now);
+		gain.gain.linearRampToValueAtTime(.045, now + .006);
+		gain.gain.exponentialRampToValueAtTime(1e-4, now + .05);
+		osc.connect(gain);
+		gain.connect(ctx.destination);
+		osc.start(now);
+		osc.stop(now + .055);
+	} catch {}
+}
+/** Warm ascending two-note chime for seat enquiry submission */
+function playSuccessChime() {
+	const ctx = getCtx();
+	if (!ctx) return;
+	try {
+		const now = ctx.currentTime;
+		[
+			523.25,
+			659.25,
+			783.99
+		].forEach((freq, i) => {
+			const t = now + i * .085;
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.type = "sine";
+			osc.frequency.setValueAtTime(freq, t);
+			gain.gain.setValueAtTime(.001, t);
+			gain.gain.linearRampToValueAtTime(.06, t + .018);
+			gain.gain.exponentialRampToValueAtTime(1e-4, t + .28);
+			osc.connect(gain);
+			gain.connect(ctx.destination);
+			osc.start(t);
+			osc.stop(t + .3);
+		});
+	} catch {}
+}
+var REAL_BUBBLES = [
+	{
+		angle: 22,
+		r: 95,
+		size: 5.2,
+		opacity: .96,
+		delay: "0s"
+	},
+	{
+		angle: 28,
+		r: 99,
+		size: 2.6,
+		opacity: .85,
+		delay: "0.2s"
+	},
+	{
+		angle: 34,
+		r: 92,
+		size: 3.4,
+		opacity: .9,
+		delay: "0.4s"
+	},
+	{
+		angle: 42,
+		r: 97,
+		size: 6.4,
+		opacity: .95,
+		delay: "0.1s"
+	},
+	{
+		angle: 50,
+		r: 93,
+		size: 2.4,
+		opacity: .82,
+		delay: "0.5s"
+	},
+	{
+		angle: 58,
+		r: 98,
+		size: 7.2,
+		opacity: .96,
+		delay: "0.25s"
+	},
+	{
+		angle: 66,
+		r: 92,
+		size: 4.5,
+		opacity: .9,
+		delay: "0.6s"
+	},
+	{
+		angle: 74,
+		r: 99,
+		size: 6.6,
+		opacity: .92,
+		delay: "0.15s"
+	},
+	{
+		angle: 83,
+		r: 95,
+		size: 3,
+		opacity: .82,
+		delay: "0.7s"
+	},
+	{
+		angle: 92,
+		r: 97,
+		size: 5,
+		opacity: .88,
+		delay: "0.35s"
+	},
+	{
+		angle: 102,
+		r: 93,
+		size: 2.5,
+		opacity: .76,
+		delay: "0.8s"
+	},
+	{
+		angle: 112,
+		r: 98,
+		size: 4.6,
+		opacity: .8,
+		delay: "0.45s"
+	},
+	{
+		angle: 122,
+		r: 94,
+		size: 3.2,
+		opacity: .72,
+		delay: "0.9s"
+	},
+	{
+		angle: 133,
+		r: 97,
+		size: 5.4,
+		opacity: .76,
+		delay: "0.3s"
+	},
+	{
+		angle: 144,
+		r: 92,
+		size: 2.8,
+		opacity: .65,
+		delay: "0.65s"
+	},
+	{
+		angle: 155,
+		r: 96,
+		size: 4.3,
+		opacity: .68,
+		delay: "0.15s"
+	},
+	{
+		angle: 166,
+		r: 94,
+		size: 2.2,
+		opacity: .56,
+		delay: "0.55s"
+	},
+	{
+		angle: 177,
+		r: 97,
+		size: 3.8,
+		opacity: .54,
+		delay: "0.85s"
+	},
+	{
+		angle: 189,
+		r: 93,
+		size: 2.5,
+		opacity: .48,
+		delay: "0.4s"
+	},
+	{
+		angle: 201,
+		r: 96,
+		size: 3.4,
+		opacity: .42,
+		delay: "0.75s"
+	},
+	{
+		angle: 214,
+		r: 94,
+		size: 2.1,
+		opacity: .36,
+		delay: "0.2s"
+	},
+	{
+		angle: 227,
+		r: 96,
+		size: 2.8,
+		opacity: .3,
+		delay: "0.6s"
+	},
+	{
+		angle: 240,
+		r: 94,
+		size: 1.9,
+		opacity: .22,
+		delay: "0.35s"
+	},
+	{
+		angle: 254,
+		r: 95,
+		size: 2.2,
+		opacity: .16,
+		delay: "0.9s"
+	},
+	{
+		angle: 268,
+		r: 93,
+		size: 1.6,
+		opacity: .12,
+		delay: "0.5s"
+	}
+];
+function OrbitLoader({ caption, label = "Loading" }) {
+	(0, import_react.useEffect)(() => {
+		if (!isSoundEnabled()) return;
+		playWaterRipple();
+		const interval = window.setInterval(() => {
+			if (isSoundEnabled()) playBubbleSound(.95 + Math.random() * .45);
+		}, 520);
+		return () => window.clearInterval(interval);
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "grid h-full min-h-svh w-full place-items-center overflow-hidden bg-white px-6 text-[#1b241b]",
+		role: "status",
+		"aria-live": "polite",
+		"aria-label": "Loading Namrata Study Library",
+		onClick: () => {
+			if (isSoundEnabled()) {
+				unlockSound();
+				playWaterRipple();
+			}
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex flex-col items-center",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative size-76 sm:size-84",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					viewBox: "0 0 260 260",
+					className: "orbit-spin size-full",
+					"aria-hidden": "true",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "koiBodyGrad",
+								x1: "0%",
+								y1: "15%",
+								x2: "100%",
+								y2: "85%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#fde1a6"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "45%",
+										stopColor: "#f3a81e"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#cf660c"
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "koiBellyHighlight",
+								x1: "0%",
+								y1: "0%",
+								x2: "100%",
+								y2: "0%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#ffffff",
+										stopOpacity: "0.92"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "65%",
+										stopColor: "#ffffff",
+										stopOpacity: "0.35"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#ffffff",
+										stopOpacity: "0"
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "koiFinGrad",
+								x1: "0%",
+								y1: "0%",
+								x2: "100%",
+								y2: "100%",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "0%",
+									stopColor: "#f3a81e",
+									stopOpacity: "0.88"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "100%",
+									stopColor: "#2a4427",
+									stopOpacity: "0.22"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "koiTailGrad",
+								x1: "0%",
+								y1: "50%",
+								x2: "100%",
+								y2: "50%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#d87010",
+										stopOpacity: "0.95"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "60%",
+										stopColor: "#f3a81e",
+										stopOpacity: "0.72"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#fbd384",
+										stopOpacity: "0.28"
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+								id: "realBubbleGrad",
+								cx: "34%",
+								cy: "30%",
+								r: "68%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#ffffff",
+										stopOpacity: "0.98"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "48%",
+										stopColor: "#e8f1ea",
+										stopOpacity: "0.35"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "80%",
+										stopColor: "#2a4427",
+										stopOpacity: "0.14"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "94%",
+										stopColor: "#2a4427",
+										stopOpacity: "0.42"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#f3a81e",
+										stopOpacity: "0.58"
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
+								id: "fishDropGlow",
+								x: "-20%",
+								y: "-20%",
+								width: "140%",
+								height: "140%",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
+									dx: "0",
+									dy: "2",
+									stdDeviation: "2.2",
+									floodColor: "#2a4427",
+									floodOpacity: "0.22"
+								})
+							})
+						] }),
+						REAL_BUBBLES.map((b, idx) => {
+							const rad = (b.angle - 90) * Math.PI / 180;
+							const cx = 130 + b.r * Math.cos(rad);
+							const cy = 130 + b.r * Math.sin(rad);
+							const highlightR = Math.max(.6, b.size * .28);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+								opacity: b.opacity,
+								className: "bubble-anim",
+								style: { animationDelay: b.delay },
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx,
+										cy,
+										r: b.size,
+										fill: "url(#realBubbleGrad)",
+										stroke: "#2a4427",
+										strokeWidth: b.size > 4 ? .9 : .65,
+										strokeOpacity: .48
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: cx - b.size * .34,
+										cy: cy - b.size * .34,
+										r: highlightR,
+										fill: "#ffffff",
+										fillOpacity: .98
+									}),
+									b.size >= 4 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: cx + b.size * .28,
+										cy: cy + b.size * .3,
+										r: highlightR * .65,
+										fill: "#f3a81e",
+										fillOpacity: .65
+									}) : null
+								]
+							}, idx);
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+							transform: "translate(130 35)",
+							filter: "url(#fishDropGlow)",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+								className: "fish-body-anim",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-11 -7 C-4 -18, 6 -21, 11 -13 C6 -8, -3 -6, -11 -7 Z",
+										fill: "url(#koiFinGrad)",
+										className: "fish-fin-left"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-11 7 C-4 18, 6 21, 11 13 C6 8, -3 6, -11 7 Z",
+										fill: "url(#koiFinGrad)",
+										className: "fish-fin-right"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M12 -5 C16 -12, 22 -12, 23 -6 C19 -4, 15 -4, 12 -5 Z",
+										fill: "url(#koiFinGrad)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M12 5 C16 12, 22 12, 23 6 C19 4, 15 4, 12 5 Z",
+										fill: "url(#koiFinGrad)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+										transform: "translate(27 0)",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+											d: "M-2 0 C7 -9, 18 -13, 25 -10 C20 -4, 19 -1, 21 0 C19 1, 20 4, 25 10 C18 13, 7 9, -2 0 Z",
+											fill: "url(#koiTailGrad)",
+											className: "fish-tail-anim"
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-33 0 C-31 -7, -19 -11, -3 -10 C11 -9, 21 -4, 29 0 C21 4, 11 9, -3 10 C-19 11, -31 7, -33 0 Z",
+										fill: "url(#koiBodyGrad)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-17 -5 C-11 -8, -2 -7, 2 -3 C-2 0, -10 1, -16 -2 Z",
+										fill: "#2a4427",
+										fillOpacity: "0.82"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M5 1 C11 -1, 17 1, 19 4 C14 6, 8 6, 5 1 Z",
+										fill: "#b85309",
+										fillOpacity: "0.78"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-26 -1 C-14 -4, 2 -4, 19 -1 C8 -1, -10 -1, -26 -1 Z",
+										fill: "url(#koiBellyHighlight)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-4 0 C3 -2, 13 -1.5, 19 0 C13 1.5, 3 2, -4 0 Z",
+										fill: "#ffffff",
+										fillOpacity: "0.75"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M-18 -6 C-15 -3, -15 3, -18 6",
+										fill: "none",
+										stroke: "#7b3c07",
+										strokeWidth: "0.95",
+										strokeOpacity: "0.55",
+										strokeLinecap: "round"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "-24",
+										cy: "-5.2",
+										r: "2.1",
+										fill: "#172415"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "-24.6",
+										cy: "-5.8",
+										r: "0.75",
+										fill: "#ffffff"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "-24",
+										cy: "5.2",
+										r: "2.1",
+										fill: "#172415"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "-24.6",
+										cy: "4.6",
+										r: "0.75",
+										fill: "#ffffff"
+									})
+								]
+							})
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-10 text-center",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "namrata-blink font-accent-italic text-2xl font-bold tracking-tight text-forest-deep sm:text-3xl",
+						children: "Namrata"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-site mt-1 text-xs font-bold tracking-[0.22em] text-amber-deep uppercase",
+						children: label
+					})]
+				})]
+			}), caption ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 text-[11px] font-semibold tracking-[0.22em] text-forest/65 uppercase",
+				children: caption
+			}) : null]
+		})
+	});
+}
+export { saveDeskToFirestore as _, createOrAuthorizeAdminId as a, unlockSound as b, isSoundEnabled as c, playSuccessChime as d, playTapSound as f, resolveAdminLoginEmail as g, removeAdminUser as h, checkIsAdmin as i, listAdminUsers as l, readPublicLibraryInfo as m, OrbitLoader as n, formatAdminIdLabel as o, readDeskFromFirestore as p, auth as r, googleAuthProvider as s, ADMIN_ID_DOMAIN as t, playBubbleSound as u, setSoundEnabled as v, subscribeDeskFromFirestore as y };

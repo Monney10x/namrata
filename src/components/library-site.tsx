@@ -1,91 +1,75 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { readPublicLibraryInfo } from "@/lib/library-desk-firebase";
 import { Link } from "@tanstack/react-router";
 import {
   AirVent,
   Armchair,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Cctv,
+  Check,
   Clock,
+  Droplets,
   GraduationCap,
-  Library,
+  Languages,
+  Lightbulb,
   MapPin,
   Menu,
+  Minus,
   Phone,
+  Plus,
   Send,
+  ShieldCheck,
+  Sparkles,
+  Volume2,
+  VolumeX,
   Wifi,
   X,
 } from "lucide-react";
+import { LiveTranslator, type UiLang } from "@/components/live-translator";
+import { OrbitLoader } from "@/components/orbit-loader";
+import { readPublicLibraryInfo } from "@/lib/library-desk-firebase";
+import { SITE_COPY } from "@/lib/site-copy";
+import {
+  isSoundEnabled,
+  playBubbleSound,
+  playSuccessChime,
+  playTapSound,
+  setSoundEnabled,
+  unlockSound,
+} from "@/lib/sound-fx";
 
-const PLACE = "Near MBS Mall, Jhajha Bus Stand, Jamui, Bihar";
-const PHONE = "9341377075";
-const PHONE_PRETTY = "93413 77075";
-const WHATSAPP = `https://wa.me/91${PHONE}?text=${encodeURIComponent("Namaste, mujhe Namrata Study Library mein seat chahiye.")}`;
-const MAP = "https://www.google.com/maps/search/?api=1&query=MBS%20Mall%20Jhajha%20Bus%20Stand%20Jamui";
+const DEFAULT_PLACE = "Near MBS Mall Jhajha Bus Stand Jamui Bihar";
+const DEFAULT_PHONE = "9341377075";
+const DEFAULT_PHONE_PRETTY = "93413 77075";
+const MAP_URL = "https://www.google.com/maps/search/?api=1&query=MBS%20Mall%20Jhajha%20Bus%20Stand%20Jamui";
+const INSTAGRAM_URL = "https://www.instagram.com/namratalibrary/";
 
-const PERKS = [
-  { icon: Wifi, title: "High-speed Wi-Fi", detail: "For classes, tests, and the files you need at the desk." },
-  { icon: Cctv, title: "CCTV security", detail: "The hall is on camera while you study." },
-  { icon: Armchair, title: "Comfortable seating", detail: "Bright desks, and a chair you can use for a long paper." },
-  { icon: AirVent, title: "AC and non-AC", detail: "Ask which row you want. Both are open." },
-  { icon: Library, title: "A peaceful hall", detail: "Study, focus, discipline. That is the room." },
-];
-
-const NAV = [
-  { href: "#home", label: "Home" },
-  { href: "#letter", label: "The hall" },
-  { href: "#facilities", label: "Facilities" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#fees", label: "Seats" },
-  { href: "#contact", label: "Write to me" },
-];
-
-const PLANS = [
+const FACILITY_ICONS = [Wifi, Cctv, AirVent] as const;
+const ESSENTIAL_ICONS = [Wifi, Cctv, AirVent, Lightbulb, Droplets, VolumeX] as const;
+const SPACE_IMAGES = [
   {
-    id: "day",
-    name: "Day seat",
-    length: "One day",
-    detail: "Walk in if a desk is free. I keep a few for students who only need today.",
+    src: "/library/real-hall-hd.jpg",
+    alt: "Namrata Study Library main reading hall with individual cubicles",
   },
   {
-    id: "month",
-    name: "Monthly seat",
-    length: "30 days",
-    detail: "Your carrel, your lamp, the same quiet row. This is how most of my students stay.",
+    src: "/library/real-reception-hd.jpg",
+    alt: "Namrata Library reception counter and wooden backdrop",
   },
   {
-    id: "season",
-    name: "Exam season",
-    length: "90 days",
-    detail: "One desk through the whole paper cycle. I do not move you once the season starts.",
+    src: "/library/desk.jpg",
+    alt: "Private study desk with warm reading lamp and privacy partition",
   },
   {
-    id: "year",
-    name: "Full year",
-    length: "12 months",
-    detail: "For the student who treats this hall as their workplace. I hold the seat all year.",
+    src: "/library/reception-clean.jpg",
+    alt: "Evening study hall atmosphere with calm warm lighting",
   },
-];
+] as const;
 
-const PHOTOS = [
-  { src: "/library/real-reception-hd.jpg", alt: "Namrata Library reception desk and wall board", caption: "The front desk" },
-  { src: "/library/real-hall-hd.jpg", alt: "The study hall with rows of desks and chairs", caption: "The study hall" },
-];
-
-const DAY = [
-  { time: "6:00 am", title: "I open the shutters", detail: "Lights on, water filled, desks wiped before the first student." },
-  { time: "8:00 am", title: "The hall fills", detail: "School and exam students take their own seats. I stop new talk at the door." },
-  { time: "2:00 pm", title: "A quieter stretch", detail: "Good for long answers. I keep the fans low and the aisle clear." },
-  { time: "11:00 pm", title: "I close", detail: "Last lamp off at night. The hall opens again before sunrise." },
-];
-
-const RULES = [
-  { title: "One student, one desk", detail: "I do not double a seat. Your books stay where you left them." },
-  { title: "Phones stay silent", detail: "Calls happen outside. Inside, the only sound I allow is pages." },
-  { title: "No food on the carrel", detail: "Water is at my desk. Eat before you sit, not over your notes." },
-  { title: "The row stays still", detail: "If you need to leave, you leave quietly. I will keep your place." },
-];
+const POSTER_IMAGE = {
+  src: "/library/poster-hd.jpg",
+  alt: "Namrata Study Library admission poster with Jamui address and contact details",
+};
 
 type Enquiry = {
   name: string;
@@ -95,25 +79,86 @@ type Enquiry = {
   note: string;
 };
 
-const EMPTY: Enquiry = {
+const EMPTY_FORM: Enquiry = {
   name: "",
   phone: "",
-  course: "Competitive exams",
+  course: "Competitive exams (UPSC BPSC SSC)",
   plan: "month",
   note: "",
 };
 
 export function LibrarySite() {
-  const [open, setOpen] = useState(false);
-  const [photo, setPhoto] = useState<number | null>(null);
-  const [form, setForm] = useState<Enquiry>(EMPTY);
+  const [lang, setLang] = useState<UiLang>("en");
+  const [translatorOpen, setTranslatorOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [openFaq, setOpenFaq] = useState<number>(1);
+  const [form, setForm] = useState<Enquiry>(EMPTY_FORM);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [phone, setPhone] = useState(PHONE);
-  const [pretty, setPretty] = useState(PHONE_PRETTY);
-  const [place, setPlace] = useState(PLACE);
+  const [sentEnquiry, setSentEnquiry] = useState<Enquiry | null>(null);
+  const [loaderVisible, setLoaderVisible] = useState(true);
+  const [loaderSliding, setLoaderSliding] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+
+  const [phone, setPhone] = useState(DEFAULT_PHONE);
+  const [phonePretty, setPhonePretty] = useState(DEFAULT_PHONE_PRETTY);
+  const [place, setPlace] = useState(DEFAULT_PLACE);
+
+  const t = SITE_COPY[lang];
+
+  const allGalleryPhotos = [
+    ...SPACE_IMAGES.map((img, i) => ({
+      ...img,
+      caption: t.spaces.items[i]?.caption ?? "",
+    })),
+    {
+      ...POSTER_IMAGE,
+      caption: t.spaces.posterCaption,
+    },
+  ];
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem("namrata-lang");
+      if (savedLang === "hi" || savedLang === "en") {
+        setLang(savedLang);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  useEffect(() => {
+    setSoundOn(isSoundEnabled());
+    const unlock = () => {
+      if (isSoundEnabled()) {
+        unlockSound();
+        playBubbleSound(1.05);
+      }
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setLoaderVisible(false);
+      return;
+    }
+    const slideTimer = window.setTimeout(() => setLoaderSliding(true), 1400);
+    const hideTimer = window.setTimeout(() => setLoaderVisible(false), 2150);
+    return () => {
+      window.clearTimeout(slideTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
 
   useEffect(() => {
     readPublicLibraryInfo()
@@ -122,545 +167,1140 @@ export function LibrarySite() {
         const digits = info.phone?.replace(/\D/g, "").slice(-10);
         if (digits && /^[0-9]{10}$/.test(digits)) {
           setPhone(digits);
-          setPretty(`${digits.slice(0, 5)} ${digits.slice(5)}`);
+          setPhonePretty(`${digits.slice(0, 5)} ${digits.slice(5)}`);
         }
-        if (info.place?.trim()) setPlace(info.place.trim());
+        if (info.place?.trim()) {
+          setPlace(info.place.trim());
+        }
       })
       .catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const top = window.scrollY;
-        const next = top > 8;
-        setScrolled((current) => (current === next ? current : next));
-        const height = document.documentElement.scrollHeight - window.innerHeight;
-        const value = height > 0 ? Math.min(100, Math.round((top / height) * 100)) : 0;
-        setProgress((current) => (current === value ? current : value));
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (photo === null) return;
+    if (photoIndex === null) return;
+    const total = SPACE_IMAGES.length + 1;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPhoto(null);
-      if (event.key === "ArrowRight") setPhoto((index) => (index === null ? index : (index + 1) % PHOTOS.length));
-      if (event.key === "ArrowLeft")
-        setPhoto((index) => (index === null ? index : (index + PHOTOS.length - 1) % PHOTOS.length));
+      if (event.key === "Escape") setPhotoIndex(null);
+      if (event.key === "ArrowRight") {
+        setPhotoIndex((i) => (i === null ? null : (i + 1) % total));
+      }
+      if (event.key === "ArrowLeft") {
+        setPhotoIndex((i) => (i === null ? null : (i + total - 1) % total));
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [photo]);
+  }, [photoIndex]);
 
-  function choosePlan(id: string) {
-    setForm((current) => ({ ...current, plan: id }));
-    setSent(false);
+  function switchLanguage(next: UiLang) {
+    playTapSound();
+    setLang(next);
+    setForm((prev) => ({
+      ...prev,
+      course: SITE_COPY[next].contact.courses[0],
+    }));
+    try {
+      localStorage.setItem("namrata-lang", next);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) {
+      unlockSound();
+      playBubbleSound(1.2);
+    }
+  }
+
+  function openGalleryPhoto(index: number) {
+    playTapSound();
+    setPhotoIndex(index);
+  }
+
+  function selectPlanAndScroll(planId: string) {
+    playTapSound();
+    setForm((current) => ({ ...current, plan: planId }));
+    setSentEnquiry(null);
+    setError("");
     document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function submit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const name = form.name.trim();
-    const phone = form.phone.replace(/\s+/g, "");
-    if (name.length < 2) {
-      setError("Write your name so I know who is coming.");
+    const cleanName = form.name.trim();
+    const cleanPhone = form.phone.replace(/\D/g, "").slice(-10);
+
+    if (cleanName.length < 2) {
+      setError(t.contact.errName);
       return;
     }
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      setError("I need a 10-digit mobile number.");
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setError(t.contact.errPhone);
       return;
     }
-    const entry = { ...form, name, phone, at: new Date().toISOString() };
-    const previous = JSON.parse(localStorage.getItem("namrata-enquiries") || "[]");
-    localStorage.setItem("namrata-enquiries", JSON.stringify([entry, ...previous].slice(0, 20)));
+
+    const entry = { ...form, name: cleanName, phone: cleanPhone, at: new Date().toISOString() };
+    try {
+      const prev = JSON.parse(localStorage.getItem("namrata-enquiries") || "[]");
+      localStorage.setItem("namrata-enquiries", JSON.stringify([entry, ...prev].slice(0, 20)));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+
+    playSuccessChime();
     setError("");
-    setSent(true);
-    setForm(EMPTY);
+    setSentEnquiry(entry);
+    setForm({ ...EMPTY_FORM, course: t.contact.courses[0] });
   }
 
-  return (
-    <div className="min-h-svh bg-paper text-fg">
-      <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-ink/20">
-        <div className="h-full bg-gold" style={{ width: `${progress}%` }} />
-      </div>
+  const whatsappDirectUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(
+    "Namaste, mujhe Namrata Study Library (Jamui) mein seat ke baare mein jaankari chahiye.",
+  )}`;
 
-      <header
-        className={`sticky top-0 z-40 border-b text-cream transition-colors duration-300 ${
-          scrolled ? "border-white/10 bg-ink/95" : "border-transparent bg-ink"
-        }`}
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <a href="#home" className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-lg bg-gold text-ink">
-              <BookOpen className="size-5" aria-hidden />
-            </span>
-            <span className="leading-tight">
-              <span className="block font-display text-lg tracking-wide">Namrata</span>
-              <span className="block text-xs tracking-wide text-gold">Study Library</span>
-            </span>
-          </a>
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
-            {NAV.map((item) => (
-              <a key={item.href} href={item.href} className="text-sm text-mist transition-colors hover:text-gold">
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <a
-            href={`tel:+91${phone}`}
-            className="press hidden items-center gap-2 text-sm text-cream md:inline-flex"
-          >
-            <Phone className="size-4 text-gold" aria-hidden />
-            {pretty}
-          </a>
-          <a
-            href="#contact"
-            className="press hidden rounded-full bg-gold px-4 py-2 text-sm font-medium text-ink md:inline-flex md:items-center md:gap-2"
-          >
-            <Send className="size-4" aria-hidden />
-            Write to me
-          </a>
-          <Link to="/admin" className="text-sm font-medium text-gold">
-            Admin
-          </Link>
-          <button
-            type="button"
-            className="press grid size-11 place-items-center rounded-full text-cream md:hidden"
-            aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
+  const whatsappSubmittedUrl = sentEnquiry
+    ? `https://wa.me/91${phone}?text=${encodeURIComponent(
+        `Namaste, mera naam ${sentEnquiry.name} (${sentEnquiry.phone}) hai. Main ${sentEnquiry.course} ke liye ${
+          t.plans.items.find((p) => p.id === sentEnquiry.plan)?.name ?? "Monthly"
+        } seat dekhna chahta hoon.${sentEnquiry.note ? ` Note: ${sentEnquiry.note}` : ""}`,
+      )}`
+    : whatsappDirectUrl;
+
+  return (
+    <div className="font-site min-h-svh overflow-x-clip bg-white text-[#1b241b]">
+      {loaderVisible ? (
+        <div
+          className={`fixed inset-0 z-50 border-b-4 border-amber bg-white shadow-[0_24px_60px_-15px_rgba(29,50,27,0.28)] transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+            loaderSliding ? "-translate-y-full pointer-events-none" : "translate-y-0"
+          }`}
+        >
+          <OrbitLoader label={t.topbar.loaderLabel} />
         </div>
-        <div className={`menu-panel md:hidden ${open ? "open" : ""}`}>
-          <div>
-            <nav className="border-t border-white/10 px-4 py-2" aria-label="Mobile">
-              <Link to="/admin" className="block py-3 text-base text-gold">
-                Admin
-              </Link>
-              {NAV.map((item) => (
+      ) : null}
+
+      <div
+        className={
+          loaderVisible
+            ? `transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                loaderSliding ? "translate-y-0" : "translate-y-8"
+              }`
+            : undefined
+        }
+      >
+      {/* Rounded Dark Forest Green Top Navbar */}
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto max-w-6xl rounded-full bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <a href="#home" className="flex shrink-0 items-center gap-2.5">
+              <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep shadow-xs">
+                <BookOpen className="size-4.5" aria-hidden />
+              </span>
+              <span className="text-lg font-extrabold tracking-tight text-white">
+                {lang === "hi" ? "नम्रता" : "Namrata"}
+              </span>
+            </a>
+
+            <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary navigation">
+              {t.nav.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="block py-3 text-base text-cream"
-                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-white/85 transition-colors hover:text-amber"
                 >
                   {item.label}
                 </a>
               ))}
-              <a href={`tel:+91${phone}`} className="block py-3 text-base text-gold" onClick={() => setOpen(false)}>
-                Call {pretty}
-              </a>
             </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-label={soundOn ? "Mute sound effects" : "Unmute sound effects"}
+                title={soundOn ? "Sound On" : "Sound Off"}
+                className="grid size-9 place-items-center rounded-full border border-white/20 text-white/90 transition-colors hover:border-amber hover:text-amber"
+              >
+                {soundOn ? <Volume2 className="size-4 text-amber" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+              </button>
+              <Link
+                to="/admin"
+                className="hidden rounded-full border border-white/20 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90 transition-colors hover:border-amber hover:text-amber sm:inline-flex"
+              >
+                {t.topbar.admin}
+              </Link>
+              <a
+                href={`tel:+91${phone}`}
+                onClick={() => playTapSound()}
+                className="press hidden items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-forest-deep shadow-xs transition-colors hover:bg-amber md:inline-flex"
+              >
+                <Phone className="size-3.5" aria-hidden />
+                {phonePretty}
+              </a>
+              <button
+                type="button"
+                className="grid size-9 place-items-center rounded-full bg-white/10 text-white lg:hidden"
+                aria-expanded={menuOpen}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                onClick={() => {
+                  playTapSound();
+                  setMenuOpen((prev) => !prev);
+                }}
+              >
+                {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Menu Drawer */}
+          <div className={`menu-panel lg:hidden ${menuOpen ? "open" : ""}`}>
+            <div>
+              <nav className="mt-3 space-y-1 border-t border-white/15 pt-3 pb-2" aria-label="Mobile navigation">
+                {t.nav.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="block rounded-xl px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/10"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <div className="flex items-center gap-2 pt-2">
+                  <Link
+                    to="/admin"
+                    className="flex-1 rounded-full border border-white/25 px-4 py-2 text-center text-xs font-semibold text-white"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {t.topbar.adminDesk}
+                  </Link>
+                  <a
+                    href={`tel:+91${phone}`}
+                    className="flex-1 rounded-full bg-amber px-4 py-2 text-center text-xs font-bold text-forest-deep"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {t.topbar.call} {phonePretty}
+                  </a>
+                </div>
+              </nav>
+            </div>
           </div>
         </div>
       </header>
 
       <main>
-        <section id="home" className="bg-ink text-cream">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-12 md:gap-12 md:py-16">
-            <div className="order-2 md:order-1 md:col-span-5">
-              <p className="rise text-xs tracking-[0.22em] text-gold">JHAJHA BUS STAND · JAMUI</p>
-              <span className="hero-line mt-4 block h-px w-16 bg-gold" />
-              <h1 className="rise mt-5 font-display text-4xl leading-[1.05] sm:text-5xl" style={{ animationDelay: "90ms" }}>
-                The desk is ready.
+        {/* HERO SECTION */}
+        <section id="home" className="bg-white pt-10 pb-14 sm:pt-14 sm:pb-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              {/* Reference Corner-Bracket Eyebrow Badge */}
+              <div className="relative inline-flex items-center gap-2 border border-amber/70 bg-amber/10 px-4 py-1.5 text-sm font-semibold text-forest-deep">
+                <span className="absolute -top-1 -left-1 size-2 bg-forest" aria-hidden />
+                <span className="absolute -top-1 -right-1 size-2 bg-forest" aria-hidden />
+                <span className="absolute -bottom-1 -left-1 size-2 bg-forest" aria-hidden />
+                <span className="absolute -bottom-1 -right-1 size-2 bg-forest" aria-hidden />
+                {t.hero.badge}
+              </div>
+
+              <h1 className="mt-6 text-4xl leading-[1.12] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]">
+                {t.hero.titleTop}{" "}
+                <span className="font-accent-italic relative inline-block text-amber underline decoration-amber/60 decoration-2 underline-offset-6">
+                  {t.hero.titleItalic}
+                </span>
+                <br />
+                {t.hero.titleBottom}
               </h1>
-              <p className="rise mt-4 max-w-sm text-base leading-relaxed text-mist" style={{ animationDelay: "170ms" }}>
-                Come sit for ten minutes. If the hall feels right, the seat is yours.
+
+              <p className="mt-5 max-w-xl text-[16.5px] leading-[1.72] font-normal text-[#475047]">
+                <span className="font-semibold text-forest-deep">{t.hero.descPrefix}</span>
+                {t.hero.descMiddle}
+                <span className="font-medium text-[#1b241b]">{t.hero.descHighlight}</span>
+                {t.hero.descSuffix}
               </p>
-              <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "250ms" }}>
-                <a href="#letter" className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-3 font-medium text-ink">
-                  <Library className="size-4" aria-hidden />
-                  Walk the hall
-                  <ArrowRight className="size-4" aria-hidden />
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href="#plans"
+                  className="press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-2 pl-6 text-sm font-semibold text-white shadow-md shadow-forest/20 hover:bg-forest-deep"
+                >
+                  <span>{t.hero.ctaPlans}</span>
+                  <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep">
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
                 </a>
-                <a href={`tel:+91${phone}`} className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/40 px-5 py-3 font-medium text-cream">
-                  <Phone className="size-4" aria-hidden />
-                  {pretty}
+                <a
+                  href={`tel:+91${phone}`}
+                  className="press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] bg-white px-6 py-3 text-sm font-semibold text-[#1b241b] hover:border-forest hover:bg-soft"
+                >
+                  <Phone className="size-4 text-forest" aria-hidden />
+                  <span>
+                    {t.hero.ctaCall} {phonePretty}
+                  </span>
                 </a>
               </div>
             </div>
-            <div className="stage order-1 md:order-2 md:col-span-7">
-            <div className="shot slab overflow-hidden rounded-card">
-              <img
-                src="/library/real-reception-hd.jpg"
-                alt="Namrata Library reception and the wall board"
-                className="hero-still aspect-[3/2] w-full object-cover"
-              />
+
+            {/* Right Framed Photo with Organic Amber-Gold Backdrop & Floating Badges */}
+            <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none">
+              <div className="relative mx-auto aspect-[4/3] w-full max-w-lg">
+                {/* Amber-Gold Circular / Organic Glow Backdrop */}
+                <div
+                  className="absolute -top-4 -right-3 bottom-4 left-6 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber"
+                  aria-hidden
+                />
+                {/* Main Real Reception Image */}
+                <div className="relative z-10 h-full w-full overflow-hidden rounded-[2rem] border-4 border-white bg-soft shadow-xl">
+                  <img
+                    src="/library/real-reception-hd.jpg"
+                    alt="Namrata Study Library front reception desk in Jamui"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Circular Rotating/Stamped Pill Top-Right */}
+                <div className="absolute -top-3 right-2 z-20 hidden rounded-full border-2 border-white bg-forest px-3.5 py-2 text-center text-[11px] font-bold tracking-wider text-white uppercase shadow-md sm:block">
+                  {t.hero.hoursBadgeTop}
+                  <span className="block text-[10px] font-medium text-amber">{t.hero.hoursBadgeBottom}</span>
+                </div>
+
+                {/* Floating Pills */}
+                <div className="absolute right-4 bottom-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/80 bg-amber px-4 py-1.5 text-xs font-bold text-forest-deep shadow-md">
+                  <Sparkles className="size-3.5" aria-hidden />
+                  {t.hero.pillPeaceful}
+                </div>
+                <div className="absolute bottom-3 left-2 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-forest px-4 py-1.5 text-xs font-bold text-white shadow-md">
+                  <AirVent className="size-3.5 text-amber" aria-hidden />
+                  {t.hero.pillZones}
+                </div>
+              </div>
             </div>
-            </div>
           </div>
         </section>
 
-        <section id="letter" className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 md:grid-cols-2">
-          <div className="stage">
-          <div className="shot slab slab-still reveal overflow-hidden rounded-card">
-            <img src="/library/real-hall-hd.jpg" alt="Rows of study desks in the hall" className="aspect-[3/2] w-full object-contain" loading="lazy" decoding="async" />
-          </div>
-          </div>
-          <div className="reveal" style={{ transitionDelay: "80ms" }}>
-            <p className="text-xs tracking-wide text-gold-deep">From the owner</p>
-            <h2 className="mt-2 text-balance font-display text-3xl leading-snug md:text-4xl">यहाँ पढ़ाई होती है। बात नहीं।</h2>
-            <p className="mt-4 text-base leading-relaxed text-fg">
-              झाझा बस स्टैंड पर, MBS Mall के पास, मैंने Namrata Study Library एक ही वजह से खोली। बोर्ड हो या प्रतियोगी परीक्षा, दोनों को एक शांत डेस्क चाहिए। यही हॉल है।
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-fg">
-              सीट पर रोशनी रहती है, वाई-फाई और CCTV लगे हैं, और AC तथा नॉन-AC दोनों पंक्तियाँ खुली हैं। मैं फ्रंट डेस्क पर रहती हूँ। सीट लेने से पहले दस मिनट बैठ कर देख लीजिए। जो जगह पढ़ने दे, वही रखिए।
-            </p>
-            <p className="mt-6 font-display text-2xl">— Namrata</p>
-          </div>
-        </section>
-
-        <section id="facilities" className="mx-auto max-w-6xl px-4 pb-8">
-          <div className="reveal mb-8">
-            <p className="text-xs tracking-wide text-gold-deep">What you get</p>
-            <h2 className="text-balance font-display text-3xl leading-snug md:text-4xl">Admission is open</h2>
-          </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {PERKS.map((perk, index) => (
-              <li
-                key={perk.title}
-                className={`tilt lift reveal rounded-card border border-line bg-cream p-5 ${index < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}
-                style={{ transitionDelay: `${index * 70}ms` }}
-              >
-                <perk.icon className="pop size-5 text-gold-deep" aria-hidden />
-                <h3 className="mt-3 font-display text-2xl">{perk.title}</h3>
-                <p className="mt-2 leading-relaxed text-muted">{perk.detail}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mx-auto grid max-w-6xl gap-12 px-4 py-16 md:grid-cols-2">
-          <div>
-            <p className="reveal text-xs tracking-wide text-gold-deep">A day with me</p>
-            <h2 className="reveal text-balance font-display text-3xl leading-snug md:text-4xl">6 in the morning to 11 at night</h2>
-            <ol className="mt-8 space-y-6">
-              {DAY.map((item, index) => (
-                <li key={item.time} className="reveal flex gap-4" style={{ transitionDelay: `${index * 70}ms` }}>
-                  <span className="w-24 shrink-0 font-display text-xl text-gold-deep">{item.time}</span>
-                  <span>
-                    <span className="block font-medium">{item.title}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted">{item.detail}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <p className="reveal text-xs tracking-wide text-gold-deep">House rules</p>
-            <h2 className="reveal text-balance font-display text-3xl leading-snug md:text-4xl">What I ask of you</h2>
-            <ul className="mt-8 space-y-4">
-              {RULES.map((rule, index) => (
-                <li
-                  key={rule.title}
-                  className="tilt reveal rounded-card border border-line bg-cream p-4"
-                  style={{ transitionDelay: `${index * 70}ms` }}
-                >
-                  <p className="font-medium">{rule.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{rule.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="stats" className="reveal bg-ink text-cream">
-          <ul className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-            <li className="text-center">
-              <Wifi className="pop mx-auto size-6 text-gold" aria-hidden />
-              <p className="mt-2 font-display text-3xl">Wi-Fi</p>
-              <p className="text-sm text-mist">High speed, at the desk</p>
-            </li>
-            <li className="text-center">
-              <Cctv className="pop mx-auto size-6 text-gold" aria-hidden />
-              <p className="mt-2 font-display text-3xl">CCTV</p>
-              <p className="text-sm text-mist">The hall stays watched</p>
-            </li>
-            <li className="text-center">
-              <MapPin className="pop mx-auto size-6 text-gold" aria-hidden />
-              <p className="mt-2 font-display text-3xl">Jhajha</p>
-              <p className="text-sm text-mist">Bus stand, near MBS Mall</p>
-            </li>
-            <li className="text-center">
-              <AirVent className="pop mx-auto size-6 text-gold" aria-hidden />
-              <p className="mt-2 font-display text-3xl">AC</p>
-              <p className="text-sm text-mist">And a non-AC row</p>
-            </li>
-          </ul>
-        </section>
-
-        <section id="gallery" className="mx-auto max-w-6xl px-4 py-20">
-          <div className="reveal mb-6">
-            <p className="text-xs tracking-wide text-gold-deep">Look inside</p>
-            <h2 className="text-balance font-display text-3xl leading-snug md:text-4xl">The rooms I actually have</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {PHOTOS.map((item, index) => (
-              <button
-                key={item.src}
-                type="button"
-                className="shot tilt reveal press rounded-card text-left"
-                style={{ transitionDelay: `${index * 60}ms` }}
-                onClick={() => setPhoto(index)}
-              >
-                <img src={item.src} alt={item.alt} className="aspect-[3/2] w-full object-contain" />
-                <span className="mt-2 block text-sm text-muted">{item.caption}</span>
-              </button>
+        {/* AMBER-GOLD MARQUEE RIBBON */}
+        <div className="overflow-hidden border-y border-amber/40 bg-amber py-3.5 text-forest-deep" aria-label="Key amenities">
+          <div className="ribbon-track items-center gap-8 text-sm font-extrabold tracking-wide uppercase sm:text-base">
+            {[...t.ribbon, ...t.ribbon, ...t.ribbon].map((tag, i) => (
+              <span key={`${tag}-${i}`} className="inline-flex shrink-0 items-center gap-6">
+                <span>{tag}</span>
+                <Sparkles className="size-4 shrink-0 text-forest-deep" aria-hidden />
+              </span>
             ))}
           </div>
-        </section>
+        </div>
 
-        <section id="fees" className="bg-cream">
-          <div className="mx-auto max-w-6xl px-4 py-20">
-            <div className="reveal">
-              <p className="text-xs tracking-wide text-gold-deep">Seats</p>
-              <h2 className="text-balance font-display text-3xl leading-snug md:text-4xl">Tell me how long you want to stay</h2>
-              <p className="mt-3 max-w-xl leading-relaxed text-muted">
-                I quote the fee at the desk, after you have seen the seat. I will not put a wrong number on this page.
-              </p>
+        {/* FACILITIES SECTION */}
+        <section id="facilities" className="bg-white py-16 sm:py-22">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.facilities.eyebrow}</p>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl">
+                  <span className="font-accent-italic text-amber">{t.facilities.titleItalic}</span>{" "}
+                  {t.facilities.titleRest}
+                </h2>
+              </div>
+              <a
+                href="#contact"
+                className="press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-semibold text-white hover:bg-forest-deep"
+              >
+                <span>{t.facilities.checkAvail}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-amber text-forest-deep">
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </span>
+              </a>
             </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {PLANS.map((plan, index) => (
-                <article
-                  key={plan.id}
-                  className="tilt lift reveal flex flex-col rounded-card border border-line bg-paper p-5"
-                  style={{ transitionDelay: `${index * 70}ms` }}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-display text-2xl">{plan.name}</h3>
-                    <span className="text-sm text-gold-deep">{plan.length}</span>
-                  </div>
-                  <p className="mt-3 flex-1 leading-relaxed text-muted">{plan.detail}</p>
-                  <button
-                    type="button"
-                    className="press mt-5 inline-flex min-h-11 items-center gap-2 self-start text-sm font-medium"
-                    onClick={() => choosePlan(plan.id)}
+
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {t.facilities.items.map((item, idx) => {
+                const Icon = FACILITY_ICONS[idx] ?? Wifi;
+                return (
+                  <article
+                    key={item.title}
+                    className="group flex flex-col rounded-2xl border border-[#e7e4db] bg-soft p-6 transition-all duration-200 hover:-translate-y-1 hover:border-amber/60 hover:bg-white hover:shadow-lg"
                   >
-                    <Armchair className="size-4 text-gold-deep" aria-hidden />
-                    Ask me for this seat
-                    <ArrowRight className="size-4" aria-hidden />
-                  </button>
-                </article>
-              ))}
+                    <div className="grid size-12 place-items-center rounded-full bg-white text-forest shadow-xs ring-1 ring-[#e6e3da]">
+                      <Icon className="size-5 text-forest" aria-hidden />
+                    </div>
+                    <h3 className="mt-5 text-lg font-bold text-[#1b241b]">{item.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-[#5c635b]">{item.detail}</p>
+                    <a
+                      href={item.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-forest-deep group-hover:text-amber"
+                    >
+                      <span>{item.actionLabel}</span>
+                      <ArrowRight className="size-3.5" aria-hidden />
+                    </a>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section className="reveal bg-ink px-4 py-14 text-cream">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2">
-            <div className="stage">
-            <img
-              src="/library/poster-hd.jpg"
-              alt="Namrata Library admission poster. Near MBS Mall, Jhajha Bus Stand, Jamui. Mobile 9341377075."
-              className="slab slab-still mx-auto w-full max-w-md rounded-card"
-              loading="lazy"
-              decoding="async"
-            />
-            </div>
-            <div>
-              <p className="text-xs tracking-[0.22em] text-gold">ADMISSION OPEN</p>
-              <h2 className="mt-3 font-display text-3xl leading-snug md:text-4xl">Study. Focus. Discipline.</h2>
-              <p className="mt-4 max-w-md leading-relaxed text-mist">
-                Wi-Fi, CCTV, comfortable seats, and both AC and non-AC rows. Find us at {place}.
-              </p>
-              <a href={`tel:+91${phone}`} className="press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-3 font-medium text-ink">
-                <Phone className="size-4" aria-hidden />
-                Call {pretty}
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-2">
-          <div className="reveal">
-            <p className="text-xs tracking-wide text-gold-deep">Come in</p>
-            <h2 className="text-balance font-display text-3xl leading-snug md:text-4xl">Sit with me for ten minutes</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              The desk is at {place}. Call before you come and I will keep a seat to show you.
-            </p>
-            <ul className="mt-6 space-y-3 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
-                {place}
-              </li>
-              <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
-                <a href={`tel:+91${phone}`} className="font-medium">
-                  {pretty}
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <Clock className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
-                I open at 6 in the morning and close at 11 at night
-              </li>
-              <li className="flex items-start gap-3">
-                <GraduationCap className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
-                Boards, school work, and competitive exams
-              </li>
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={`https://wa.me/91${phone}?text=${encodeURIComponent("Namaste, mujhe Namrata Study Library mein seat chahiye.")}`}
-                className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#12110e] px-5 py-3 text-sm font-medium text-cream"
-                target="_blank"
-                rel="noreferrer"
-              >
-                WhatsApp
-              </a>
-              <a
-                href={MAP}
-                className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-cream"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MapPin className="size-4" aria-hidden />
-                Open the map
-              </a>
-              <a
-                href="https://www.instagram.com/namratalibrary/"
-                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Instagram
-              </a>
-            </div>
-          </div>
-
-          <form onSubmit={submit} className="tilt reveal rounded-card border border-line bg-cream p-5" style={{ transitionDelay: "80ms" }}>
-            <h3 className="font-display text-2xl">Write to me</h3>
-            <p className="mt-1 text-sm text-muted">I save this on your phone so you can show it at my desk.</p>
-            <label className="mt-4 block text-sm">
-              Name
-              <input
-                className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3"
-                value={form.name}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
-                autoComplete="name"
-                required
-              />
-            </label>
-            <label className="mt-3 block text-sm">
-              Mobile
-              <input
-                className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3"
-                value={form.phone}
-                onChange={(event) => setForm({ ...form, phone: event.target.value })}
-                inputMode="numeric"
-                autoComplete="tel"
-                placeholder="10-digit number"
-                required
-              />
-            </label>
-            <label className="mt-3 block text-sm">
-              Preparing for
-              <select
-                className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3"
-                value={form.course}
-                onChange={(event) => setForm({ ...form, course: event.target.value })}
-              >
-                <option>Competitive exams</option>
-                <option>Board exams</option>
-                <option>School studies</option>
-                <option>College</option>
-              </select>
-            </label>
-            <label className="mt-3 block text-sm">
-              Seat
-              <select
-                className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3"
-                value={form.plan}
-                onChange={(event) => setForm({ ...form, plan: event.target.value })}
-              >
-                {PLANS.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.name}
-                  </option>
+        {/* DARK FOREST GREEN ABOUT SECTION */}
+        <section id="about" className="bg-forest py-16 text-white sm:py-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+            <div className="relative mx-auto w-full max-w-md lg:col-span-5">
+              <div className="relative aspect-square overflow-hidden rounded-full border-8 border-amber bg-forest-deep shadow-2xl">
+                <img
+                  src="/library/real-hall-hd.jpg"
+                  alt="Rows of study desks inside Namrata Study Library"
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              {/* Floating Dark Green & Gold Pill Tags */}
+              <div className="mt-5 flex flex-wrap justify-center gap-2 lg:mt-4">
+                {t.about.tags.map((tag, idx) => (
+                  <span
+                    key={tag}
+                    className={
+                      idx % 2 === 0
+                        ? "rounded-full bg-amber px-3.5 py-1 text-xs font-bold text-forest-deep"
+                        : "rounded-full bg-forest-mid px-3.5 py-1 text-xs font-semibold text-white ring-1 ring-white/20"
+                    }
+                  >
+                    {tag}
+                  </span>
                 ))}
-              </select>
-            </label>
-            <label className="mt-3 block text-sm">
-              Note for me
-              <textarea
-                className="mt-1 w-full rounded-xl border border-line bg-paper px-3 py-3"
-                rows={3}
-                value={form.note}
-                onChange={(event) => setForm({ ...form, note: event.target.value })}
-              />
-            </label>
-            {error ? <p className="mt-3 text-sm text-gold-deep">{error}</p> : null}
-            {sent ? <p className="mt-3 text-sm">Saved. Show this to me when you walk in.</p> : null}
-            <button type="submit" className="press mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-3 font-medium text-ink">
-              <Send className="size-4" aria-hidden />
-              Leave a note
-            </button>
-          </form>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <p className="text-xs font-bold tracking-widest text-amber uppercase">{t.about.eyebrow}</p>
+              <h2 className="mt-2 text-3xl leading-tight font-extrabold sm:text-4xl">
+                {t.about.titlePrefix}{" "}
+                <span className="font-accent-italic text-amber">{t.about.titleItalic}</span>
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80">{t.about.body}</p>
+
+              {/* 3 Amber Metrics */}
+              <div className="mt-8 grid grid-cols-3 gap-4 border-y border-white/15 py-6">
+                {t.about.metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <p className="text-2xl font-extrabold text-amber sm:text-3xl">{metric.value}</p>
+                    <p className="mt-1 text-xs text-white/75">{metric.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-6">
+                <a
+                  href="#contact"
+                  className="press inline-flex items-center gap-3 rounded-full bg-amber py-1.5 pr-2 pl-6 text-sm font-bold text-forest-deep hover:bg-amber-soft"
+                >
+                  <span>{t.about.cta}</span>
+                  <span className="grid size-8 place-items-center rounded-full bg-forest text-white">
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                </a>
+                <span className="font-accent-italic text-3xl text-amber">
+                  {lang === "hi" ? "नम्रता" : "Namrata"}
+                </span>
+              </div>
+            </div>
+          </div>
         </section>
+
+        {/* 6 STUDY ESSENTIALS PILL STRIP */}
+        <section className="bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="text-center">
+              <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.essentials.eyebrow}</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl">
+                <span className="font-accent-italic text-amber">{t.essentials.titleItalic}</span>
+                <br />
+                {t.essentials.titleBottom}
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {t.essentials.items.map((item, idx) => {
+                const Icon = ESSENTIAL_ICONS[idx] ?? Wifi;
+                return (
+                  <div
+                    key={item.label}
+                    className="flex flex-col items-center rounded-[2rem] border border-[#e7e4db] bg-soft px-4 py-6 text-center transition-colors hover:border-amber/70 hover:bg-white"
+                  >
+                    <div className="grid size-14 place-items-center rounded-full bg-white text-forest shadow-xs ring-1 ring-[#e6e3da]">
+                      <Icon className="size-6 text-forest" aria-hidden />
+                    </div>
+                    <p className="mt-4 text-lg font-extrabold text-[#1b241b]">{item.stat}</p>
+                    <p className="mt-0.5 text-xs font-medium text-[#5c635b]">{item.label}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 2x2 STUDY SPACES GALLERY */}
+        <section id="spaces" className="border-t border-[#efede6] bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.spaces.eyebrow}</p>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl">
+                  {t.spaces.titlePrefix} <span className="font-accent-italic text-amber">{t.spaces.titleItalic}</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => openGalleryPhoto(SPACE_IMAGES.length)}
+                className="press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-semibold text-white hover:bg-forest-deep"
+              >
+                <span>{t.spaces.viewPoster}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-amber text-forest-deep">
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </span>
+              </button>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {SPACE_IMAGES.map((img, idx) => {
+                const copy = t.spaces.items[idx];
+                return (
+                  <article
+                    key={img.src}
+                    className="group overflow-hidden rounded-3xl border border-[#e7e4db] bg-soft p-4 transition-all hover:border-amber/60 hover:bg-white hover:shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openGalleryPhoto(idx)}
+                      className="block w-full overflow-hidden rounded-2xl bg-white text-left"
+                      aria-label={`Zoom image: ${copy.title}`}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        loading="lazy"
+                      />
+                    </button>
+                    <div className="mt-4 flex items-end justify-between gap-4 px-1 pb-1">
+                      <div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {copy.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-amber px-2.5 py-0.5 text-[11px] font-bold text-forest-deep"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <h3 className="mt-2.5 text-base font-bold text-[#1b241b] sm:text-lg">{copy.title}</h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openGalleryPhoto(idx)}
+                        aria-label={`Open ${copy.title}`}
+                        className="grid size-10 shrink-0 place-items-center rounded-full bg-forest text-white transition-colors group-hover:bg-amber group-hover:text-forest-deep"
+                      >
+                        <ArrowUpRight className="size-4" aria-hidden />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* DAILY SCHEDULE & HOUSE RULES */}
+        <section id="routine" className="border-t border-[#efede6] bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="text-center">
+              <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.routine.eyebrow}</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl">
+                {t.routine.titleStart} <span className="font-accent-italic text-amber">{t.routine.titleItalic}</span>{" "}
+                {t.routine.titleEnd}
+              </h2>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {/* Left Card: Daily Hall Schedule */}
+              <div className="rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8">
+                <div className="flex items-center gap-3.5 border-b border-[#e2dfd4] pb-5">
+                  <span className="grid size-12 place-items-center rounded-full bg-amber text-forest-deep shadow-xs">
+                    <Clock className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-extrabold text-[#1b241b]">{t.routine.scheduleTitle}</h3>
+                    <p className="text-xs font-medium text-[#5c635b]">{t.routine.scheduleSub}</p>
+                  </div>
+                </div>
+                <ol className="mt-6 space-y-5">
+                  {t.routine.schedule.map((slot) => (
+                    <li key={slot.time} className="border-l-2 border-amber pl-4">
+                      <span className="text-xs font-bold tracking-wide text-forest uppercase">{slot.time}</span>
+                      <p className="mt-0.5 text-base font-bold text-[#1b241b]">{slot.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#5c635b]">{slot.desc}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Right Card: House Rules */}
+              <div className="rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8">
+                <div className="flex items-center gap-3.5 border-b border-[#e2dfd4] pb-5">
+                  <span className="grid size-12 place-items-center rounded-full bg-amber text-forest-deep shadow-xs">
+                    <ShieldCheck className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-extrabold text-[#1b241b]">{t.routine.rulesTitle}</h3>
+                    <p className="text-xs font-medium text-[#5c635b]">{t.routine.rulesSub}</p>
+                  </div>
+                </div>
+                <ul className="mt-6 space-y-5">
+                  {t.routine.rules.map((rule) => (
+                    <li key={rule.title} className="border-l-2 border-forest pl-4">
+                      <span className="text-xs font-bold tracking-wide text-amber-deep uppercase">{rule.tag}</span>
+                      <p className="mt-0.5 text-base font-bold text-[#1b241b]">{rule.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#5c635b]">{rule.desc}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* DARK FOREST GREEN SEAT PLANS */}
+        <section id="plans" className="bg-forest py-16 text-white sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-bold tracking-widest text-amber uppercase">{t.plans.eyebrow}</p>
+                <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">
+                  {t.plans.titlePrefix} <span className="font-accent-italic text-amber">{t.plans.titleItalic}</span>
+                </h2>
+              </div>
+              <a
+                href="#contact"
+                className="press inline-flex items-center gap-3 rounded-full bg-amber py-1.5 pr-1.5 pl-5 text-xs font-bold text-forest-deep hover:bg-amber-soft"
+              >
+                <span>{t.plans.askFee}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-forest text-white">
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </span>
+              </a>
+            </div>
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+              {t.plans.items.map((plan) => {
+                const isGold = plan.highlighted;
+                return (
+                  <article
+                    key={plan.id}
+                    className={`flex flex-col rounded-3xl p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${
+                      isGold
+                        ? "bg-amber text-forest-deep shadow-2xl ring-2 ring-amber-soft"
+                        : "border border-white/15 bg-forest-mid/80 text-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span
+                          className={`inline-block rounded-full px-3 py-0.5 text-[11px] font-bold uppercase ${
+                            isGold ? "bg-forest text-amber" : "bg-white/10 text-amber"
+                          }`}
+                        >
+                          {plan.badge}
+                        </span>
+                        <h3 className="mt-3 text-xl font-extrabold">{plan.name}</h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => selectPlanAndScroll(plan.id)}
+                        aria-label={`Enquire for ${plan.name}`}
+                        className={`grid size-10 shrink-0 place-items-center rounded-full ${
+                          isGold ? "bg-forest text-white" : "bg-amber text-forest-deep"
+                        }`}
+                      >
+                        <ArrowUpRight className="size-4" aria-hidden />
+                      </button>
+                    </div>
+
+                    <div className={`mt-4 flex items-baseline gap-2 border-b pb-5 ${isGold ? "border-forest/20" : "border-white/15"}`}>
+                      <span className={`text-4xl font-extrabold ${isGold ? "text-forest-deep" : "text-amber"}`}>
+                        {plan.headline}
+                      </span>
+                      <span className={`text-sm font-medium ${isGold ? "text-forest-deep/80" : "text-white/70"}`}>
+                        / {plan.sub}
+                      </span>
+                    </div>
+
+                    <ul className="mt-5 flex-1 space-y-3">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2.5 text-sm">
+                          <span
+                            className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${
+                              isGold ? "bg-forest text-amber" : "bg-amber text-forest-deep"
+                            }`}
+                          >
+                            <Check className="size-3" strokeWidth={3} aria-hidden />
+                          </span>
+                          <span className={isGold ? "font-medium text-forest-deep" : "text-white/90"}>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <button
+                      type="button"
+                      onClick={() => selectPlanAndScroll(plan.id)}
+                      className={`press mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold ${
+                        isGold
+                          ? "bg-forest text-white hover:bg-forest-deep"
+                          : "bg-amber text-forest-deep hover:bg-amber-soft"
+                      }`}
+                    >
+                      <Armchair className="size-4" aria-hidden />
+                      {plan.cta}
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+
+            <p className="mt-6 text-center text-xs text-white/75">{t.plans.footnote}</p>
+          </div>
+        </section>
+
+        {/* CONTACT & SEAT ENQUIRY SECTION */}
+        <section id="contact" className="bg-white py-16 sm:py-22">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.contact.eyebrow}</p>
+              <h2 className="mt-2 text-3xl leading-tight font-extrabold text-[#1b241b] sm:text-4xl">
+                {t.contact.titleStart} <span className="font-accent-italic text-amber">{t.contact.titleItalic}</span>
+                <br />
+                {t.contact.titleEnd}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#5c635b]">{t.contact.desc}</p>
+
+              <ul className="mt-7 space-y-4">
+                <li className="flex items-center gap-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep">
+                    <Phone className="size-4" aria-hidden />
+                  </span>
+                  <a href={`tel:+91${phone}`} className="text-sm font-bold text-[#1b241b] hover:text-forest">
+                    +91 {phonePretty}
+                  </a>
+                </li>
+                <li className="flex items-center gap-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep">
+                    <Clock className="size-4" aria-hidden />
+                  </span>
+                  <span className="text-sm font-medium text-[#3b423b]">{t.contact.hoursLine}</span>
+                </li>
+                <li className="flex items-center gap-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep">
+                    <GraduationCap className="size-4" aria-hidden />
+                  </span>
+                  <span className="text-sm font-medium text-[#3b423b]">{t.contact.examsLine}</span>
+                </li>
+                <li className="flex items-start gap-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep">
+                    <MapPin className="size-4" aria-hidden />
+                  </span>
+                  <span className="pt-2 text-sm font-medium text-[#3b423b]">{place}</span>
+                </li>
+              </ul>
+
+              <div className="mt-7 flex flex-wrap gap-2.5">
+                <a
+                  href={whatsappDirectUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="press inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-xs font-bold text-white hover:bg-forest-deep"
+                >
+                  {t.contact.whatsappBtn}
+                </a>
+                <a
+                  href={MAP_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] px-5 py-2.5 text-xs font-bold text-[#1b241b] hover:bg-soft"
+                >
+                  <MapPin className="size-3.5" aria-hidden />
+                  {t.contact.mapsBtn}
+                </a>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] px-5 py-2.5 text-xs font-bold text-[#1b241b] hover:bg-soft"
+                >
+                  {t.contact.instaBtn}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    setTranslatorOpen(true);
+                  }}
+                  className="press inline-flex items-center gap-2 rounded-full border border-amber bg-amber/15 px-5 py-2.5 text-xs font-bold text-forest-deep hover:bg-amber"
+                >
+                  <Languages className="size-3.5 text-forest" aria-hidden />
+                  {t.contact.voiceHelpBtn}
+                </button>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8 lg:col-span-7"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-xs font-bold text-[#1b241b]">
+                  {t.contact.formName}
+                  <input
+                    type="text"
+                    required
+                    placeholder={t.contact.formNamePh}
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
+                  />
+                </label>
+
+                <label className="block text-xs font-bold text-[#1b241b]">
+                  {t.contact.formPhone}
+                  <input
+                    type="tel"
+                    required
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    placeholder={t.contact.formPhonePh}
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
+                  />
+                </label>
+
+                <label className="block text-xs font-bold text-[#1b241b]">
+                  {t.contact.formCourse}
+                  <select
+                    value={form.course}
+                    onChange={(e) => setForm({ ...form, course: e.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b]"
+                  >
+                    {t.contact.courses.map((course) => (
+                      <option key={course} value={course}>
+                        {course}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block text-xs font-bold text-[#1b241b]">
+                  {t.contact.formPlan}
+                  <select
+                    value={form.plan}
+                    onChange={(e) => setForm({ ...form, plan: e.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b]"
+                  >
+                    {t.plans.items.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} ({plan.headline})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className="mt-4 block text-xs font-bold text-[#1b241b]">
+                {t.contact.formNote}
+                <textarea
+                  rows={4}
+                  placeholder={t.contact.formNotePh}
+                  value={form.note}
+                  onChange={(e) => setForm({ ...form, note: e.target.value })}
+                  className="mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
+                />
+              </label>
+
+              {error ? <p className="mt-3 text-xs font-semibold text-red-700">{error}</p> : null}
+
+              {sentEnquiry ? (
+                <div className="mt-4 rounded-2xl border border-forest/25 bg-white p-4 text-xs text-forest-deep">
+                  <p className="font-bold">
+                    {t.contact.savedTitle} {sentEnquiry.name}
+                  </p>
+                  <p className="mt-1 text-[#5c635b]">{t.contact.savedDesc}</p>
+                  <a
+                    href={whatsappSubmittedUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber px-4 py-2 font-bold text-forest-deep"
+                  >
+                    {t.contact.sendWa} <ArrowRight className="size-3.5" aria-hidden />
+                  </a>
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                className="press mt-5 inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-6 text-sm font-bold text-white hover:bg-forest-deep"
+              >
+                <span>{t.contact.submitBtn}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-amber text-forest-deep">
+                  <Send className="size-3.5" aria-hidden />
+                </span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        {/* DARK FOREST GREEN INTERACTIVE FAQ SECTION */}
+        <section id="faq" className="bg-forest py-16 text-white sm:py-22">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="text-center">
+              <p className="text-xs font-bold tracking-widest text-amber uppercase">{t.faq.eyebrow}</p>
+              <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">
+                {t.faq.titlePrefix} <span className="font-accent-italic text-amber">{t.faq.titleItalic}</span>
+              </h2>
+            </div>
+
+            <div className="mt-10 space-y-3.5">
+              {t.faq.items.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className={`overflow-hidden rounded-2xl transition-colors ${
+                      isOpen
+                        ? "bg-amber text-forest-deep shadow-lg"
+                        : "border border-white/12 bg-forest-mid/70 text-white hover:border-white/25"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        playTapSound();
+                        setOpenFaq(isOpen ? -1 : idx);
+                      }}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold sm:px-6 sm:text-base"
+                    >
+                      <span>{faq.q}</span>
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-black/10">
+                        {isOpen ? <Minus className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+                      </span>
+                    </button>
+                    {isOpen ? (
+                      <div className="px-5 pb-5 text-xs leading-relaxed font-medium text-forest-deep/90 sm:px-6 sm:text-sm">
+                        {faq.a}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SECOND AMBER-GOLD RIBBON */}
+        <div className="overflow-hidden border-y border-amber/40 bg-amber py-3.5 text-forest-deep" aria-hidden="true">
+          <div className="ribbon-track items-center gap-8 text-sm font-extrabold tracking-wide uppercase sm:text-base">
+            {[...t.ribbon, ...t.ribbon, ...t.ribbon].map((tag, i) => (
+              <span key={`bottom-${tag}-${i}`} className="inline-flex shrink-0 items-center gap-6">
+                <span>{tag}</span>
+                <Sparkles className="size-4 shrink-0 text-forest-deep" />
+              </span>
+            ))}
+          </div>
+        </div>
       </main>
 
-      <footer className="bg-ink px-4 py-10 text-center text-sm text-mist">
-        <p className="font-display text-2xl text-cream">Namrata Study Library</p>
-        <p className="mt-2">{place}</p>
-        <p className="mt-1">
-          <a href={`tel:+91${phone}`} className="text-gold">
-            {pretty}
-          </a>
-        </p>
+      {/* CLEAN FOOTER */}
+      <footer className="bg-white text-[#1b241b]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e7e4db] pb-8">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">
+              {t.footer.headingStart} <span className="font-accent-italic text-amber">{t.footer.headingItalic}</span>{" "}
+              {t.footer.headingEnd}
+            </h2>
+            <Link
+              to="/admin"
+              className="press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold text-white hover:bg-forest-deep"
+            >
+              <span>{t.footer.adminBtn}</span>
+              <span className="grid size-8 place-items-center rounded-full bg-amber text-forest-deep">
+                <ArrowUpRight className="size-3.5" aria-hidden />
+              </span>
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="lg:col-span-1">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep">
+                  <BookOpen className="size-4" aria-hidden />
+                </span>
+                <span className="text-lg font-extrabold">{lang === "hi" ? "नम्रता" : "Namrata"}</span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#5c635b]">{t.footer.blurb}</p>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold tracking-wider text-amber-deep uppercase">{t.footer.navTitle}</p>
+              <ul className="mt-3 space-y-2 text-xs font-medium text-[#3b423b]">
+                {t.nav.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} className="hover:text-forest">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold tracking-wider text-amber-deep uppercase">{t.footer.contactTitle}</p>
+              <ul className="mt-3 space-y-2 text-xs text-[#3b423b]">
+                <li>
+                  <a href={`tel:+91${phone}`} className="font-bold text-forest hover:underline">
+                    +91 {phonePretty}
+                  </a>
+                </li>
+                <li>{place}</li>
+                <li>{t.footer.hoursDaily}</li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold tracking-wider text-amber-deep uppercase">{t.footer.quickTitle}</p>
+              <p className="mt-3 text-xs leading-relaxed text-[#5c635b]">{t.footer.quickDesc}</p>
+              <a
+                href={whatsappDirectUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="press mt-3 inline-flex items-center gap-2 rounded-full bg-amber px-4 py-2 text-xs font-bold text-forest-deep"
+              >
+                {t.footer.quickWa}
+                <ArrowRight className="size-3.5" aria-hidden />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-forest px-4 py-4 text-xs text-white/85">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2">
+            <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+            <p className="text-amber">{t.footer.motto}</p>
+          </div>
+        </div>
       </footer>
 
+      {/* LIGHTBOX MODAL */}
       <div
-        className={`veil fixed inset-0 z-50 grid place-items-center bg-ink/90 p-4 ${photo !== null ? "show" : "pointer-events-none"}`}
+        className={`veil fixed inset-0 z-50 grid place-items-center bg-forest-deep/92 p-4 ${
+          photoIndex !== null ? "show" : "pointer-events-none"
+        }`}
         role="dialog"
         aria-modal="true"
-        aria-hidden={photo === null}
-        aria-label={photo === null ? "Photo" : PHOTOS[photo].alt}
+        aria-hidden={photoIndex === null}
+        aria-label={photoIndex === null ? "Gallery preview" : allGalleryPhotos[photoIndex].alt}
       >
-        {photo !== null ? (
+        {photoIndex !== null ? (
           <>
             <button
               type="button"
-              className="press absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-cream text-ink"
-              onClick={() => setPhoto(null)}
-              aria-label="Close photo"
+              className="press absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white text-forest-deep shadow-md"
+              onClick={() => setPhotoIndex(null)}
+              aria-label="Close gallery photo"
             >
-              <X />
+              <X className="size-5" />
             </button>
             <button
               type="button"
-              className="press absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-cream text-ink"
+              className="press absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-amber text-forest-deep shadow-md"
               aria-label="Previous photo"
-              onClick={() => setPhoto((index) => (index === null ? index : (index + PHOTOS.length - 1) % PHOTOS.length))}
+              onClick={() =>
+                setPhotoIndex((i) => (i === null ? null : (i + allGalleryPhotos.length - 1) % allGalleryPhotos.length))
+              }
             >
-              <ArrowRight className="rotate-180" />
+              <ArrowRight className="size-5 rotate-180" />
             </button>
             <figure className="max-h-full max-w-4xl">
-              <img src={PHOTOS[photo].src} alt={PHOTOS[photo].alt} className="max-h-[70vh] w-full rounded-card object-contain" />
-              <figcaption className="mt-3 text-center text-sm text-mist">{PHOTOS[photo].caption}</figcaption>
+              <img
+                src={allGalleryPhotos[photoIndex].src}
+                alt={allGalleryPhotos[photoIndex].alt}
+                className="max-h-[75vh] w-full rounded-2xl object-contain shadow-2xl"
+              />
+              <figcaption className="mt-3 text-center text-sm font-medium text-white/90">
+                {allGalleryPhotos[photoIndex].caption}
+              </figcaption>
             </figure>
             <button
               type="button"
-              className="press absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-cream text-ink"
+              className="press absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-amber text-forest-deep shadow-md"
               aria-label="Next photo"
-              onClick={() => setPhoto((index) => (index === null ? index : (index + 1) % PHOTOS.length))}
+              onClick={() => setPhotoIndex((i) => (i === null ? null : (i + 1) % allGalleryPhotos.length))}
             >
-              <ArrowRight />
+              <ArrowRight className="size-5" />
             </button>
           </>
         ) : null}
       </div>
+
+      {/* LIVE HINDI <-> ENGLISH VOICE TRANSLATOR MODAL */}
+      <LiveTranslator open={translatorOpen} onClose={() => setTranslatorOpen(false)} uiLang={lang} />
+      </div>
+
+      {/* BOTTOM FLOATING EN / हिं & VOICE DOCK */}
+      {!loaderVisible ? (
+        <div
+          className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-amber/40 bg-forest/95 p-1.5 text-white shadow-xl shadow-forest-deep/25 backdrop-blur-sm sm:right-6 sm:bottom-6"
+          role="region"
+          aria-label="Language and Voice Controls"
+        >
+          <div
+            className="inline-flex items-center rounded-full border border-white/15 bg-white/10 p-0.5 text-xs font-bold"
+            role="group"
+            aria-label="Language switch"
+          >
+            <button
+              type="button"
+              onClick={() => switchLanguage("en")}
+              className={`rounded-full px-3 py-1.5 transition-colors ${
+                lang === "en" ? "bg-amber text-forest-deep shadow-xs" : "text-white/85 hover:text-white"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => switchLanguage("hi")}
+              className={`rounded-full px-3 py-1.5 transition-colors ${
+                lang === "hi" ? "bg-amber text-forest-deep shadow-xs" : "text-white/85 hover:text-white"
+              }`}
+            >
+              हिं
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTapSound();
+              setTranslatorOpen(true);
+            }}
+            aria-label={t.hero.ctaVoice}
+            title={t.hero.ctaVoice}
+            className="press inline-flex items-center gap-1.5 rounded-full bg-amber px-3.5 py-1.5 text-xs font-bold text-forest-deep shadow-xs hover:bg-amber-soft"
+          >
+            <Languages className="size-3.5" aria-hidden />
+            <span>{t.topbar.translateShort}</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

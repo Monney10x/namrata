@@ -44,6 +44,7 @@ import {
   type AdminUserEntry,
 } from "@/lib/library-desk-firebase";
 import { FirebaseErrorBoundary } from "@/components/firebase-error-boundary";
+import { OrbitLoader } from "@/components/orbit-loader";
 
 type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 
@@ -458,32 +459,7 @@ function mergeDesk(local: Data, remote: Data): Data {
 const SPLASH_MS = 2200;
 
 function DeskSplash() {
-  const [left, setLeft] = useState(SPLASH_MS / 1000);
-  useEffect(() => {
-    const start = performance.now();
-    const timer = window.setInterval(() => {
-      const gone = performance.now() - start;
-      setLeft(Math.max(0, (SPLASH_MS - gone) / 1000));
-    }, 80);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return (
-    <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(196,163,90,0.18),transparent_58%)]" />
-      <div className="relative w-full max-w-sm text-center">
-        <img src="/favicon.svg" alt="" className="mx-auto size-20 rounded-[1.4rem] shadow-[0_0_0_1px_rgba(196,163,90,0.45)]" />
-        <p className="mt-8 text-[11px] font-medium tracking-[0.32em] text-[#c4a35a]">NAMRATA</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Study Library</h1>
-        <div className="mx-auto mt-4 h-px w-14 bg-[#c4a35a]" />
-        <p className="mt-5 text-sm text-[#cfc6b8]">Jamui · Desk khul raha hai</p>
-        <div className="mx-auto mt-4 h-[3px] w-44 overflow-hidden rounded-full bg-white/10" aria-hidden>
-          <div className="desk-fill h-full rounded-full bg-[#c4a35a]" />
-        </div>
-        <p className="mt-3 text-xs tabular-nums tracking-[0.2em] text-[#c4a35a]">{left.toFixed(1)}s</p>
-      </div>
-    </div>
-  );
+  return <OrbitLoader caption="Admin Desk Portal" label="Loading" />;
 }
 
 export function AdminPanel() {
@@ -900,7 +876,7 @@ function AdminDesk() {
     const rawId = loginEmail.trim();
     const email = resolveAdminLoginEmail(rawId);
     if (!email || !loginPassword) {
-      setAuthError("Admin ID aur password dono bharein.");
+      setAuthError("Please enter both your Admin ID and password.");
       return;
     }
     setSigningIn(true);
@@ -911,12 +887,12 @@ function AdminDesk() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Sign-in failed";
       if (msg.includes("auth/operation-not-allowed")) {
-        setAuthError("Firebase Console mein Email/Password provider abhi enable nahi hai.");
+        setAuthError("Email/Password sign-in is not enabled in Firebase Console.");
       } else if (msg.includes("auth/invalid-credential") || msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found")) {
         if (!rawId.includes("@")) {
-          setAuthError("Admin ID ya password galat hai. Pehli baar setup ke liye 'Sign in with Google' se login karke Settings mein Admin ID activate karein.");
+          setAuthError("Invalid Admin ID or password. For first-time setup, sign in with Google and activate your Admin ID in Settings.");
         } else {
-          setAuthError("Email ID ya password galat hai.");
+          setAuthError("Invalid email or password.");
         }
       } else {
         setAuthError(msg);
@@ -929,7 +905,7 @@ function AdminDesk() {
   async function handleResetPassword() {
     const email = loginEmail.trim();
     if (!email || !email.includes("@")) {
-      setAuthError("Password reset link ke liye valid Email ID likhein.");
+      setAuthError("Please enter a valid email address to receive a password reset link.");
       return;
     }
     setSigningIn(true);
@@ -937,7 +913,7 @@ function AdminDesk() {
     setAuthInfo("");
     try {
       await sendPasswordResetEmail(auth, email);
-      setAuthInfo(`Password reset link ${email} par bhej diya gaya hai.`);
+      setAuthInfo(`Password reset link sent to ${email}.`);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Password reset email failed");
     } finally {
@@ -952,7 +928,7 @@ function AdminDesk() {
     setAuthInfo("");
     try {
       await sendEmailVerification(user);
-      setAuthInfo(`Verification email ${user.email ?? ""} par bhej diya gaya hai.`);
+      setAuthInfo(`Verification email sent to ${user.email ?? ""}.`);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Verification email failed");
     } finally {
@@ -974,7 +950,7 @@ function AdminDesk() {
         setUser(current);
         setIsAdmin(allowed);
         if (!current.emailVerified) {
-          setAuthError("Email abhi verify nahi hua hai. Inbox/Spam check karke link open karein.");
+          setAuthError("Your email is not verified yet. Please check your Inbox/Spam and open the verification link.");
         }
       }
     } catch (err) {
@@ -988,28 +964,36 @@ function AdminDesk() {
 
   if (!user) {
     return (
-      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 py-8 text-[#f6f3ec]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(196,163,90,0.18),transparent_58%)]" />
-        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
-          <img src="/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(196,163,90,0.45)]" />
-          <p className="mt-5 text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">NAMRATA STUDY LIBRARY</p>
-          <h1 className="mt-2 text-2xl font-semibold">Admin Desk Login</h1>
-          <p className="mt-2 text-sm text-[#cfc6b8]">Apne admin ID aur password se login karein.</p>
-          {authError ? <p className="mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200">{authError}</p> : null}
-          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">{authInfo}</p> : null}
+      <div
+        className="relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 py-8 text-[#1a1814]"
+        style={{ fontFamily: '"DM Sans", "Noto Sans Devanagari", sans-serif' }}
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" />
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]">
+          <img src="/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(20,51,42,0.18)]" />
+          <p className="mt-5 text-[11px] font-semibold tracking-[0.26em] text-[#14332a]">NAMRATA STUDY LIBRARY</p>
+          <h1
+            className="mt-2 text-3xl font-semibold text-[#1a1814]"
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+          >
+            Admin Desk Portal
+          </h1>
+          <p className="mt-1.5 text-sm text-[#575046]">Enter your Admin ID and password to continue.</p>
+          {authError ? <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{authError}</p> : null}
+          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{authInfo}</p> : null}
           <form onSubmit={handlePasswordSignIn} className="mt-5 space-y-3 text-left">
-            <label className="block text-xs text-[#cfc6b8]">
-              Admin ID ya Email
+            <label className="block text-xs font-medium text-[#575046]">
+              Admin ID or Email
               <input
                 type="text"
                 value={loginEmail}
                 onChange={(event) => setLoginEmail(event.target.value)}
                 placeholder="namrataadmin"
                 autoComplete="username"
-                className="mt-1 w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 text-sm text-white outline-none focus:border-[#c4a35a]"
+                className="mt-1 w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
               />
             </label>
-            <label className="block text-xs text-[#cfc6b8]">
+            <label className="block text-xs font-medium text-[#575046]">
               Password
               <div className="relative mt-1">
                 <input
@@ -1018,12 +1002,12 @@ function AdminDesk() {
                   onChange={(event) => setLoginPassword(event.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 pr-14 text-sm text-white outline-none focus:border-[#c4a35a]"
+                  className="w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 pr-14 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-2 px-2 text-xs text-[#c4a35a]"
+                  className="absolute inset-y-0 right-2 px-2 text-xs font-medium text-[#14332a]"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -1032,36 +1016,36 @@ function AdminDesk() {
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60"
+              className="w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60"
             >
-              {signingIn ? "Logging in..." : "Login"}
+              {signingIn ? "Signing in..." : "Sign In"}
             </button>
             {loginEmail.includes("@") ? (
               <button
                 type="button"
                 disabled={signingIn}
                 onClick={handleResetPassword}
-                className="block w-full text-center text-xs text-[#c4a35a] underline disabled:opacity-60"
+                className="block w-full text-center text-xs font-medium text-[#14332a] underline disabled:opacity-60"
               >
-                Password set / reset karein
+                Set or reset password
               </button>
             ) : null}
           </form>
-          <div className="my-4 flex items-center gap-3 text-xs text-[#cfc6b8]/70">
-            <span className="h-px flex-1 bg-[#c4a35a]/20" />
-            <span>ya</span>
-            <span className="h-px flex-1 bg-[#c4a35a]/20" />
+          <div className="my-4 flex items-center gap-3 text-xs text-[#8c8376]">
+            <span className="h-px flex-1 bg-[#d8cebe]" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-[#d8cebe]" />
           </div>
           <button
             type="button"
             disabled={signingIn}
             onClick={handleGoogleSignIn}
-            className="w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+            className="w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60"
           >
             Sign in with Google
           </button>
-          <Link to="/" className="mt-4 inline-block text-xs text-[#cfc6b8] underline">
-            Library homepage par wapas jaayein
+          <Link to="/" className="mt-4 inline-block text-xs font-medium text-[#575046] underline">
+            Back to Library Homepage
           </Link>
         </div>
       </div>
@@ -1072,38 +1056,46 @@ function AdminDesk() {
 
   if (!isAdmin && !user.emailVerified && !isCustomAdminId) {
     return (
-      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]">
-        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
-          <p className="text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">EMAIL VERIFICATION</p>
-          <h1 className="mt-2 text-2xl font-semibold">Email Verify Karein</h1>
-          <p className="mt-2 text-sm text-[#cfc6b8]">
-            Security ke liye <span className="text-white">{user.email ?? user.uid}</span> ko verify karna zaroori hai.
+      <div
+        className="relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]"
+        style={{ fontFamily: '"DM Sans", "Noto Sans Devanagari", sans-serif' }}
+      >
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]">
+          <p className="text-[11px] font-semibold tracking-[0.26em] text-[#14332a]">EMAIL VERIFICATION</p>
+          <h1
+            className="mt-2 text-3xl font-semibold text-[#1a1814]"
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+          >
+            Verify Your Email
+          </h1>
+          <p className="mt-2 text-sm text-[#575046]">
+            For security, please verify <span className="font-medium text-[#1a1814]">{user.email ?? user.uid}</span> to continue.
           </p>
-          {authError ? <p className="mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200">{authError}</p> : null}
-          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">{authInfo}</p> : null}
+          {authError ? <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{authError}</p> : null}
+          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{authInfo}</p> : null}
           <div className="mt-5 space-y-2.5">
             <button
               type="button"
               disabled={signingIn}
               onClick={handleCheckVerified}
-              className="w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60"
+              className="w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60"
             >
-              Maine verify kar liya — Continue
+              I Have Verified — Continue
             </button>
             <button
               type="button"
               disabled={signingIn}
               onClick={handleResendVerification}
-              className="w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm text-white disabled:opacity-60"
+              className="w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60"
             >
-              Verification email bhejein
+              Resend Verification Email
             </button>
             <button
               type="button"
               onClick={() => signOut(auth)}
-              className="w-full rounded-xl border border-white/15 px-4 py-2.5 text-xs text-[#cfc6b8]"
+              className="w-full rounded-xl border border-[#d8cebe] px-4 py-2.5 text-xs text-[#575046]"
             >
-              Sign out
+              Sign Out
             </button>
           </div>
         </div>
@@ -1113,22 +1105,30 @@ function AdminDesk() {
 
   if (!isAdmin) {
     return (
-      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]">
-        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
-          <p className="text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">ACCESS RESTRICTED</p>
-          <h1 className="mt-2 text-2xl font-semibold">Admin Permission Nahi Hai</h1>
-          <p className="mt-2 text-sm text-[#cfc6b8]">
-            Signed in as <span className="text-white">{formatAdminIdLabel(user.email) || user.uid}</span>. Yeh account admin ke liye authorized nahi hai.
+      <div
+        className="relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]"
+        style={{ fontFamily: '"DM Sans", "Noto Sans Devanagari", sans-serif' }}
+      >
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]">
+          <p className="text-[11px] font-semibold tracking-[0.26em] text-[#14332a]">ACCESS RESTRICTED</p>
+          <h1
+            className="mt-2 text-3xl font-semibold text-[#1a1814]"
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+          >
+            Admin Access Required
+          </h1>
+          <p className="mt-2 text-sm text-[#575046]">
+            Signed in as <span className="font-medium text-[#1a1814]">{formatAdminIdLabel(user.email) || user.uid}</span>. This account is not authorized as an admin.
           </p>
           <button
             type="button"
             onClick={() => signOut(auth)}
-            className="mt-6 w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e]"
+            className="mt-6 w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8]"
           >
-            Doosre account se login karein
+            Sign In with Another Account
           </button>
-          <Link to="/" className="mt-4 inline-block text-xs text-[#cfc6b8] underline">
-            Library homepage par wapas jaayein
+          <Link to="/" className="mt-4 inline-block text-xs font-medium text-[#575046] underline">
+            Back to Library Homepage
           </Link>
         </div>
       </div>
@@ -1242,16 +1242,16 @@ function AdminDesk() {
 
         <main className="space-y-4 p-4">
           {adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c4a35a]/45 bg-[#fffdf8] px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8cebe] bg-[#fffdf8] px-4 py-3 text-sm">
               <p className="text-[#1a1814]">
-                Apna custom <strong>Admin ID aur Password</strong> activate karne ke liye Settings kholein.
+                Open Settings to activate your custom <strong>Admin ID and Password</strong>.
               </p>
               <button
                 type="button"
                 onClick={() => setView("settings")}
-                className="rounded-xl bg-[#12110e] px-3 py-1.5 text-xs font-medium text-[#f6f3ec]"
+                className="rounded-xl bg-[#14332a] px-3 py-1.5 text-xs font-medium text-[#fffdf8]"
               >
-                Settings kholein
+                Open Settings
               </button>
             </div>
           ) : null}
@@ -2957,11 +2957,11 @@ function SettingsView({
     event.preventDefault();
     const id = newAdminId.trim();
     if (!id) {
-      setAdminErr("Pehle Admin ID likhein.");
+      setAdminErr("Please enter an Admin ID.");
       return;
     }
     if (newAdminPass.length < 6) {
-      setAdminErr("Password kam se kam 6 characters ka hona chahiye.");
+      setAdminErr("Password must be at least 6 characters long.");
       return;
     }
     setAdminBusy(true);
@@ -2971,12 +2971,12 @@ function SettingsView({
       const created = await createOrAuthorizeAdminId(id, newAdminPass);
       await onRefreshAdmins();
       const label = formatAdminIdLabel(created.email);
-      setAdminMsg(`Admin ID "${label}" activate ho gayi hai! Ab aap is ID aur apne password se login kar sakte hain.`);
-      onNotify(`Admin ID ${label} active`);
+      setAdminMsg(`Admin ID "${label}" is now active. You can sign in using this ID and password.`);
+      onNotify(`Admin ID ${label} activated`);
       setNewAdminId("");
       setNewAdminPass("");
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : "Admin ID activate nahi ho paayi.");
+      setAdminErr(err instanceof Error ? err.message : "Could not activate Admin ID.");
     } finally {
       setAdminBusy(false);
     }
@@ -2989,7 +2989,7 @@ function SettingsView({
     try {
       await removeAdminUser(uid);
       await onRefreshAdmins();
-      onNotify(`${formatAdminIdLabel(email)} hata diya gaya`);
+      onNotify(`${formatAdminIdLabel(email)} removed`);
     } catch (err) {
       setAdminErr(err instanceof Error ? err.message : "Remove failed");
     } finally {
@@ -3000,7 +3000,7 @@ function SettingsView({
   async function handleChangeOwnPassword(event: FormEvent) {
     event.preventDefault();
     if (myNewPass.length < 6) {
-      setAdminErr("Naya password kam se kam 6 characters ka rakhein.");
+      setAdminErr("New password must be at least 6 characters long.");
       return;
     }
     setAdminBusy(true);
@@ -3009,12 +3009,12 @@ function SettingsView({
     try {
       await updatePassword(currentUser, myNewPass);
       setMyNewPass("");
-      setAdminMsg("Aapka password update ho gaya hai.");
-      onNotify("Password badal gaya");
+      setAdminMsg("Your password has been updated.");
+      onNotify("Password updated");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Password update failed";
       if (msg.includes("auth/requires-recent-login")) {
-        setAdminErr("Security ke liye ek baar Sign out karke dobara login karein, fir password badlein.");
+        setAdminErr("For security, please sign out and sign back in before changing your password.");
       } else {
         setAdminErr(msg);
       }
@@ -3047,7 +3047,7 @@ function SettingsView({
               type="password"
               value={newAdminPass}
               onChange={(event) => setNewAdminPass(event.target.value)}
-              placeholder="Kam se kam 6 characters"
+              placeholder="Minimum 6 characters"
               className={field}
             />
           </label>
@@ -3055,7 +3055,7 @@ function SettingsView({
             <button
               type="submit"
               disabled={adminBusy}
-              className="w-full rounded-xl bg-[#12110e] px-4 py-2.5 text-sm font-medium text-[#f6f3ec] disabled:opacity-60"
+              className="w-full rounded-xl bg-[#14332a] px-4 py-2.5 text-sm font-medium text-[#fffdf8] disabled:opacity-60"
             >
               {adminBusy ? "Saving..." : "Activate Admin ID"}
             </button>
@@ -3088,21 +3088,21 @@ function SettingsView({
         {hasPasswordProvider ? (
           <form onSubmit={handleChangeOwnPassword} className="mt-4 flex flex-wrap items-end gap-3 border-t border-[#e4ddd2] pt-3">
             <label className="min-w-[200px] flex-1 text-sm text-slate-600">
-              Current ID ({formatAdminIdLabel(currentUser.email)}) ka naya password
+              New password for {formatAdminIdLabel(currentUser.email)}
               <input
                 type="password"
                 value={myNewPass}
                 onChange={(event) => setMyNewPass(event.target.value)}
-                placeholder="Naya password"
+                placeholder="Enter new password"
                 className={field}
               />
             </label>
             <button
               type="submit"
               disabled={adminBusy}
-              className="rounded-xl border border-[#12110e] px-4 py-2.5 text-sm font-medium text-[#12110e] disabled:opacity-60"
+              className="rounded-xl border border-[#14332a] px-4 py-2.5 text-sm font-medium text-[#14332a] disabled:opacity-60"
             >
-              Password Update Karein
+              Update Password
             </button>
           </form>
         ) : null}

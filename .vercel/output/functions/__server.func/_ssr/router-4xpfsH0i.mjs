@@ -1,9 +1,9 @@
 import { o as __toESM, r as __exportAll } from "../_runtime.mjs";
 import { Vt as require_react, _ as createRootRoute, b as require_jsx_runtime, d as HeadContent, g as createFileRoute, h as lazyRouteComponent, m as Outlet, p as createRouter, u as Scripts, y as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
-import { o as TriangleAlert } from "../_libs/lucide-react.mjs";
+import { c as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/router-DcUcia-L.js
-var router_DcUcia_L_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
+// node_modules/.nitro/vite/services/ssr/assets/router-4xpfsH0i.js
+var router_4xpfsH0i_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
 var import_jsx_runtime = require_jsx_runtime();
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -331,7 +331,7 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-C_tCoKmz.css";
+var styles_default = "/assets/styles-pUNVivOE.css";
 var APP_NAME = "Namrata Study Library";
 var Route$2 = createRootRoute({
 	head: () => ({
@@ -348,7 +348,7 @@ var Route$2 = createRootRoute({
 			},
 			{
 				name: "theme-color",
-				content: "#12110e"
+				content: "#2a4427"
 			}
 		],
 		links: [
@@ -380,7 +380,7 @@ var Route$2 = createRootRoute({
 			},
 			{
 				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&display=swap"
+				href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,640;1,9..144,600;1,9..144,700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
 			}
 		]
 	}),
@@ -394,9 +394,9 @@ var Route$2 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter$1 = () => import("./routes-C_MQkgXn.mjs");
+var $$splitComponentImporter$1 = () => import("./routes-CnT84uiq.mjs");
 var Route$1 = createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter$1, "component") });
-var $$splitComponentImporter = () => import("./admin-D-pK1n2Y.mjs");
+var $$splitComponentImporter = () => import("./admin-CHwBfQoi.mjs");
 var Route = createFileRoute("/admin")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
 var rootRouteChildren = {
 	IndexRoute: Route$1.update({
@@ -418,4 +418,4 @@ function getRouter() {
 		defaultErrorComponent: AppErrorComponent
 	});
 }
-export { getRouter, router_DcUcia_L_exports as t };
+export { getRouter, router_4xpfsH0i_exports as t };

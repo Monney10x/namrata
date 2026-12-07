@@ -16,7 +16,7 @@ export const Route = createRootRoute({
         content:
           "Namrata Study Library in Jamui, Bihar — a calm study hall with private desks for serious students.",
       },
-      { name: "theme-color", content: "#12110e" },
+      { name: "theme-color", content: "#2a4427" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -27,7 +27,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,560;0,9..144,640;1,9..144,600;1,9..144,700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap",
       },
     ],
   }),

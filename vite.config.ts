@@ -142,6 +142,34 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+function liveTranslateWsPlugin(): Plugin {
+  return {
+    name: "app-builder:live-translate-ws",
+    async configureServer(server) {
+      if (!server.httpServer) return;
+      try {
+        const mod = (await server.ssrLoadModule("/src/lib/live-translate-ws.ts")) as {
+          attachLiveTranslateWs?: (httpServer: typeof server.httpServer) => void;
+        };
+        mod.attachLiveTranslateWs?.(server.httpServer);
+      } catch (err) {
+        console.error("[live-translate] Failed to attach dev WebSocket:", err);
+      }
+    },
+    async configurePreviewServer(server) {
+      if (!server.httpServer) return;
+      try {
+        const mod = (await import("./src/lib/live-translate-ws.ts")) as {
+          attachLiveTranslateWs?: (httpServer: typeof server.httpServer) => void;
+        };
+        mod.attachLiveTranslateWs?.(server.httpServer);
+      } catch (err) {
+        console.error("[live-translate] Failed to attach preview WebSocket:", err);
+      }
+    },
+  };
+}
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -159,6 +187,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: { tsconfigPaths: true },
   plugins: [
+    liveTranslateWsPlugin(),
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
     authPopupPlugin(),

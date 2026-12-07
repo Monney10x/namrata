@@ -1,10 +1,10 @@
 import { o as __toESM } from "../_runtime.mjs";
 import { Vt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { E as Bell, O as Armchair, S as CircleHelp, T as BookOpen, a as UserRound, b as CreditCard, c as Settings, d as Plus, g as LogOut, i as Users, p as MessageCircle, r as Wallet, s as Trash2, u as Search, v as LayoutDashboard, w as Calendar, x as Clock } from "../_libs/lucide-react.mjs";
+import { A as Clock, B as Armchair, C as LogOut, F as BookOpen, I as Bell, P as Calendar, T as LayoutDashboard, b as MessageCircle, f as Settings, h as Plus, j as CircleHelp, k as CreditCard, l as Trash2, m as Search, o as Users, r as Wallet, s as UserRound } from "../_libs/lucide-react.mjs";
 import { a as sendEmailVerification, c as signInWithPopup, i as onAuthStateChanged, l as signOut, o as sendPasswordResetEmail, s as signInWithEmailAndPassword, u as updatePassword } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
-import { a as formatAdminIdLabel, c as readDeskFromFirestore, d as resolveAdminLoginEmail, f as saveDeskToFirestore, i as createOrAuthorizeAdminId, n as auth, o as googleAuthProvider, p as subscribeDeskFromFirestore, r as checkIsAdmin, s as listAdminUsers, t as ADMIN_ID_DOMAIN, u as removeAdminUser } from "./library-desk-firebase-D5-l74s7.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-D-pK1n2Y.js
+import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-DjjT_e5z.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/admin-CHwBfQoi.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FirebaseErrorBoundary = class extends import_react.Component {
@@ -441,49 +441,9 @@ function normalize(raw) {
 }
 var SPLASH_MS = 2200;
 function DeskSplash() {
-	const [left, setLeft] = (0, import_react.useState)(SPLASH_MS / 1e3);
-	(0, import_react.useEffect)(() => {
-		const start = performance.now();
-		const timer = window.setInterval(() => {
-			const gone = performance.now() - start;
-			setLeft(Math.max(0, (SPLASH_MS - gone) / 1e3));
-		}, 80);
-		return () => window.clearInterval(timer);
-	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(196,163,90,0.18),transparent_58%)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full max-w-sm text-center",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: "/favicon.svg",
-					alt: "",
-					className: "mx-auto size-20 rounded-[1.4rem] shadow-[0_0_0_1px_rgba(196,163,90,0.45)]"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-8 text-[11px] font-medium tracking-[0.32em] text-[#c4a35a]",
-					children: "NAMRATA"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "mt-2 text-4xl font-semibold tracking-tight",
-					children: "Study Library"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mx-auto mt-4 h-px w-14 bg-[#c4a35a]" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-5 text-sm text-[#cfc6b8]",
-					children: "Jamui · Desk khul raha hai"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "mx-auto mt-4 h-[3px] w-44 overflow-hidden rounded-full bg-white/10",
-					"aria-hidden": true,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "desk-fill h-full rounded-full bg-[#c4a35a]" })
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-3 text-xs tabular-nums tracking-[0.2em] text-[#c4a35a]",
-					children: [left.toFixed(1), "s"]
-				})
-			]
-		})]
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OrbitLoader, {
+		caption: "Admin Desk Portal",
+		label: "Loading"
 	});
 }
 function AdminPanel() {
@@ -621,6 +581,7 @@ function AdminDesk() {
 		if (!ready || !isAdmin || !user) return;
 		if (skipSave.current) {
 			skipSave.current = false;
+			fromServer.current = false;
 			return;
 		}
 		if (fromServer.current) {
@@ -651,6 +612,7 @@ function AdminDesk() {
 	function commit(recipe, message) {
 		const next = recipe(dataRef.current);
 		dataRef.current = next;
+		fromServer.current = false;
 		dirty.current = true;
 		setData(next);
 		if (message) {
@@ -873,7 +835,7 @@ function AdminDesk() {
 		const rawId = loginEmail.trim();
 		const email = resolveAdminLoginEmail(rawId);
 		if (!email || !loginPassword) {
-			setAuthError("Admin ID aur password dono bharein.");
+			setAuthError("Please enter both your Admin ID and password.");
 			return;
 		}
 		setSigningIn(true);
@@ -883,10 +845,10 @@ function AdminDesk() {
 			await signInWithEmailAndPassword(auth, email, loginPassword);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Sign-in failed";
-			if (msg.includes("auth/operation-not-allowed")) setAuthError("Firebase Console mein Email/Password provider abhi enable nahi hai.");
+			if (msg.includes("auth/operation-not-allowed")) setAuthError("Email/Password sign-in is not enabled in Firebase Console.");
 			else if (msg.includes("auth/invalid-credential") || msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found")) {
-				if (!rawId.includes("@")) setAuthError("Admin ID ya password galat hai. Pehli baar setup ke liye 'Sign in with Google' se login karke Settings mein Admin ID activate karein.");
-				else setAuthError("Email ID ya password galat hai.");
+				if (!rawId.includes("@")) setAuthError("Invalid Admin ID or password. For first-time setup, sign in with Google and activate your Admin ID in Settings.");
+				else setAuthError("Invalid email or password.");
 			} else setAuthError(msg);
 		} finally {
 			setSigningIn(false);
@@ -895,7 +857,7 @@ function AdminDesk() {
 	async function handleResetPassword() {
 		const email = loginEmail.trim();
 		if (!email || !email.includes("@")) {
-			setAuthError("Password reset link ke liye valid Email ID likhein.");
+			setAuthError("Please enter a valid email address to receive a password reset link.");
 			return;
 		}
 		setSigningIn(true);
@@ -903,7 +865,7 @@ function AdminDesk() {
 		setAuthInfo("");
 		try {
 			await sendPasswordResetEmail(auth, email);
-			setAuthInfo(`Password reset link ${email} par bhej diya gaya hai.`);
+			setAuthInfo(`Password reset link sent to ${email}.`);
 		} catch (err) {
 			setAuthError(err instanceof Error ? err.message : "Password reset email failed");
 		} finally {
@@ -917,7 +879,7 @@ function AdminDesk() {
 		setAuthInfo("");
 		try {
 			await sendEmailVerification(user);
-			setAuthInfo(`Verification email ${user.email ?? ""} par bhej diya gaya hai.`);
+			setAuthInfo(`Verification email sent to ${user.email ?? ""}.`);
 		} catch (err) {
 			setAuthError(err instanceof Error ? err.message : "Verification email failed");
 		} finally {
@@ -937,7 +899,7 @@ function AdminDesk() {
 				const allowed = await checkIsAdmin(current);
 				setUser(current);
 				setIsAdmin(allowed);
-				if (!current.emailVerified) setAuthError("Email abhi verify nahi hua hai. Inbox/Spam check karke link open karein.");
+				if (!current.emailVerified) setAuthError("Your email is not verified yet. Please check your Inbox/Spam and open the verification link.");
 			}
 		} catch (err) {
 			setAuthError(err instanceof Error ? err.message : "Verification check failed");
@@ -947,33 +909,35 @@ function AdminDesk() {
 	}
 	if (!authReady || !shown) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskSplash, {});
 	if (!user) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 py-8 text-[#f6f3ec]",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(196,163,90,0.18),transparent_58%)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl",
+		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 py-8 text-[#1a1814]",
+		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: "/favicon.svg",
 					alt: "",
-					className: "mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(196,163,90,0.45)]"
+					className: "mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(20,51,42,0.18)]"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-5 text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]",
+					className: "mt-5 text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "NAMRATA STUDY LIBRARY"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "mt-2 text-2xl font-semibold",
-					children: "Admin Desk Login"
+					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
+					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
+					children: "Admin Desk Portal"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-2 text-sm text-[#cfc6b8]",
-					children: "Apne admin ID aur password se login karein."
+					className: "mt-1.5 text-sm text-[#575046]",
+					children: "Enter your Admin ID and password to continue."
 				}),
 				authError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200",
+					className: "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700",
 					children: authError
 				}) : null,
 				authInfo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200",
+					className: "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800",
 					children: authInfo
 				}) : null,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -981,18 +945,18 @@ function AdminDesk() {
 					className: "mt-5 space-y-3 text-left",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "block text-xs text-[#cfc6b8]",
-							children: ["Admin ID ya Email", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							className: "block text-xs font-medium text-[#575046]",
+							children: ["Admin ID or Email", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "text",
 								value: loginEmail,
 								onChange: (event) => setLoginEmail(event.target.value),
 								placeholder: "namrataadmin",
 								autoComplete: "username",
-								className: "mt-1 w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 text-sm text-white outline-none focus:border-[#c4a35a]"
+								className: "mt-1 w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "block text-xs text-[#cfc6b8]",
+							className: "block text-xs font-medium text-[#575046]",
 							children: ["Password", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative mt-1",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -1001,11 +965,11 @@ function AdminDesk() {
 									onChange: (event) => setLoginPassword(event.target.value),
 									placeholder: "••••••••",
 									autoComplete: "current-password",
-									className: "w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 pr-14 text-sm text-white outline-none focus:border-[#c4a35a]"
+									className: "w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 pr-14 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setShowPassword((value) => !value),
-									className: "absolute inset-y-0 right-2 px-2 text-xs text-[#c4a35a]",
+									className: "absolute inset-y-0 right-2 px-2 text-xs font-medium text-[#14332a]",
 									children: showPassword ? "Hide" : "Show"
 								})]
 							})]
@@ -1013,72 +977,74 @@ function AdminDesk() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "submit",
 							disabled: signingIn,
-							className: "w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60",
-							children: signingIn ? "Logging in..." : "Login"
+							className: "w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60",
+							children: signingIn ? "Signing in..." : "Sign In"
 						}),
 						loginEmail.includes("@") ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleResetPassword,
-							className: "block w-full text-center text-xs text-[#c4a35a] underline disabled:opacity-60",
-							children: "Password set / reset karein"
+							className: "block w-full text-center text-xs font-medium text-[#14332a] underline disabled:opacity-60",
+							children: "Set or reset password"
 						}) : null
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "my-4 flex items-center gap-3 text-xs text-[#cfc6b8]/70",
+					className: "my-4 flex items-center gap-3 text-xs text-[#8c8376]",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#c4a35a]/20" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "ya" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#c4a35a]/20" })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#d8cebe]" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "or" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#d8cebe]" })
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					disabled: signingIn,
 					onClick: handleGoogleSignIn,
-					className: "w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60",
+					className: "w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60",
 					children: "Sign in with Google"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
 					to: "/",
-					className: "mt-4 inline-block text-xs text-[#cfc6b8] underline",
-					children: "Library homepage par wapas jaayein"
+					className: "mt-4 inline-block text-xs font-medium text-[#575046] underline",
+					children: "Back to Library Homepage"
 				})
 			]
 		})]
 	});
 	const isCustomAdminId = Boolean(user.email?.toLowerCase().endsWith(`@${ADMIN_ID_DOMAIN}`));
 	if (!isAdmin && !user.emailVerified && !isCustomAdminId) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]",
+		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]",
+		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl",
+			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]",
+					className: "text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "EMAIL VERIFICATION"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "mt-2 text-2xl font-semibold",
-					children: "Email Verify Karein"
+					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
+					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
+					children: "Verify Your Email"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-2 text-sm text-[#cfc6b8]",
+					className: "mt-2 text-sm text-[#575046]",
 					children: [
-						"Security ke liye ",
+						"For security, please verify ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-white",
+							className: "font-medium text-[#1a1814]",
 							children: user.email ?? user.uid
 						}),
-						" ko verify karna zaroori hai."
+						" to continue."
 					]
 				}),
 				authError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200",
+					className: "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700",
 					children: authError
 				}) : null,
 				authInfo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200",
+					className: "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800",
 					children: authInfo
 				}) : null,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -1088,21 +1054,21 @@ function AdminDesk() {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleCheckVerified,
-							className: "w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60",
-							children: "Maine verify kar liya — Continue"
+							className: "w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60",
+							children: "I Have Verified — Continue"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleResendVerification,
-							className: "w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm text-white disabled:opacity-60",
-							children: "Verification email bhejein"
+							className: "w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60",
+							children: "Resend Verification Email"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => signOut(auth),
-							className: "w-full rounded-xl border border-white/15 px-4 py-2.5 text-xs text-[#cfc6b8]",
-							children: "Sign out"
+							className: "w-full rounded-xl border border-[#d8cebe] px-4 py-2.5 text-xs text-[#575046]",
+							children: "Sign Out"
 						})
 					]
 				})
@@ -1110,39 +1076,41 @@ function AdminDesk() {
 		})
 	});
 	if (!isAdmin) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]",
+		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]",
+		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl",
+			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]",
+					className: "text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "ACCESS RESTRICTED"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "mt-2 text-2xl font-semibold",
-					children: "Admin Permission Nahi Hai"
+					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
+					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
+					children: "Admin Access Required"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-2 text-sm text-[#cfc6b8]",
+					className: "mt-2 text-sm text-[#575046]",
 					children: [
 						"Signed in as ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-white",
+							className: "font-medium text-[#1a1814]",
 							children: formatAdminIdLabel(user.email) || user.uid
 						}),
-						". Yeh account admin ke liye authorized nahi hai."
+						". This account is not authorized as an admin."
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: () => signOut(auth),
-					className: "mt-6 w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e]",
-					children: "Doosre account se login karein"
+					className: "mt-6 w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8]",
+					children: "Sign In with Another Account"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
 					to: "/",
-					className: "mt-4 inline-block text-xs text-[#cfc6b8] underline",
-					children: "Library homepage par wapas jaayein"
+					className: "mt-4 inline-block text-xs font-medium text-[#575046] underline",
+					children: "Back to Library Homepage"
 				})
 			]
 		})
@@ -1281,19 +1249,19 @@ function AdminDesk() {
 							className: "space-y-4 p-4",
 							children: [
 								adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c4a35a]/45 bg-[#fffdf8] px-4 py-3 text-sm",
+									className: "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8cebe] bg-[#fffdf8] px-4 py-3 text-sm",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "text-[#1a1814]",
 										children: [
-											"Apna custom ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Admin ID aur Password" }),
-											" activate karne ke liye Settings kholein."
+											"Open Settings to activate your custom ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Admin ID and Password" }),
+											"."
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										onClick: () => setView("settings"),
-										className: "rounded-xl bg-[#12110e] px-3 py-1.5 text-xs font-medium text-[#f6f3ec]",
-										children: "Settings kholein"
+										className: "rounded-xl bg-[#14332a] px-3 py-1.5 text-xs font-medium text-[#fffdf8]",
+										children: "Open Settings"
 									})]
 								}) : null,
 								view === "guide" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Guide, { onOpen: setView }) : null,
@@ -3864,6 +3832,9 @@ function Receipt({ slip, onClose }) {
 function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSave }) {
 	const saved = useDesk();
 	const [form, setForm] = (0, import_react.useState)(saved);
+	(0, import_react.useEffect)(() => {
+		setForm(saved);
+	}, [saved]);
 	const [newAdminId, setNewAdminId] = (0, import_react.useState)("");
 	const [newAdminPass, setNewAdminPass] = (0, import_react.useState)("");
 	const [adminBusy, setAdminBusy] = (0, import_react.useState)(false);
@@ -3876,11 +3847,11 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 		event.preventDefault();
 		const id = newAdminId.trim();
 		if (!id) {
-			setAdminErr("Pehle Admin ID likhein.");
+			setAdminErr("Please enter an Admin ID.");
 			return;
 		}
 		if (newAdminPass.length < 6) {
-			setAdminErr("Password kam se kam 6 characters ka hona chahiye.");
+			setAdminErr("Password must be at least 6 characters long.");
 			return;
 		}
 		setAdminBusy(true);
@@ -3890,12 +3861,12 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 			const created = await createOrAuthorizeAdminId(id, newAdminPass);
 			await onRefreshAdmins();
 			const label = formatAdminIdLabel(created.email);
-			setAdminMsg(`Admin ID "${label}" activate ho gayi hai! Ab aap is ID aur apne password se login kar sakte hain.`);
-			onNotify(`Admin ID ${label} active`);
+			setAdminMsg(`Admin ID "${label}" is now active. You can sign in using this ID and password.`);
+			onNotify(`Admin ID ${label} activated`);
 			setNewAdminId("");
 			setNewAdminPass("");
 		} catch (err) {
-			setAdminErr(err instanceof Error ? err.message : "Admin ID activate nahi ho paayi.");
+			setAdminErr(err instanceof Error ? err.message : "Could not activate Admin ID.");
 		} finally {
 			setAdminBusy(false);
 		}
@@ -3907,7 +3878,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 		try {
 			await removeAdminUser(uid);
 			await onRefreshAdmins();
-			onNotify(`${formatAdminIdLabel(email)} hata diya gaya`);
+			onNotify(`${formatAdminIdLabel(email)} removed`);
 		} catch (err) {
 			setAdminErr(err instanceof Error ? err.message : "Remove failed");
 		} finally {
@@ -3917,7 +3888,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 	async function handleChangeOwnPassword(event) {
 		event.preventDefault();
 		if (myNewPass.length < 6) {
-			setAdminErr("Naya password kam se kam 6 characters ka rakhein.");
+			setAdminErr("New password must be at least 6 characters long.");
 			return;
 		}
 		setAdminBusy(true);
@@ -3926,11 +3897,11 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 		try {
 			await updatePassword(currentUser, myNewPass);
 			setMyNewPass("");
-			setAdminMsg("Aapka password update ho gaya hai.");
-			onNotify("Password badal gaya");
+			setAdminMsg("Your password has been updated.");
+			onNotify("Password updated");
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "Password update failed";
-			if (msg.includes("auth/requires-recent-login")) setAdminErr("Security ke liye ek baar Sign out karke dobara login karein, fir password badlein.");
+			if (msg.includes("auth/requires-recent-login")) setAdminErr("For security, please sign out and sign back in before changing your password.");
 			else setAdminErr(msg);
 		} finally {
 			setAdminBusy(false);
@@ -3973,7 +3944,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								type: "password",
 								value: newAdminPass,
 								onChange: (event) => setNewAdminPass(event.target.value),
-								placeholder: "Kam se kam 6 characters",
+								placeholder: "Minimum 6 characters",
 								className: field
 							})]
 						}),
@@ -3982,7 +3953,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "submit",
 								disabled: adminBusy,
-								className: "w-full rounded-xl bg-[#12110e] px-4 py-2.5 text-sm font-medium text-[#f6f3ec] disabled:opacity-60",
+								className: "w-full rounded-xl bg-[#14332a] px-4 py-2.5 text-sm font-medium text-[#fffdf8] disabled:opacity-60",
 								children: adminBusy ? "Saving..." : "Activate Admin ID"
 							})
 						})
@@ -4016,22 +3987,21 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 						className: "min-w-[200px] flex-1 text-sm text-slate-600",
 						children: [
-							"Current ID (",
+							"New password for ",
 							formatAdminIdLabel(currentUser.email),
-							") ka naya password",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "password",
 								value: myNewPass,
 								onChange: (event) => setMyNewPass(event.target.value),
-								placeholder: "Naya password",
+								placeholder: "Enter new password",
 								className: field
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "submit",
 						disabled: adminBusy,
-						className: "rounded-xl border border-[#12110e] px-4 py-2.5 text-sm font-medium text-[#12110e] disabled:opacity-60",
-						children: "Password Update Karein"
+						className: "rounded-xl border border-[#14332a] px-4 py-2.5 text-sm font-medium text-[#14332a] disabled:opacity-60",
+						children: "Update Password"
 					})]
 				}) : null
 			]
