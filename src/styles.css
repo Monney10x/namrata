@@ -243,11 +243,86 @@
 }
 
 .desk-bg {
-  background-color: #f4efe6;
+  background-color: #f4f0e8;
   background-image:
-    radial-gradient(ellipse 70% 42% at 100% -8%, rgba(196, 163, 90, 0.32), transparent 52%),
-    radial-gradient(ellipse 46% 36% at -8% 108%, rgba(18, 17, 14, 0.07), transparent 46%),
-    linear-gradient(180deg, #f8f4ec 0%, #efe6d8 100%);
+    radial-gradient(ellipse 65% 38% at 100% -6%, rgba(196, 163, 90, 0.16), transparent 55%),
+    linear-gradient(180deg, #f7f4ed 0%, #f1ece2 100%);
+}
+
+.admin-shell {
+  font-family: var(--font-site);
+  font-size: 15.5px;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  color: #161410;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  font-family: var(--font-site-heading);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+@layer base {
+  .admin-shell *,
+  .admin-shell *::before,
+  .admin-shell *::after {
+    border-color: #e2dacd;
+  }
+}
+
+.admin-shell table,
+.admin-shell .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .text-slate-400 {
+  color: #72685c;
+}
+
+.admin-shell .text-slate-500 {
+  color: #5a5247;
+}
+
+.admin-shell .text-slate-600 {
+  color: #423c33;
+}
+
+.admin-shell .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.admin-shell .text-sm {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.admin-sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 253, 248, 0.16) transparent;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 253, 248, 0.16);
+  border-radius: 9999px;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 253, 248, 0.3);
 }
 
 .press {

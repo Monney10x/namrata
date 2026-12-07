@@ -105,31 +105,32 @@ export function OrbitLoader({ caption, label = "Loading" }: OrbitLoaderProps) {
               const cx = 130 + b.r * Math.cos(rad);
               const cy = 130 + b.r * Math.sin(rad);
               const highlightR = Math.max(0.6, b.size * 0.28);
+              const f = (n: number) => n.toFixed(2);
               return (
                 <g key={idx} opacity={b.opacity} className="bubble-anim" style={{ animationDelay: b.delay }}>
                   <circle
-                    cx={cx}
-                    cy={cy}
-                    r={b.size}
+                    cx={f(cx)}
+                    cy={f(cy)}
+                    r={f(b.size)}
                     fill="url(#realBubbleGrad)"
                     stroke="#2a4427"
-                    strokeWidth={b.size > 4 ? 0.9 : 0.65}
+                    strokeWidth={b.size > 4 ? "0.9" : "0.65"}
                     strokeOpacity={0.48}
                   />
                   {/* Bright water catchlight */}
                   <circle
-                    cx={cx - b.size * 0.34}
-                    cy={cy - b.size * 0.34}
-                    r={highlightR}
+                    cx={f(cx - b.size * 0.34)}
+                    cy={f(cy - b.size * 0.34)}
+                    r={f(highlightR)}
                     fill="#ffffff"
                     fillOpacity={0.98}
                   />
                   {/* Subtle amber rim bounce */}
                   {b.size >= 4 ? (
                     <circle
-                      cx={cx + b.size * 0.28}
-                      cy={cy + b.size * 0.3}
-                      r={highlightR * 0.65}
+                      cx={f(cx + b.size * 0.28)}
+                      cy={f(cy + b.size * 0.3)}
+                      r={f(highlightR * 0.65)}
                       fill="#f3a81e"
                       fillOpacity={0.65}
                     />

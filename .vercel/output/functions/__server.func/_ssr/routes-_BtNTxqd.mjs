@@ -1,8 +1,8 @@
 import { o as __toESM } from "../_runtime.mjs";
 import { Vt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
 import { A as Clock, B as Armchair, D as GraduationCap, E as Languages, F as BookOpen, L as ArrowUpRight, M as Check, N as Cctv, O as Droplets, R as ArrowRight, S as MapPin, V as AirVent, _ as Minus, a as Volume2, d as ShieldCheck, g as Phone, h as Plus, i as VolumeX, n as Wifi, p as Send, t as X, u as Sparkles, v as Mic, w as Lightbulb, x as Menu, y as MicOff, z as ArrowLeftRight } from "../_libs/lucide-react.mjs";
-import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-DjjT_e5z.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/routes-CnT84uiq.js
+import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-CV6Kgj2K.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/routes-_BtNTxqd.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function downsampleTo16k(input, inRate) {
@@ -317,7 +317,7 @@ function LiveTranslator({ open, onClose, uiLang }) {
 		"aria-modal": "true",
 		"aria-label": t.badge,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber/40 bg-white text-[#1b241b] shadow-2xl",
+			className: "flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber/40 bg-white text-[#1b241b] shadow-2xl",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-start justify-between gap-4 bg-forest px-5 py-4 text-white sm:px-6",
@@ -1491,7 +1491,7 @@ function LibrarySite() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
 						className: "sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mx-auto max-w-6xl rounded-full bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 sm:px-6",
+							className: `mx-auto max-w-6xl bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 transition-[border-radius] duration-200 sm:px-6 ${menuOpen ? "rounded-3xl" : "rounded-full"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center justify-between gap-3",
 								children: [
@@ -1683,14 +1683,14 @@ function LibrarySite() {
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative mx-auto aspect-[4/3] w-full max-w-lg",
+										className: "relative mx-auto aspect-[4/3] w-full max-w-lg px-1 sm:px-0",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "absolute -top-4 -right-3 bottom-4 left-6 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber",
+												className: "absolute -top-3 right-0 bottom-3 left-3 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber sm:-top-4 sm:-right-3 sm:bottom-4 sm:left-6",
 												"aria-hidden": true
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "relative z-10 h-full w-full overflow-hidden rounded-[2rem] border-4 border-white bg-soft shadow-xl",
+												className: "relative z-10 h-full w-full overflow-hidden rounded-[1.75rem] border-4 border-white bg-soft shadow-xl sm:rounded-[2rem]",
 												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 													src: "/library/real-reception-hd.jpg",
 													alt: "Namrata Study Library front reception desk in Jamui",
@@ -1705,16 +1705,16 @@ function LibrarySite() {
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "absolute right-4 bottom-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/80 bg-amber px-4 py-1.5 text-xs font-bold text-forest-deep shadow-md",
+												className: "absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-amber px-3 py-1 text-[11px] font-bold text-forest-deep shadow-md sm:right-4 sm:bottom-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, {
-													className: "size-3.5",
+													className: "size-3 sm:size-3.5",
 													"aria-hidden": true
 												}), t.hero.pillPeaceful]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "absolute bottom-3 left-2 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-forest px-4 py-1.5 text-xs font-bold text-white shadow-md",
+												className: "absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-forest px-3 py-1 text-[11px] font-bold text-white shadow-md sm:top-auto sm:bottom-3 sm:left-2 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AirVent, {
-													className: "size-3.5 text-amber",
+													className: "size-3 text-amber sm:size-3.5",
 													"aria-hidden": true
 												}), t.hero.pillZones]
 											})
@@ -1853,12 +1853,12 @@ function LibrarySite() {
 											children: t.about.body
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "mt-8 grid grid-cols-3 gap-4 border-y border-white/15 py-6",
+											className: "mt-8 grid grid-cols-3 gap-2.5 border-y border-white/15 py-5 sm:gap-4 sm:py-6",
 											children: t.about.metrics.map((metric) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-2xl font-extrabold text-amber sm:text-3xl",
+												className: "text-lg font-extrabold text-amber sm:text-3xl",
 												children: metric.value
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "mt-1 text-xs text-white/75",
+												className: "mt-1 text-[11px] leading-snug text-white/75 sm:text-xs",
 												children: metric.label
 											})] }, metric.label))
 										}),
@@ -2653,7 +2653,7 @@ function LibrarySite() {
 								]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "bg-forest px-4 py-4 text-xs text-white/85",
+							className: "bg-forest px-4 pt-4 pb-20 text-xs text-white/85 sm:pb-4",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [

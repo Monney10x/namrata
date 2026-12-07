@@ -51,10 +51,10 @@ type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 const SEATS = 100;
 
 const SHIFTS: { id: Shift; time: string; bar: string }[] = [
-  { id: "Morning", time: "6:00 am – 12:00 pm", bar: "bg-[#c4a35a]" },
-  { id: "Afternoon", time: "12:00 pm – 6:00 pm", bar: "bg-[#c4a35a]" },
+  { id: "Morning", time: "6:00 am – 12:00 pm", bar: "bg-[#2a4427]" },
+  { id: "Afternoon", time: "12:00 pm – 6:00 pm", bar: "bg-[#3f623b]" },
   { id: "Evening", time: "6:00 pm – 9:00 pm", bar: "bg-[#c4a35a]" },
-  { id: "Night", time: "9:00 pm – 6:00 am", bar: "bg-[#7a5a24]" },
+  { id: "Night", time: "9:00 pm – 6:00 am", bar: "bg-[#8a6624]" },
 ];
 
 const PLANS: { id: string; label: string; time: string; shifts: Shift[] }[] = [
@@ -216,7 +216,7 @@ type Data = {
 const NAV: { id: View; label: string; icon: typeof Users }[] = [
   { id: "guide", label: "Guide", icon: CircleHelp },
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "members", label: "Members", icon: Users },
+  { id: "members", label: "Student Admission", icon: Users },
   { id: "seats", label: "Seat Management", icon: Armchair },
   { id: "shifts", label: "Shift Management", icon: Clock },
   { id: "payments", label: "Payments", icon: CreditCard },
@@ -312,10 +312,11 @@ function held(expiry: string) {
 }
 
 function pretty(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   });
 }
 
@@ -494,6 +495,7 @@ function AdminDesk() {
   const [waText, setWaText] = useState("Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.");
   const [slip, setSlip] = useState<Slip | null>(null);
   const [renewId, setRenewId] = useState<number | null>(null);
+  const [seatShift, setSeatShift] = useState<Shift>("Morning");
   const skipSave = useRef(true);
   const dirty = useRef(false);
   const fromServer = useRef(false);
@@ -811,8 +813,35 @@ function AdminDesk() {
 
   function purgeTrash(item: Trash) {
     commit(
-      (current) => ({ ...current, trash: current.trash.filter((row) => row.id !== item.id) }),
-      "Hamesha ke liye hata diya",
+      (current) => ({
+        ...current,
+        trash: current.trash.filter((row) => row.id !== item.id),
+        former:
+          item.kind === "member" && item.member
+            ? (current.former ?? []).filter((row) => row.id !== item.member?.id)
+            : current.former,
+      }),
+      "Permanently deleted",
+    );
+  }
+
+  function removeFormer(member: Member) {
+    commit(
+      (current) => ({
+        ...current,
+        former: (current.former ?? []).filter((row) => row.id !== member.id),
+      }),
+      `${member.name} removed from past records`,
+    );
+  }
+
+  function clearFormer() {
+    commit(
+      (current) => ({
+        ...current,
+        former: [],
+      }),
+      "All past records cleared",
     );
   }
 
@@ -856,7 +885,12 @@ function AdminDesk() {
     }
     return seats;
   }, [data.members]);
-  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const today = new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 
   async function handleGoogleSignIn() {
     setSigningIn(true);
@@ -1139,48 +1173,68 @@ function AdminDesk() {
 
   return (
     <DeskContext.Provider value={configOf(data.config)}>
-    <div className="desk-bg min-h-svh text-[#1a1814]">
-      <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-[#c4a35a]/25 bg-[#12110e] text-[#cfc6b8] ${menu ? "" : "hidden lg:flex"}`}>
-        <div className="flex items-center gap-3 px-5 py-5 text-white">
-          <BookOpen className="size-6" />
-          <span>
-            <span className="block font-semibold">Namrata Library</span>
-            <span className="block text-xs text-slate-400">Admin Panel</span>
+    <div className="admin-shell desk-bg min-h-svh text-[#1c1915]">
+      {menu ? (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setMenu(false)}
+          className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[1px] lg:hidden"
+        />
+      ) : null}
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`}>
+        <div className="flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e2c275]/18 text-[#ecd088] ring-1 ring-[#e2c275]/35">
+            <BookOpen className="size-4.5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[16px] leading-tight font-bold tracking-tight text-[#fffdf8]">Namrata Library</span>
+            <span className="block text-[12px] font-medium text-[#b2c4ae]">Admin Workspace</span>
           </span>
         </div>
-        <nav className="flex-1 space-y-1 px-3">
-          {NAV.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setView(item.id);
-                setMenu(false);
-              }}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${
-                view === item.id ? "bg-[#c4a35a] text-[#12110e]" : "hover:bg-white/5"
-              }`}
-            >
-              <item.icon className="size-4" />
-              {item.label}
-              {item.id === "notifications" && expiring.length > 0 ? (
-                <span className="ml-auto grid size-5 place-items-center rounded-full bg-rose-500 text-[10px] text-white">
-                  {expiring.length}
-                </span>
-              ) : null}
-            </button>
-          ))}
+        <nav className="admin-sidebar-nav flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5">
+          {NAV.map((item) => {
+            const activeNav = view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setView(item.id);
+                  setMenu(false);
+                }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-left text-[14.5px] leading-snug tracking-[0.002em] transition-colors ${
+                  activeNav
+                    ? "bg-[#e5c779] font-semibold text-[#132213] shadow-sm"
+                    : "font-medium text-[#e0e5dc] hover:bg-white/10 hover:text-[#fffdf8]"
+                }`}
+              >
+                <item.icon className={`size-[18px] shrink-0 ${activeNav ? "text-[#132213]" : "text-[#a9bca5]"}`} />
+                <span className="truncate">{item.label}</span>
+                {item.id === "notifications" && expiring.length > 0 ? (
+                  <span className="ml-auto grid size-5 place-items-center rounded-full bg-rose-500 text-[11px] font-semibold text-white tabular-nums">
+                    {expiring.length}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </nav>
-        <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
-          <span className="grid size-10 place-items-center rounded-full bg-[#c4a35a] text-sm font-semibold text-[#12110e]">AD</span>
+        <div className="m-2.5 flex items-center gap-3 rounded-xl border !border-white/12 bg-white/[0.07] p-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e5c779] text-[12px] font-bold tracking-wide text-[#132213]">
+            {(user.displayName || formatAdminIdLabel(user.email) || "AD").slice(0, 2).toUpperCase()}
+          </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm text-white">{user.displayName || formatAdminIdLabel(user.email) || "Admin"}</span>
-            <div className="mt-0.5 flex items-center gap-3 text-xs text-slate-400">
-              <Link to="/" className="hover:text-white">
+            <span className="block truncate text-[13.5px] leading-tight font-semibold text-[#fffdf8]">
+              {user.displayName || formatAdminIdLabel(user.email) || "Admin"}
+            </span>
+            <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[#b8c8b4]">
+              <Link to="/" className="transition-colors hover:text-[#fffdf8]">
                 Library
               </Link>
-              <button type="button" onClick={() => signOut(auth)} className="flex items-center gap-1 hover:text-white">
-                <LogOut className="size-3" /> Sign out
+              <span aria-hidden="true" className="opacity-45">·</span>
+              <button type="button" onClick={() => signOut(auth)} className="flex items-center gap-1 transition-colors hover:text-[#fffdf8]">
+                <LogOut className="size-3.5" /> Sign out
               </button>
             </div>
           </span>
@@ -1188,51 +1242,69 @@ function AdminDesk() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#e4ddd2] bg-[#fffdf8]/95 px-4 py-3">
-          <button type="button" className="rounded-lg border px-3 py-2 text-sm lg:hidden" onClick={() => setMenu((open) => !open)}>
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-4 py-3.5 backdrop-blur-md sm:px-6 lg:px-8">
+          <button
+            type="button"
+            className="rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden"
+            onClick={() => setMenu((open) => !open)}
+          >
             Menu
           </button>
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2 text-slate-500">
-            <Search className="size-4 shrink-0" />
+          <label className="flex min-w-0 flex-1 max-w-xl items-center gap-2.5 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-4 py-2.5 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12">
+            <Search className="size-4.5 shrink-0 text-[#72685c]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by name, phone, seat no..."
-              className="w-full bg-transparent text-sm text-slate-800 outline-none"
+              className="w-full bg-transparent text-[15px] text-[#161410] placeholder:text-[#867c6f] outline-none"
             />
           </label>
-          <span className="hidden items-center gap-2 rounded-xl border px-3 py-2 text-sm text-slate-600 lg:flex">
-            <Calendar className="size-4" /> {today}
-          </span>
-          <button type="button" className="relative shrink-0 rounded-xl border p-2" onClick={() => setView("notifications")}>
-            <Bell className="size-4" />
-            {expiring.length > 0 ? (
-              <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-rose-500 text-[10px] text-white">
-                {Math.min(expiring.length, 9)}
-              </span>
-            ) : null}
-          </button>
-          {view === "trash" ? null : (
+          <div className="ml-auto flex items-center gap-2.5">
+            <span className="hidden items-center gap-2 px-2.5 text-[14px] font-medium text-[#4a4339] tabular-nums lg:inline-flex">
+              <Calendar className="size-4 text-[#8a6624]" />
+              {today}
+            </span>
             <button
               type="button"
-              onClick={() => setView("trash")}
-              className="relative inline-flex shrink-0 items-center gap-1.5 rounded-xl border bg-[#12110e] px-2.5 py-2 text-xs text-white"
+              aria-label="Notifications"
+              className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]"
+              onClick={() => setView("notifications")}
             >
-              <Trash2 className="size-3.5" />
-              <span className="hidden sm:inline">Bin</span>
-              {(data.trash ?? []).length > 0 ? (
-                <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-rose-600 text-[10px]">{data.trash.length}</span>
+              <Bell className="size-4.5" />
+              {expiring.length > 0 ? (
+                <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-500 text-[10px] font-semibold text-white tabular-nums">
+                  {Math.min(expiring.length, 9)}
+                </span>
               ) : null}
             </button>
-          )}
+            {view === "trash" ? null : (
+              <button
+                type="button"
+                onClick={() => setView("trash")}
+                className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2]"
+              >
+                <Trash2 className="size-4 text-[#5a5247]" />
+                <span className="hidden sm:inline">Bin</span>
+                {(data.trash ?? []).length > 0 ? (
+                  <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-600 text-[10px] font-semibold text-white tabular-nums">
+                    {data.trash.length}
+                  </span>
+                ) : null}
+              </button>
+            )}
+          </div>
         </header>
-        <div className="flex gap-2 overflow-x-auto border-b border-[#e4ddd2] bg-[#fffdf8] px-3 py-2 lg:hidden">
+        <div className="flex gap-1.5 overflow-x-auto border-b border-[#e4ddd2] bg-[#fffdf8] px-3 py-2 lg:hidden">
           {NAV.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setView(item.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${view === item.id ? "bg-[#12110e] text-[#f6f3ec]" : "border border-[#e4ddd2] bg-[#fffdf8]"}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                view === item.id
+                  ? "bg-[#1b331a] text-[#fffdf8]"
+                  : "border border-[#e4ddd2] bg-[#faf7f1] text-[#3c362e]"
+              }`}
             >
               <item.icon className="size-3.5" />
               {item.label}
@@ -1240,16 +1312,16 @@ function AdminDesk() {
           ))}
         </div>
 
-        <main className="space-y-4 p-4">
+        <main className="mx-auto max-w-[1380px] space-y-6 p-4 sm:p-6 lg:p-8">
           {adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8cebe] bg-[#fffdf8] px-4 py-3 text-sm">
-              <p className="text-[#1a1814]">
-                Open Settings to activate your custom <strong>Admin ID and Password</strong>.
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd5c4] bg-[#fffdf8] px-5 py-3.5 text-sm shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+              <p className="text-[#1c1915]">
+                Open Settings to activate your custom <strong className="font-semibold">Admin ID and Password</strong>.
               </p>
               <button
                 type="button"
                 onClick={() => setView("settings")}
-                className="rounded-xl bg-[#14332a] px-3 py-1.5 text-xs font-medium text-[#fffdf8]"
+                className="rounded-xl bg-[#1d321b] px-3.5 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
               >
                 Open Settings
               </button>
@@ -1272,6 +1344,10 @@ function AdminDesk() {
               }}
               onVerify={verify}
               onView={setView}
+              onOpenShift={(next) => {
+                setSeatShift(next);
+                setView("seats");
+              }}
               members={data.members}
             />
           ) : null}
@@ -1295,10 +1371,29 @@ function AdminDesk() {
               renewId={renewId}
               onReceipt={(member, payment) => setSlip(slipOf(member, payment))}
               former={data.former ?? []}
+              onRemoveFormer={removeFormer}
+              onClearFormer={clearFormer}
             />
           ) : null}
-          {view === "seats" ? <Seats members={data.members} payments={data.payments} onMove={moveSeat} onSave={saveStudent} /> : null}
-          {view === "shifts" ? <Shifts seats={filled} /> : null}
+          {view === "seats" ? (
+            <Seats
+              members={data.members}
+              payments={data.payments}
+              shift={seatShift}
+              onShiftChange={setSeatShift}
+              onMove={moveSeat}
+              onSave={saveStudent}
+            />
+          ) : null}
+          {view === "shifts" ? (
+            <Shifts
+              members={data.members}
+              onOpenShift={(next) => {
+                setSeatShift(next);
+                setView("seats");
+              }}
+            />
+          ) : null}
           {view === "payments" ? (
             <Payments
               payments={data.payments}
@@ -1359,7 +1454,7 @@ function AdminDesk() {
           {view === "trash" ? <RecycleBin items={data.trash ?? []} onRestore={restoreTrash} onPurge={purgeTrash} /> : null}
         </main>
       </div>
-      {toast ? <p className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#0f172a] px-4 py-2 text-sm text-white">{toast}</p> : null}
+      {toast ? <p className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-[#162816] px-4 py-2.5 text-sm font-medium text-[#fffdf8] shadow-lg ring-1 ring-white/15">{toast}</p> : null}
       {slip ? <Receipt slip={slip} onClose={() => setSlip(null)} /> : null}
     </div>
     </DeskContext.Provider>
@@ -1367,124 +1462,318 @@ function AdminDesk() {
 }
 
 function Guide({ onOpen }: { onOpen: (view: View) => void }) {
-  const steps: { title: string; icon: typeof Users; view: View; lines: string[] }[] = [
-    {
-      title: "Dashboard",
-      icon: LayoutDashboard,
-      view: "dashboard",
-      lines: [
-        "Yahan poora hisaab ek nazar mein hai.",
-        "Overall paisa = ab tak ka Cash + UPI. Pending usme nahi hai.",
-        "Is mahine alag likha hai. Neeche cards member, seat aur fees dikhate hain.",
-      ],
-    },
-    {
-      title: "Naya admission",
-      icon: Users,
-      view: "members",
-      lines: [
-        "Members kholo. Add New Member dabao.",
-        "Naam, 10 digit phone, shift, khali seat, date aur fees bharo.",
-        "Save ke baad receipt khulegi. WhatsApp ya PDF se student ko de do.",
-        "Full seat ya same phone dobara save nahi hoga.",
-      ],
-    },
-    {
-      title: "Seat",
-      icon: Armchair,
-      view: "seats",
-      lines: [
-        "Shift: Morning, Afternoon, Evening, 12 hour, 15 hour, ya All.",
-        "Har shift ki apni seat hoti hai. Hara chair khali hai, laal full hai.",
-        "Chair dabao. Wahi se seat ya shift badal sakte ho, ya khali chair par kisi member ko baitha sakte ho.",
-      ],
-    },
-    {
-      title: "Shift",
-      icon: Clock,
-      view: "shifts",
-      lines: [
-        "Morning 6 se 11. Afternoon 11 se 4.",
-        "Evening 4 se 9. Night 9 se subah 6.",
-        "Ek seat chaaron shift mein alag hai.",
-      ],
-    },
-    {
-      title: "Paisa",
-      icon: CreditCard,
-      view: "payments",
-      lines: [
-        "Payments mein Cash ya UPI save karo. Pending tab jab paisa baad mein aaye.",
-        "Verify dabane par Pending, Paid ban jaata hai aur overall mein judta hai.",
-        "Paid is mahine ke payment par dikhta hai. Purana payment naya month Paid nahi banata.",
-      ],
-    },
-    {
-      title: "Renew aur khatam",
-      icon: Calendar,
-      view: "renewals",
-      lines: [
-        "Month jis date ko pura hota hai, us din ke baad Expired.",
-        "Renew sirf nayi date lagata hai. Nayi fees alag se Payments mein save karo.",
-        "7 din bache hon to Notifications aur WhatsApp se yaad dila sakte ho.",
-      ],
-    },
-    {
-      title: "WhatsApp",
-      icon: MessageCircle,
-      view: "whatsapp",
-      lines: [
-        "Message mein {name}, {date}, {seat} usi member ka ho jaata hai.",
-        "WhatsApp dabao. Chat khulegi. Aakhri Send aapko dabana hai.",
-        "Library ka number 93413 77075 hai.",
-      ],
-    },
-    {
-      title: "PDF aur Excel",
-      icon: Wallet,
-      view: "reports",
-      lines: [
-        "Reports mein mahina chuno.",
-        "Us mahine jinhone admission liya, woh sab apne aap list mein aate hain.",
-        "Download PDF ya Excel dabao.",
-      ],
-    },
-    {
-      title: "Delete",
-      icon: Trash2,
-      view: "trash",
-      lines: [
-        "Delete turant gayab nahi karta. Naam Recycle Bin mein jaata hai.",
-        "Bin upar bell ke paas hai. Wapas lao se dubara aa jaata hai.",
-        "1 mahine baad bin se apne aap hat jaata hai. Abhi hatao se turant mitta hai.",
-      ],
-    },
-  ];
+  const [lang, setLang] = useState<"en" | "hi">("en");
+  const isHi = lang === "hi";
+
+  const quickRules = isHi
+    ? [
+        "1 महीना (या प्लान) पूरा होते ही छात्र अपने-आप Expired हो जाता है और उसकी सीट गोल्ड (Held) रंग में दिखती है।",
+        "छात्र को Delete करने से उसका पुराना पेमेंट नहीं हटता — Total Collection कम करने के लिए Payments टैब से एंट्री Delete करें।",
+        "Renew / Edit करने से केवल तारीख (Start / Expiry) आगे बढ़ती है; नई फीस अलग से Payments टैब में जोड़ें।",
+        "ऊपर दिए Search बॉक्स से किसी भी छात्र को नाम, फोन नंबर या सीट नंबर से तुरंत खोज सकते हैं।",
+      ]
+    : [
+        "Students automatically turn Expired after their plan end date; their seat stays held in Gold until reassigned or deleted.",
+        "Deleting a student does NOT erase past payments — delete entries inside the Payments tab to adjust Total Collection.",
+        "Renew / Edit updates membership dates back to Active; always add the new fee separately in the Payments tab.",
+        "Use the top Search bar anytime to quickly find any student by name, phone number, or seat number.",
+      ];
+
+  const steps: { title: string; icon: typeof Users; view: View; lines: string[] }[] = isHi
+    ? [
+        {
+          title: "1. डैशबोर्ड (Dashboard)",
+          icon: LayoutDashboard,
+          view: "dashboard",
+          lines: [
+            "पूरी लाइब्रेरी का लाइव सारांश (छात्र, सीटें और कुल कलेक्शन) एक ही स्क्रीन पर देखें।",
+            "Total Collection में केवल Confirmed Cash और UPI पेमेंट जुड़ते हैं। Pending पेमेंट वेरिफाई होने तक इसमें नहीं जुड़ता।",
+            "Shift Overview के किसी भी कार्ड पर क्लिक करने से सीधे उसी शिफ्ट का सीट मैप खुल जाता है।",
+          ],
+        },
+        {
+          title: "2. नया एडमिशन (Student Admission)",
+          icon: Users,
+          view: "members",
+          lines: [
+            "साइडबार में Student Admission खोलें और New Admission फॉर्म भरें।",
+            "पूरा नाम, 10 अंकों का मोबाइल नंबर, शिफ्ट/प्लान, खाली सीट (1–100), अवधि, जॉइनिंग/एक्सपायरी तारीख और फीस डालें।",
+            "Confirmed पेमेंट के साथ सेव करते ही रसीद (Receipt) अपने-आप खुल जाती है — WhatsApp से भेजें या PDF डाउनलोड करें।",
+            "भरी हुई (Occupied) सीट पर दोबारा एडमिशन अपने-आप रोका जाता है।",
+          ],
+        },
+        {
+          title: "3. सीट मैनेजमेंट (Seat Management)",
+          icon: Armchair,
+          view: "seats",
+          lines: [
+            "हर शिफ्ट में 100 अलग सीटें होती हैं: हरा (Open) = खाली, लाल = भरी हुई (Active), गोल्ड = एक्सपायर (Held)।",
+            "किसी भी सीट पर क्लिक करके छात्र की पूरी जानकारी देखें, एडिट करें, सीट/शिफ्ट बदलें या Renew Plan करें।",
+            "प्लान में Morning, Afternoon, Evening, Night, 12-घंटे, 15-घंटे या All shifts चुना जा सकता है।",
+          ],
+        },
+        {
+          title: "4. शिफ्ट टाइमिंग (Shift Management)",
+          icon: Clock,
+          view: "shifts",
+          lines: [
+            "Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm",
+            "Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am",
+            "चारों शिफ्ट का रिकॉर्ड अलग-अलग चलता है। किसी भी शिफ्ट कार्ड पर क्लिक करके उसकी सीटें तुरंत खोलें।",
+          ],
+        },
+        {
+          title: "5. पेमेंट्स और कलेक्शन (Payments)",
+          icon: CreditCard,
+          view: "payments",
+          lines: [
+            "Cash या UPI पेमेंट दर्ज करें। अगर छात्र बाद में फीस देगा तो Pending चुनें।",
+            "Pending पेमेंट पर Verify दबाते ही वह Confirmed होकर Total Collection में जुड़ जाता है।",
+            "जरूरी नियम: छात्र Delete करने से पुराना पेमेंट नहीं हटता। Total Collection से कोई टेस्ट/गलत रकम हटाने के लिए Payments टैब में Delete दबाएं।",
+          ],
+        },
+        {
+          title: "6. रिन्यूअल और ऑटो एक्सपायरी (Renewals)",
+          icon: Calendar,
+          view: "renewals",
+          lines: [
+            "एक्सपायरी तारीख निकलते ही छात्र अपने-आप Expired सूची में चला जाता है (मैनुअल बदलने की ज़रूरत नहीं)।",
+            "एक्सपायरी से 7 दिन पहले छात्र Expiring Soon और Notifications में दिखने लगता है।",
+            "दोबारा फीस मिलने पर Edit / Renew Plan से तारीख आगे बढ़ाएं और नई फीस Payments टैब में दर्ज करें।",
+          ],
+        },
+        {
+          title: "7. नोटिफिकेशन और क्विक सर्च (Notifications)",
+          icon: Bell,
+          view: "notifications",
+          lines: [
+            "अगले 7 दिन में एक्सपायर होने वाले, एक्सपायर हो चुके छात्र और Pending पेमेंट एक ही जगह दिखते हैं।",
+            "यहीं से एक क्लिक में WhatsApp रिमाइंडर भेजें या Pending पेमेंट Verify करें।",
+            "ऊपर दाईं ओर घंटी (Bell) आइकन पर लाल नंबर आने वाले एक्सपायरी छात्रों की गिनती दिखाता है।",
+          ],
+        },
+        {
+          title: "8. WhatsApp रिमाइंडर",
+          icon: MessageCircle,
+          view: "whatsapp",
+          lines: [
+            "मैसेज में {name}, {date} और {seat} लिखने पर हर छात्र का डेटा अपने-आप भर जाता है।",
+            "WhatsApp बटन दबाने पर पहले से भरा हुआ चैट खुलता है — बस Send दबा दें।",
+            "रिमाइंडर लाइब्रेरी नंबर 93413 77075 से जुड़ा हुआ है।",
+          ],
+        },
+        {
+          title: "9. मासिक रिपोर्ट्स (PDF & Excel)",
+          icon: Wallet,
+          view: "reports",
+          lines: [
+            "Reports में किसी भी महीने को चुनकर उस महीने के सभी एडमिशन और कलेक्शन देखें।",
+            "एक क्लिक में पूरा रजिस्टर PDF या Excel (CSV) फ़ाइल के रूप में डाउनलोड करें।",
+          ],
+        },
+        {
+          title: "10. रीसायकल बिन और पुराने छात्र (Bin & Archive)",
+          icon: Trash2,
+          view: "trash",
+          lines: [
+            "छात्र या पेमेंट Delete करने पर उसकी सीट तुरंत खाली हो जाती है और रिकॉर्ड 30 दिन तक Bin में सुरक्षित रहता है।",
+            "ऊपर दाईं ओर Bin बटन से किसी भी रिकॉर्ड को Restore (वापस) कर सकते हैं या Delete Forever से हमेशा के लिए हटा सकते हैं।",
+            "Student Admission पेज के नीचे Past & Former Students से भी एक-एक Delete या Clear All करके हमेशा के लिए हटाया जा सकता है।",
+          ],
+        },
+      ]
+    : [
+        {
+          title: "1. Dashboard Overview",
+          icon: LayoutDashboard,
+          view: "dashboard",
+          lines: [
+            "View your complete library summary (active students, seats, and fee totals) on one screen.",
+            "Total Collection includes confirmed Cash and UPI payments only. Pending payments stay excluded until verified.",
+            "Click any card inside Shift Overview to jump straight to that shift's 100-seat map.",
+          ],
+        },
+        {
+          title: "2. Student Admission",
+          icon: Users,
+          view: "members",
+          lines: [
+            "Open Student Admission from the sidebar and fill out the New Admission form.",
+            "Enter Full Name, 10-digit mobile number, shift/plan, available seat (1–100), duration, joining/expiry dates, and fee amount.",
+            "A receipt opens automatically for confirmed payments so you can share on WhatsApp or download as PDF.",
+            "Booking an already occupied seat in the same shift is blocked automatically.",
+          ],
+        },
+        {
+          title: "3. Seat Management",
+          icon: Armchair,
+          view: "seats",
+          lines: [
+            "Each shift has its own 100-seat map: Green (Open) = available, Red = occupied (Active), Gold = expired hold.",
+            "Click any seat to view full student details, edit profile, switch seat/shift, or renew their plan.",
+            "Plans support Morning, Afternoon, Evening, Night, 12-hour, 15-hour, or All shifts.",
+          ],
+        },
+        {
+          title: "4. Shift Timings",
+          icon: Clock,
+          view: "shifts",
+          lines: [
+            "Morning: 6:00 am – 12:00 pm · Afternoon: 12:00 pm – 6:00 pm.",
+            "Evening: 6:00 pm – 9:00 pm · Night: 9:00 pm – 6:00 am.",
+            "All four shifts are tracked independently. Click any shift card to open its live seat map.",
+          ],
+        },
+        {
+          title: "5. Payments & Total Collection",
+          icon: CreditCard,
+          view: "payments",
+          lines: [
+            "Record Cash or UPI payments in Payments. Choose Pending when the student will pay later.",
+            "Clicking Verify turns a pending payment into Confirmed and adds it to Total Collection.",
+            "Important rule: Deleting a student does NOT delete old payments. Delete entries inside Payments to lower Total Collection.",
+          ],
+        },
+        {
+          title: "6. Renewals & Automatic Expiry",
+          icon: Calendar,
+          view: "renewals",
+          lines: [
+            "Memberships automatically move to Expired once their end date passes (no manual action required).",
+            "Students within 7 days of expiry appear in Expiring Soon and Notifications.",
+            "When a student pays again, update dates via Edit / Renew Plan and record the new fee in Payments.",
+          ],
+        },
+        {
+          title: "7. Notifications & Alerts",
+          icon: Bell,
+          view: "notifications",
+          lines: [
+            "See students expiring within 7 days, already expired memberships, and pending payments in one place.",
+            "Send a WhatsApp reminder or Verify a pending payment directly from the list.",
+            "The red badge on the top-right Bell icon shows how many memberships are expiring soon.",
+          ],
+        },
+        {
+          title: "8. WhatsApp Reminders",
+          icon: MessageCircle,
+          view: "whatsapp",
+          lines: [
+            "Placeholders {name}, {date}, and {seat} fill in automatically for each student.",
+            "Click WhatsApp to open the pre-filled message, then tap Send.",
+            "Reminders are linked to library number 93413 77075.",
+          ],
+        },
+        {
+          title: "9. Monthly Reports (PDF & Excel)",
+          icon: Wallet,
+          view: "reports",
+          lines: [
+            "Select any month in Reports to view all admissions and collections for that period.",
+            "Download the monthly admission register as PDF or Excel (CSV) in one click.",
+          ],
+        },
+        {
+          title: "10. Recycle Bin & Past Students",
+          icon: Trash2,
+          view: "trash",
+          lines: [
+            "Deleting a student immediately frees their seat and keeps the record safe in Bin for 30 days.",
+            "Open Bin from the top-right bar to Restore any item, or click Delete Forever to erase it permanently.",
+            "You can also remove archived records directly under Past & Former Students on the Student Admission page (Delete or Clear All).",
+          ],
+        },
+      ];
+
   return (
-    <section className="space-y-3">
-      <article className="rounded-2xl bg-[#12110e] p-5 text-[#f6f3ec]">
-        <p className="text-xs tracking-[0.2em] text-[#c4a35a]">NAMRATA STUDY LIBRARY</p>
-        <h2 className="mt-2 text-2xl font-semibold">Admin kaise chalta hai</h2>
-        <p className="mt-2 text-sm text-[#cfc6b8]">
-          Yeh desk sab phone par ek hai. Ek jagah member add ya delete karoge, baaki logon ko bhi wahi dikhega. Thodi der, kareeb 8 second, lag sakti hai.
-        </p>
+    <section className="space-y-5">
+      <article className="relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-6 text-[#f6f3ec] shadow-[0_10px_28px_rgba(20,38,20,0.14)] sm:p-7">
+        <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-[#e5c779]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-[12px] font-semibold tracking-[0.18em] text-[#e5c779]">NAMRATA STUDY LIBRARY</p>
+            <h1 className="mt-1.5 text-[26px] leading-tight font-bold tracking-tight text-[#fffdf8] sm:text-[30px]">
+              {isHi ? "एडमिन गाइड और पूरे नियम" : "Admin Guide & Complete Rules"}
+            </h1>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-[#d7e3d4]">
+              {isHi
+                ? "यह एडमिन पैनल सभी अधिकृत डिवाइस पर रियल-टाइम सिंक होता है। छात्र, सीट या पेमेंट का हर बदलाव तुरंत सुरक्षित सेव होता है।"
+                : "This workspace stays synced across all authorized admin devices in real time. Every student, seat, and payment update is saved automatically."}
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label="Guide language"
+            className="inline-flex shrink-0 items-center rounded-xl border !border-white/15 bg-black/25 p-1 backdrop-blur-xs"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`rounded-lg px-3.5 py-1.5 text-[13px] font-bold transition-colors ${
+                lang === "en" ? "bg-[#e5c779] text-[#142414] shadow-xs" : "text-[#dde7da] hover:text-white"
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("hi")}
+              className={`rounded-lg px-3.5 py-1.5 text-[13px] font-bold transition-colors ${
+                lang === "hi" ? "bg-[#e5c779] text-[#142414] shadow-xs" : "text-[#dde7da] hover:text-white"
+              }`}
+            >
+              हिंदी
+            </button>
+          </div>
+        </div>
       </article>
-      {steps.map((step) => (
-        <article key={step.title} className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-          <h3 className="flex items-center gap-2 font-semibold">
-            <step.icon className="size-4 text-[#7a5a24]" />
-            {step.title}
-          </h3>
-          <ul className="mt-2 space-y-1 text-sm text-slate-600">
-            {step.lines.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => onOpen(step.view)} className="mt-3 rounded-lg bg-[#12110e] px-3 py-1.5 text-xs text-[#f6f3ec]">
-            Kholo
-          </button>
-        </article>
-      ))}
+
+      <article className="rounded-2xl border border-[#dfd4be] bg-[#fbf6ea] p-5 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+        <h2 className="text-[15.5px] font-bold tracking-tight text-[#3d2d0d]">
+          {isHi ? "ज़रूरी नियम (संक्षेप में)" : "Key Rules at a Glance"}
+        </h2>
+        <ul className="mt-2.5 grid gap-2 text-[14px] leading-relaxed text-[#4f3e19] md:grid-cols-2 md:gap-x-6">
+          {quickRules.map((rule) => (
+            <li key={rule} className="flex items-start gap-2">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[#9a7224]" />
+              <span>{rule}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {steps.map((step) => (
+          <article
+            key={step.title}
+            className="flex flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_8px_rgba(26,24,20,0.035)]"
+          >
+            <div>
+              <h3 className="flex items-center gap-2.5 text-[16.5px] font-bold tracking-tight text-[#14120e]">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+                  <step.icon className="size-4" />
+                </span>
+                {step.title}
+              </h3>
+              <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-[#4f473d]">
+                {step.lines.map((line) => (
+                  <li key={line} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[#2a4427]/50" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpen(step.view)}
+              className="mt-4 self-start rounded-lg bg-[#1d321b] px-4 py-2 text-[13px] font-semibold text-[#fffdf8] transition-colors hover:bg-[#2a4427]"
+            >
+              {isHi ? "खोलें" : "Open"}
+            </button>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -1493,21 +1782,25 @@ function Stat({
   label,
   value,
   hint,
-  tone,
+  tone: _tone,
 }: {
   label: string;
   value: string;
   hint: string;
-  tone: string;
+  tone?: string;
 }) {
   return (
-    <article className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-[#1a1814]">
-      <p className="flex items-center gap-2 text-sm font-medium">
-        <StatIcon label={label} />
-        {label}
+    <article className="flex flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[14.5px] font-semibold text-[#4c453c]">{label}</p>
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[#f3ede2] text-[#2a4427]">
+          <StatIcon label={label} />
+        </span>
+      </div>
+      <p className="mt-3.5 text-[34px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums">
+        {value}
       </p>
-      <p className="mt-1 text-3xl font-semibold">{value}</p>
-      <p className="mt-1 text-xs opacity-70">{hint}</p>
+      <p className="mt-2.5 text-[13px] font-medium text-[#665e53]">{hint}</p>
     </article>
   );
 }
@@ -1515,15 +1808,99 @@ function Stat({
 function StatIcon({ label }: { label: string }) {
   const name = label.toLowerCase();
   const Icon = name.includes("member")
-      ? Users
-      : name.includes("seat") || name.includes("fill")
-        ? Armchair
-        : name.includes("expir") || name.includes("month")
-          ? Calendar
-          : name.includes("cash") || name.includes("upi") || name.includes("collected") || name.includes("pending")
-            ? Wallet
-            : BookOpen;
-  return <Icon className="size-4 text-[#7a5a24]" />;
+    ? Users
+    : name.includes("seat") || name.includes("fill")
+      ? Armchair
+      : name.includes("expir") || name.includes("month")
+        ? Calendar
+        : name.includes("cash") || name.includes("upi") || name.includes("collected") || name.includes("pending")
+          ? Wallet
+          : BookOpen;
+  return <Icon className="size-3.5 text-[#7a5a24]" />;
+}
+
+function ShiftCardsGrid({
+  members,
+  selectedShift,
+  nested = false,
+  onSelect,
+}: {
+  members: Member[];
+  selectedShift?: Shift;
+  nested?: boolean;
+  onSelect: (shift: Shift) => void;
+}) {
+  const desk = useDesk();
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {SHIFTS.map((item) => {
+        const takenNow = new Set(
+          members
+            .filter((member) => stillIn(member.expiry))
+            .flatMap((member) => places(member).filter((hold) => hold.shift === item.id).map((hold) => hold.seat)),
+        );
+        const paused = new Set(
+          members
+            .filter((member) => held(member.expiry))
+            .flatMap((member) =>
+              places(member)
+                .filter((hold) => hold.shift === item.id && !takenNow.has(hold.seat))
+                .map((hold) => hold.seat),
+            ),
+        ).size;
+        const count = takenNow.size;
+        const freeCount = SEATS - count - paused;
+        const isSelected = selectedShift === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            className={`flex w-full flex-col items-start rounded-xl border p-4 text-left transition-all ${
+              isSelected
+                ? "border-[#2a4427] bg-[#edf4ec] ring-1 ring-[#2a4427]/15 shadow-[0_2px_8px_rgba(29,50,27,0.06)]"
+                : nested
+                  ? "border-[#e5ded3] bg-[#faf7f1] hover:border-[#cfc5b5] hover:bg-[#f4efe5]"
+                  : "border-[#e3dbce] bg-[#fffdf8] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#2a4427]/45 hover:bg-[#faf7f1]"
+            }`}
+          >
+            <span className="flex w-full items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight text-[#14120e]">
+                <Clock className={`size-4 ${isSelected ? "text-[#2a4427]" : "text-[#8a6624]"}`} />
+                {desk.shifts.find((row) => row.id === item.id)?.label ?? item.id}
+              </span>
+              <span className="text-[13.5px] font-bold text-[#223c20] tabular-nums">
+                {Math.round((count / SEATS) * 100)}%
+              </span>
+            </span>
+            <span className="mt-1 text-[13px] font-medium text-[#5a5247]">
+              {desk.shifts.find((row) => row.id === item.id)?.time ?? item.time}
+            </span>
+            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#e6dfd2]">
+              <div
+                className={`h-full rounded-full transition-all ${isSelected ? "bg-[#2a4427]" : "bg-[#c4a35a]"}`}
+                style={{ width: `${(count / SEATS) * 100}%` }}
+              />
+            </div>
+            <div className={`mt-3.5 grid w-full grid-cols-3 divide-x border-t pt-3 tabular-nums ${isSelected ? "divide-[#cfe0cd] border-[#cfe0cd]" : "divide-[#e6dfd2] border-[#e6dfd2]"}`}>
+              <div className="pr-2">
+                <span className="block text-[11px] font-medium text-[#6b6256]">Occupied</span>
+                <span className="mt-0.5 block text-[15px] leading-tight font-bold text-[#9f2c3a]">{count}</span>
+              </div>
+              <div className="px-2">
+                <span className="block text-[11px] font-medium text-[#6b6256]">Expired</span>
+                <span className="mt-0.5 block text-[15px] leading-tight font-bold text-[#85611f]">{paused}</span>
+              </div>
+              <div className="pl-2">
+                <span className="block text-[11px] font-medium text-[#6b6256]">Available</span>
+                <span className="mt-0.5 block text-[15px] leading-tight font-bold text-[#223c20]">{freeCount}</span>
+              </div>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function Dashboard(props: {
@@ -1538,15 +1915,17 @@ function Dashboard(props: {
   onRenew: (member: Member) => void;
   onVerify: (payment: Payment) => void;
   onView: (view: View) => void;
+  onOpenShift: (shift: Shift) => void;
   members: Member[];
 }) {
   const pie = [
-    { label: "Active", value: props.active, color: "#12110e" },
-    { label: "Expiring Soon", value: props.expiring.length, color: "#c4a35a" },
-    { label: "Expired", value: props.expired.length, color: "#7a5a24" },
-    { label: "Pending Payment", value: props.pending.length, color: "#e4ddd2" },
+    { label: "Active", value: props.active, color: "#2a4427" },
+    { label: "Expiring Soon", value: props.expiring.length, color: "#e2b245" },
+    { label: "Expired", value: props.expired.length, color: "#b54b3c" },
+    { label: "Pending Payment", value: props.pending.length, color: "#d8cfc0" },
   ];
-  const total = pie.reduce((sum, item) => sum + item.value, 0) || 1;
+  const rawTotal = pie.reduce((sum, item) => sum + item.value, 0);
+  const total = rawTotal || 1;
   let cursor = 0;
   const gradient = pie
     .map((item) => {
@@ -1556,129 +1935,275 @@ function Dashboard(props: {
     })
     .join(", ");
 
+  const totalMembersCount = props.active + props.expiring.length + props.expired.length;
+
   return (
-    <>
-      <article className="rounded-2xl bg-[#12110e] p-5 text-[#f6f3ec]">
-        <p className="text-sm text-slate-300">Overall paisa</p>
-        <p className="mt-1 text-4xl font-semibold">{rupee(props.books.total)}</p>
-        <p className="mt-3 text-sm text-slate-300">
-          Cash {rupee(props.books.cash)} + UPI {rupee(props.books.upi)} = {rupee(props.books.total)}
-        </p>
-        <p className="mt-1 text-sm text-slate-400">
-          Is mahine {rupee(props.books.monthTotal)} · Pending {rupee(props.books.pendingAmount)} abhi total mein nahi hai
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[32px]">Dashboard</h1>
+          <p className="mt-1 text-[15px] text-[#5a5247]">
+            Library seats, active students, and fee collection overview
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => props.onView("members")}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1a3019] px-5 py-2.5 text-[14px] font-semibold text-[#fffdf8] shadow-sm hover:bg-[#264224]"
+        >
+          <Plus className="size-4.5" />
+          New Admission
+        </button>
+      </div>
+
+      <article className="relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-6 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8">
+        <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#e5c779]/10 blur-3xl" />
+        <div className="relative grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+          <div>
+            <p className="text-[14.5px] font-medium tracking-[0.01em] text-[#c7d7c3]">Total Collection</p>
+            <p className="mt-2 text-[44px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]">
+              {rupee(props.books.total)}
+            </p>
+            <p className="mt-3.5 text-[15px] text-[#dde7da]">
+              This month <span className="font-semibold text-[#fffdf8] tabular-nums">{rupee(props.books.monthTotal)}</span>
+              <span aria-hidden="true" className="mx-2.5 opacity-50">·</span>
+              Pending <span className="font-semibold text-[#f5d484] tabular-nums">{rupee(props.books.pendingAmount)}</span> excluded from total
+            </p>
+          </div>
+          <div className="grid grid-cols-3 divide-x divide-white/14 rounded-2xl border !border-white/14 bg-white/[0.07] py-4 text-left backdrop-blur-xs">
+            <div className="px-4 sm:px-5">
+              <p className="text-[13px] font-medium text-[#c7d7c3]">Cash</p>
+              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]">
+                {rupee(props.books.cash)}
+              </p>
+              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.cashCount} confirmed</p>
+            </div>
+            <div className="px-4 sm:px-5">
+              <p className="text-[13px] font-medium text-[#c7d7c3]">UPI</p>
+              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[24px]">
+                {rupee(props.books.upi)}
+              </p>
+              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.upiCount} confirmed</p>
+            </div>
+            <div className="px-4 sm:px-5">
+              <p className="text-[13px] font-medium text-[#c7d7c3]">Pending</p>
+              <p className="mt-1.5 text-[21px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:text-[24px]">
+                {rupee(props.books.pendingAmount)}
+              </p>
+              <p className="mt-1 text-[12px] text-[#b1c4ad] tabular-nums">{props.books.pendingCount} unconfirmed</p>
+            </div>
+          </div>
+        </div>
       </article>
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Total Members" value={String(props.active + props.expiring.length + props.expired.length)} hint="Active students" tone="bg-blue-50 text-blue-950" />
-        <Stat label="Total Seats" value={String(SEATS)} hint="In each of the 4 shifts" tone="bg-emerald-50 text-emerald-950" />
-        <Stat label="Expiring in 7 Days" value={String(props.expiring.length)} hint="Need renewal soon" tone="bg-amber-50 text-amber-950" />
-        <Stat label="Expired Members" value={String(props.expired.length)} hint="Membership expired" tone="bg-rose-50 text-rose-950" />
-        <Stat label="Cash collected" value={rupee(props.books.cash)} hint={`${props.books.cashCount} confirmed`} tone="bg-cyan-50 text-cyan-950" />
-        <Stat label="UPI collected" value={rupee(props.books.upi)} hint={`${props.books.upiCount} confirmed`} tone="bg-violet-50 text-violet-950" />
-        <Stat label="Overall collected" value={rupee(props.books.total)} hint="Cash + UPI, real records" tone="bg-sky-50 text-sky-950" />
-        <Stat label="Pending payments" value={rupee(props.books.pendingAmount)} hint={`${props.books.pendingCount} not confirmed yet`} tone="bg-rose-50 text-rose-950" />
+
+      <div className="space-y-5">
+        <div className="space-y-3">
+          <h2 className="text-[15px] font-semibold text-[#474037]">Library Overview</h2>
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Total Members" value={String(totalMembersCount)} hint="Active students" />
+            <Stat label="Total Seats" value={String(SEATS)} hint="In each of the 4 shifts" />
+            <Stat label="Expiring in 7 Days" value={String(props.expiring.length)} hint="Need renewal soon" />
+            <Stat label="Expired Members" value={String(props.expired.length)} hint="Membership expired" />
+          </section>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-[#474037]">Shift Overview</h2>
+            <button
+              type="button"
+              onClick={() => props.onView("seats")}
+              className="rounded-lg border border-[#dfd7c9] bg-[#fffdf8] px-3 py-1.5 text-[12.5px] font-semibold text-[#1d321b] hover:bg-[#f2ece1]"
+            >
+              Open Seat Map
+            </button>
+          </div>
+          <div className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-5">
+            <ShiftCardsGrid members={props.members} nested onSelect={props.onOpenShift} />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-[15px] font-semibold text-[#474037]">Collection Breakdown</h2>
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Cash Collected" value={rupee(props.books.cash)} hint={`${props.books.cashCount} confirmed`} />
+            <Stat label="UPI Collected" value={rupee(props.books.upi)} hint={`${props.books.upiCount} confirmed`} />
+            <Stat label="Overall Collected" value={rupee(props.books.total)} hint="Cash + UPI, real records" />
+            <Stat label="Pending Payments" value={rupee(props.books.pendingAmount)} hint={`${props.books.pendingCount} not confirmed yet`} />
+          </section>
+        </div>
+      </div>
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <Panel title="Membership Expiring Soon (Next 7 Days)" action="View All" onAction={() => props.onView("renewals")}>
+          {props.expiring.length === 0 ? (
+            <p className="py-4 text-[13.5px] text-[#7c7367]">No memberships expiring in the next 7 days.</p>
+          ) : (
+            <ul className="divide-y divide-[#efe9de] text-sm">
+              {props.expiring.slice(0, 5).map((member) => (
+                <li key={member.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-[#1c1915]">{member.name}</span>
+                    <span className="mt-0.5 block text-xs text-[#736a5e] tabular-nums">
+                      {placeText(member)} · {pretty(member.expiry)} · {daysLeft(member.expiry)} days left
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => props.onRemind(member)}
+                    className="shrink-0 rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+                  >
+                    Remind
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <Panel title="Expired Members" action="View All" onAction={() => props.onView("renewals")}>
+          {props.expired.length === 0 ? (
+            <p className="py-4 text-[13.5px] text-[#7c7367]">No expired memberships right now.</p>
+          ) : (
+            <ul className="divide-y divide-[#efe9de] text-sm">
+              {props.expired.slice(0, 5).map((member) => (
+                <li key={member.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-[#1c1915]">{member.name}</span>
+                    <span className="mt-0.5 block text-xs text-[#736a5e] tabular-nums">
+                      {placeText(member)} · {pretty(member.expiry)}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => props.onRenew(member)}
+                    className="shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+                  >
+                    Edit
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </section>
 
-      <section className="grid gap-3 xl:grid-cols-2">
-        <Panel title="Membership Expiring Soon (Next 7 Days)" tone="border-amber-300" action="View All" onAction={() => props.onView("renewals")}>
-          <ul className="space-y-2 text-sm">
-            {props.expiring.slice(0, 5).map((member) => (
-              <li key={member.id} className="flex items-center justify-between gap-2 border-t border-amber-100 pt-2">
-                <span>
-                  <span className="block font-medium">{member.name}</span>
-                  <span className="text-xs text-slate-500">{placeText(member)} · {pretty(member.expiry)} · {daysLeft(member.expiry)} din</span>
-                </span>
-                <button type="button" onClick={() => props.onRemind(member)} className="shrink-0 rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">
-                  Remind
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Panel title="Expired Members" tone="border-rose-300" action="View All" onAction={() => props.onView("renewals")}>
-          <ul className="space-y-2 text-sm">
-            {props.expired.slice(0, 5).map((member) => (
-              <li key={member.id} className="flex items-center justify-between gap-2 border-t border-rose-100 pt-2">
-                <span>
-                  <span className="block font-medium">{member.name}</span>
-                  <span className="text-xs text-slate-500">{placeText(member)} · {pretty(member.expiry)}</span>
-                </span>
-                <button type="button" onClick={() => props.onRenew(member)} className="shrink-0 rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">
-                  Edit
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </section>
-
-      <section className="grid gap-3 xl:grid-cols-2">
+      <section className="grid gap-4 xl:grid-cols-2">
         <Panel title="Recent Payments (Last 10)" action="View All" onAction={() => props.onView("payments")}>
           <PayTable payments={props.payments.slice(0, 5)} onVerify={props.onVerify} />
         </Panel>
-        <Panel title="Pending Payment Confirmation" tone="border-emerald-200" action="View All" onAction={() => props.onView("payments")}>
-          <PayTable payments={props.pending.slice(0, 5)} onVerify={props.onVerify} />
+        <Panel title="Pending Confirmations" action="View All" onAction={() => props.onView("payments")}>
+          <PayTable payments={props.pending.slice(0, 5)} onVerify={props.onVerify} emptyLabel="No pending payments to confirm." />
         </Panel>
       </section>
 
-      <section className="grid gap-3 lg:grid-cols-3">
-        <article className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-          <h3 className="font-semibold">Seat Occupancy (Shift Wise)</h3>
-          {SHIFTS.map((shift) => (
-            <div key={shift.id} className="mt-4">
-              <div className="flex justify-between text-sm">
-                <span className="min-w-0">
-                  {shift.id}
-                  <span className="block text-xs text-slate-400">{shift.time}</span>
-                </span>
-                <span>{Math.round((props.seats[shift.id] / SEATS) * 100)}%</span>
-              </div>
-              <div className="mt-1 h-2 rounded-full bg-slate-100">
-                <div className={`h-2 rounded-full ${shift.bar}`} style={{ width: `${(props.seats[shift.id] / SEATS) * 100}%` }} />
-              </div>
-              <p className="text-xs text-slate-500">{props.seats[shift.id]} / {SEATS}</p>
-            </div>
-          ))}
+      <section className="grid gap-4 lg:grid-cols-3">
+        <article className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+          <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">Seat Occupancy (Shift Wise)</h3>
+          <div className="mt-4 space-y-4">
+            {SHIFTS.map((shift) => {
+              const used = props.seats[shift.id];
+              const pct = Math.round((used / SEATS) * 100);
+              return (
+                <div key={shift.id}>
+                  <div className="flex items-baseline justify-between gap-2 text-[13.5px]">
+                    <span className="min-w-0 font-medium text-[#1c1915]">
+                      {shift.id}
+                      <span className="ml-1.5 text-xs font-normal text-[#857b6e]">{shift.time}</span>
+                    </span>
+                    <span className="shrink-0 font-semibold text-[#1c1915] tabular-nums">{pct}%</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#efe9de]">
+                    <div className={`h-full rounded-full transition-all ${shift.bar}`} style={{ width: `${(used / SEATS) * 100}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-[#7c7367] tabular-nums">{used} / {SEATS} seats filled</p>
+                </div>
+              );
+            })}
+          </div>
         </article>
-        <article className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-          <h3 className="font-semibold">Membership Status</h3>
-          <div className="mt-4 flex items-center gap-4">
-            <div className="size-28 rounded-full" style={{ background: `conic-gradient(${gradient})` }} />
-            <ul className="space-y-1 text-sm">
+
+        <article className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+          <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">Membership Status</h3>
+          <div className="mt-5 flex items-center gap-5">
+            <div
+              className="relative grid size-28 shrink-0 place-items-center rounded-full"
+              style={{ background: rawTotal > 0 ? `conic-gradient(${gradient})` : "#efe9de" }}
+            >
+              <div className="grid size-18 place-items-center rounded-full bg-[#fffdf8] text-center">
+                <span className="text-lg leading-none font-bold text-[#1a1814] tabular-nums">{rawTotal}</span>
+                <span className="mt-0.5 text-[10px] font-medium text-[#7c7367]">Total</span>
+              </div>
+            </div>
+            <ul className="min-w-0 flex-1 space-y-2 text-[13px]">
               {pie.map((item) => (
-                <li key={item.label}>
-                  <span className="mr-2 inline-block size-2 rounded-full" style={{ background: item.color }} />
-                  {item.label} <b>{item.value}</b>
+                <li key={item.label} className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2 text-[#4c453c]">
+                    <span className="size-2.5 shrink-0 rounded-sm" style={{ background: item.color }} />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span className="font-semibold text-[#1a1814] tabular-nums">{item.value}</span>
                 </li>
               ))}
-              <li>Total <b>{total}</b></li>
             </ul>
           </div>
         </article>
-        <article className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-          <h3 className="font-semibold">Quick Actions</h3>
-          <div className="mt-3 grid gap-2">
-            <button type="button" onClick={() => props.onView("members")} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-white">Add New Member</button>
-            <button type="button" onClick={() => props.onView("payments")} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-white">Record Cash Payment</button>
-            <button type="button" onClick={() => props.onView("whatsapp")} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-[#f6f3ec]">Send WhatsApp Reminder</button>
-            <button type="button" onClick={() => props.onView("seats")} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-[#f6f3ec]">Manage Seats</button>
-            <button type="button" onClick={() => downloadAdmissions(props.members, dayStamp(0).slice(0, 7))} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-[#f6f3ec]">
-              Is mahine ke saare admission PDF
+
+        <article className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+          <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">Quick Actions</h3>
+          <div className="mt-4 grid gap-2">
+            <button
+              type="button"
+              onClick={() => props.onView("members")}
+              className="rounded-xl bg-[#1d321b] px-3.5 py-2.5 text-left text-[13px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+            >
+              New Admission
             </button>
-            <button type="button" onClick={() => downloadAdmissionsExcel(props.members, dayStamp(0).slice(0, 7))} className="rounded-xl bg-[#12110e] px-3 py-3 text-left text-sm text-[#f6f3ec]">
-              Is mahine ka admission Excel
+            <button
+              type="button"
+              onClick={() => props.onView("payments")}
+              className="rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]"
+            >
+              Record Cash Payment
+            </button>
+            <button
+              type="button"
+              onClick={() => props.onView("whatsapp")}
+              className="rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]"
+            >
+              Send WhatsApp Reminder
+            </button>
+            <button
+              type="button"
+              onClick={() => props.onView("seats")}
+              className="rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]"
+            >
+              Manage Seats
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadAdmissions(props.members, dayStamp(0).slice(0, 7))}
+              className="rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]"
+            >
+              Download This Month’s Admissions (PDF)
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadAdmissionsExcel(props.members, dayStamp(0).slice(0, 7))}
+              className="rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]"
+            >
+              Download This Month’s Admissions (Excel)
             </button>
           </div>
         </article>
       </section>
-    </>
+    </div>
   );
 }
 
 function Panel({
   title,
   children,
-  tone = "border-slate-200",
+  tone: _tone,
   action,
   onAction,
 }: {
@@ -1689,11 +2214,15 @@ function Panel({
   onAction?: () => void;
 }) {
   return (
-    <section className={`rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-[#1a1814]`}>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h3 className="font-semibold">{title}</h3>
+    <section className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
+      <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-[#efe9de] pb-3.5">
+        <h3 className="text-[17px] font-bold tracking-tight text-[#14120e]">{title}</h3>
         {action ? (
-          <button type="button" onClick={onAction} className="rounded-lg border px-2 py-1 text-xs">
+          <button
+            type="button"
+            onClick={onAction}
+            className="shrink-0 rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-1.5 text-[13px] font-semibold text-[#2d2822] hover:border-[#c8beac] hover:bg-[#f0e9dc]"
+          >
             {action}
           </button>
         ) : null}
@@ -1707,28 +2236,50 @@ function PayTable({
   payments,
   onVerify,
   onRemove,
+  emptyLabel = "No payments recorded yet.",
 }: {
   payments: Payment[];
   onVerify: (payment: Payment) => void;
   onRemove?: (payment: Payment) => void;
+  emptyLabel?: string;
 }) {
+  if (payments.length === 0) {
+    return <p className="py-4 text-[14.5px] text-[#665e53]">{emptyLabel}</p>;
+  }
   return (
-    <ul className="text-sm">
-      {payments.length === 0 ? <li className="text-slate-500">Koi payment nahi hai.</li> : null}
+    <ul className="divide-y divide-[#efe9de] text-[15px]">
       {payments.map((payment) => (
-        <li key={payment.id} className="flex items-center justify-between gap-2 border-t border-slate-100 py-2">
+        <li key={payment.id} className="flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-0">
           <span className="min-w-0">
-            <span className="block font-medium">{payment.name}</span>
-            <span className="text-xs text-slate-500">{rupee(payment.amount)} · {payment.mode} · {pretty(payment.date)} · {payment.status}</span>
+            <span className="block truncate font-semibold capitalize text-[#161410]">{payment.name}</span>
+            <span className="mt-0.5 block text-[13.5px] text-[#5c5449] tabular-nums">
+              <span className="font-semibold text-[#223c20]">{rupee(payment.amount)}</span>
+              <span aria-hidden="true" className="mx-1.5">·</span>
+              {payment.mode}
+              <span aria-hidden="true" className="mx-1.5">·</span>
+              {pretty(payment.date)}
+              <span aria-hidden="true" className="mx-1.5">·</span>
+              <span className={payment.status === "Confirmed" ? "font-medium text-[#223c20]" : "font-medium text-[#9a5b08]"}>
+                {payment.status}
+              </span>
+            </span>
           </span>
-          <span className="flex shrink-0 gap-1">
+          <span className="flex shrink-0 gap-1.5">
             {payment.status === "Pending" ? (
-              <button type="button" onClick={() => onVerify(payment)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">
+              <button
+                type="button"
+                onClick={() => onVerify(payment)}
+                className="rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+              >
                 Verify
               </button>
             ) : null}
             {onRemove ? (
-              <button type="button" onClick={() => onRemove(payment)} className="rounded-lg bg-rose-600 px-2 py-1 text-xs text-white">
+              <button
+                type="button"
+                onClick={() => onRemove(payment)}
+                className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+              >
                 Delete
               </button>
             ) : null}
@@ -1749,6 +2300,8 @@ function Members({
   onReceipt,
   renewId,
   former,
+  onRemoveFormer,
+  onClearFormer,
 }: {
   members: Member[];
   query: string;
@@ -1759,8 +2312,11 @@ function Members({
   onReceipt: (member: Member, payment: Payment) => void;
   renewId: number | null;
   former: Member[];
+  onRemoveFormer: (member: Member) => void;
+  onClearFormer: () => void;
 }) {
   const [open, setOpen] = useState(true);
+  const [confirmClearFormer, setConfirmClearFormer] = useState(false);
   const [error, setError] = useState("");
   const [renewFor, setRenewFor] = useState<number | null>(renewId);
   const [plan, setPlan] = useState({
@@ -1872,105 +2428,166 @@ function Members({
     });
   }
 
-  const field = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm";
+  const field =
+    "w-full rounded-xl border border-[#d8cfc0] bg-[#fffdf8] px-4 py-3 text-[16px] font-medium text-[#14120e] placeholder:text-[#92887a] shadow-[0_1px_2px_rgba(26,24,20,0.03)] transition-colors focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15";
+  const labelCls = "block text-[15px] font-semibold text-[#1c1915]";
   const desk = useDesk();
 
   return (
-    <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Members</h2>
-        <button type="button" onClick={() => setOpen((value) => !value)} className="inline-flex items-center gap-1 rounded-xl bg-[#12110e] px-3 py-2 text-sm text-white">
-          <Plus className="size-4" /> Add New Member
+    <section className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+            <Users className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Student Admission</h1>
+            <p className="mt-0.5 text-[14.5px] text-[#5a5247]">
+              Add new student admissions, manage seats, and track active memberships.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4.5 py-2.5 text-[14.5px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427]"
+        >
+          <Plus className="size-4.5" /> {open ? "Hide Form" : "New Admission"}
         </button>
       </div>
       {open ? (
-        <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm text-slate-600">
-            Full Name
-            <input required placeholder="Full name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className={`mt-1 ${field}`} />
-          </label>
-          <label className="text-sm text-slate-600">
-            Phone Number
-            <input required inputMode="numeric" placeholder="10-digit phone" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={`mt-1 ${field}`} />
-          </label>
-          <label className="text-sm text-slate-600">
-            Select Shift
-            <select
-              value={form.plan}
-              onChange={(event) => {
-                const plan = event.target.value;
-                const seat = form.seats.Morning;
-                setForm({ ...form, plan, ...applyPlan(plan, seat, desk.plans) });
-              }}
-              className={`mt-1 ${field}`}
-            >
-              {desk.plans.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs text-slate-400">{desk.plans.find((item) => item.id === form.plan)?.time}</span>
-          </label>
-          <label className="text-sm text-slate-600">
-            Select Seat
-            <select
-              value={form.seats.Morning}
-              onChange={(event) => setForm({ ...form, ...applyPlan(form.plan, event.target.value, desk.plans) })}
-              className={`mt-1 ${field}`}
-            >
-              {Array.from({ length: SEATS }, (_, index) => {
-                const seat = index + 1;
-                const plan = desk.plans.find((item) => item.id === form.plan) ?? desk.plans[0];
-                const taken = plan.shifts.some((shift) => seatTaken(members, shift, seat));
-                return (
-                  <option key={seat} value={seat}>
-                    Seat {seat}{taken ? " (taken)" : ""}
+        <form onSubmit={submit} className="mt-5 rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-5 sm:p-6">
+          <div className="mb-4 border-b border-[#e8e1d5] pb-3">
+            <h2 className="text-[19px] font-bold tracking-tight text-[#14120e]">New Student Admission</h2>
+            <p className="mt-0.5 text-[13.5px] text-[#5a5247]">Enter student details, shift, seat, and fee payment below.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+            <label className={labelCls}>
+              Full Name
+              <input
+                required
+                placeholder="Enter student full name"
+                value={form.name}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                className={`mt-1.5 ${field}`}
+              />
+            </label>
+            <label className={labelCls}>
+              Phone Number
+              <input
+                required
+                inputMode="numeric"
+                placeholder="10-digit mobile number"
+                value={form.phone}
+                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                className={`mt-1.5 tabular-nums ${field}`}
+              />
+            </label>
+            <label className={labelCls}>
+              Select Shift
+              <select
+                value={form.plan}
+                onChange={(event) => {
+                  const plan = event.target.value;
+                  const seat = form.seats.Morning;
+                  setForm({ ...form, plan, ...applyPlan(plan, seat, desk.plans) });
+                }}
+                className={`mt-1.5 ${field}`}
+              >
+                {desk.plans.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
                   </option>
-                );
-              })}
-            </select>
-          </label>
-          <label className="text-sm text-slate-600">
-            Plan
-            <select
-              value={form.months}
-              onChange={(event) => setForm({ ...form, months: event.target.value, expiry: addMonths(form.joined, Number(event.target.value) || 1) })}
-              className={`mt-1 ${field}`}
+                ))}
+              </select>
+              <span className="mt-1.5 block text-[13px] font-medium text-[#6b6256]">
+                {desk.plans.find((item) => item.id === form.plan)?.time}
+              </span>
+            </label>
+            <label className={labelCls}>
+              Select Seat
+              <select
+                value={form.seats.Morning}
+                onChange={(event) => setForm({ ...form, ...applyPlan(form.plan, event.target.value, desk.plans) })}
+                className={`mt-1.5 tabular-nums ${field}`}
+              >
+                {Array.from({ length: SEATS }, (_, index) => {
+                  const seat = index + 1;
+                  const plan = desk.plans.find((item) => item.id === form.plan) ?? desk.plans[0];
+                  const taken = plan.shifts.some((shift) => seatTaken(members, shift, seat));
+                  return (
+                    <option key={seat} value={seat}>
+                      Seat {seat}{taken ? " (taken)" : ""}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+            <label className={labelCls}>
+              Plan Duration
+              <select
+                value={form.months}
+                onChange={(event) => setForm({ ...form, months: event.target.value, expiry: addMonths(form.joined, Number(event.target.value) || 1) })}
+                className={`mt-1.5 ${field}`}
+              >
+                {Array.from({ length: 12 }, (_, index) => (
+                  <option key={index + 1} value={index + 1}>
+                    {index + 1 === 12 ? "1 Year" : `${index + 1} Month${index === 0 ? "" : "s"}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelCls}>
+              Joining Date
+              <input
+                required
+                type="date"
+                value={form.joined}
+                onChange={(event) => setForm({ ...form, joined: event.target.value, expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry })}
+                className={`mt-1.5 tabular-nums ${field}`}
+              />
+            </label>
+            <label className={labelCls}>
+              Expiry Date
+              <input
+                required
+                type="date"
+                value={form.expiry}
+                onChange={(event) => setForm({ ...form, expiry: event.target.value })}
+                className={`mt-1.5 tabular-nums ${field}`}
+              />
+            </label>
+            <label className={labelCls}>
+              Fee Amount (₹)
+              <input
+                type="number"
+                min={0}
+                placeholder="e.g. 500"
+                value={form.amount}
+                onChange={(event) => setForm({ ...form, amount: event.target.value })}
+                className={`mt-1.5 tabular-nums ${field}`}
+              />
+            </label>
+            <label className={labelCls}>
+              Payment Mode
+              <select value={form.pay} onChange={(event) => setForm({ ...form, pay: event.target.value as "Cash" | "UPI" | "Pending" })} className={`mt-1.5 ${field}`}>
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Pending</option>
+              </select>
+            </label>
+            {error ? <p className="text-[14.5px] font-medium text-[#a12f3d] sm:col-span-2">{error}</p> : null}
+            <button
+              type="submit"
+              className="mt-1 rounded-xl bg-[#1d321b] py-3.5 text-[16px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:col-span-2"
             >
-              {Array.from({ length: 12 }, (_, index) => (
-                <option key={index + 1} value={index + 1}>
-                  {index + 1 === 12 ? "1 Year" : `${index + 1} Month${index === 0 ? "" : "s"}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm text-slate-600">
-            Joining Date
-            <input required type="date" value={form.joined} onChange={(event) => setForm({ ...form, joined: event.target.value, expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry })} className={`mt-1 ${field}`} />
-          </label>
-          <label className="text-sm text-slate-600">
-            Expiry Date
-            <input required type="date" value={form.expiry} onChange={(event) => setForm({ ...form, expiry: event.target.value })} className={`mt-1 ${field}`} />
-          </label>
-          <label className="text-sm text-slate-600">
-            Amount
-            <input type="number" min={0} placeholder="Amount" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} className={`mt-1 ${field}`} />
-          </label>
-          <label className="text-sm text-slate-600">
-            Payment Mode
-            <select value={form.pay} onChange={(event) => setForm({ ...form, pay: event.target.value as "Cash" | "UPI" | "Pending" })} className={`mt-1 ${field}`}>
-              <option>Cash</option>
-              <option>UPI</option>
-              <option>Pending</option>
-            </select>
-          </label>
-          {error ? <p className="text-sm text-rose-600 sm:col-span-2">{error}</p> : null}
-          <button type="submit" className="rounded-xl bg-[#12110e] py-3 text-white sm:col-span-2">Save Member</button>
+              Save Admission
+            </button>
+          </div>
         </form>
       ) : null}
-      {members.length === 0 ? <p className="mt-4 text-sm text-slate-500">Abhi koi member nahi hai. Upar form bhar ke Save Member dabao.</p> : null}
-      <ul className="mt-4 space-y-2 text-sm">
+      {members.length === 0 ? <p className="mt-5 text-[15px] text-[#6b6256]">No students admitted yet. Fill out the form above and click Save Admission.</p> : null}
+      <ul className="mt-5 space-y-3">
         {members
           .filter((member) => !query || `${member.name} ${member.phone} ${member.seat}`.toLowerCase().includes(query))
           .map((member) => {
@@ -1983,39 +2600,37 @@ function Members({
             const waiting = mine.find((payment) => payment.status === "Pending" && payment.date >= start);
             const paid = confirmed ? `Paid · ${pretty(confirmed.date)}` : waiting ? "Pending" : "Due";
             return (
-              <li key={member.id} className="rounded-xl border border-slate-100 px-3 py-2">
-                <div className="flex items-start justify-between gap-2">
-                  <span>
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{member.name}</span>
-                      <span className="rounded-full bg-[#c4a35a] px-2 py-0.5 text-[11px] font-semibold text-[#12110e]">
-                        {planName(member, desk.plans)}
+              <li key={member.id} className="rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3.5 transition-colors hover:border-[#d5cbb9]">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="flex flex-wrap items-baseline gap-2">
+                      <span className="text-[17.5px] font-bold capitalize tracking-tight text-[#14120e]">{member.name}</span>
+                      <span className="text-[13.5px] font-semibold text-[#85611f]">
+                        · {planName(member, desk.plans)}
                       </span>
                     </span>
-                    <span className="mt-1 block text-xs text-slate-500">{member.phone}</span>
-                    <span className="mt-1 flex flex-wrap gap-1">
-                      {places(member).map((hold) => (
-                        <span key={hold.shift} className="rounded-full border border-[#e4ddd2] px-2 py-0.5 text-[11px]">
-                          {hold.shift} · seat {hold.seat}
-                        </span>
-                      ))}
+                    <span className="mt-1 block text-[14.5px] font-medium text-[#3d372e] tabular-nums">{member.phone}</span>
+                    <span className="mt-1 block text-[14px] font-medium text-[#524a3f] tabular-nums">
+                      {places(member).map((hold) => `${hold.shift} · Seat ${hold.seat}`).join("  |  ")}
                     </span>
-                    <span className="mt-1 block text-xs text-slate-500">{monthSpan(member.joined || start, member.expiry)} month · {pretty(member.expiry)} · {active ? "month pura is din" : "month pura ho gaya"}</span>
-                  </span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${active ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                    <span className="mt-1 block text-[13.5px] text-[#6b6256] tabular-nums">
+                      {monthSpan(member.joined || start, member.expiry)} month · {active ? `Renews ${pretty(member.expiry)}` : `Expired ${pretty(member.expiry)}`}
+                    </span>
+                  </div>
+                  <span className={`shrink-0 text-[13.5px] font-bold ${active ? "text-[#223c20]" : "text-[#a12f3d]"}`}>
                     {active ? "Active" : "Expired"}
                   </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className={confirmed ? "text-emerald-700" : "text-amber-700"}>{paid}</span>
-                  <span className="flex gap-1">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece4d7] pt-2.5">
+                  <span className={`text-[13.5px] font-semibold ${confirmed ? "text-[#223c20]" : "text-[#85611f]"}`}>{paid}</span>
+                  <span className="flex gap-2">
                     {confirmed ? (
-                      <button type="button" onClick={() => onReceipt(member, confirmed)} className="rounded-lg border border-[#12110e] px-2 py-1 text-xs">
+                      <button type="button" onClick={() => onReceipt(member, confirmed)} className="rounded-lg border border-[#d8cfc0] bg-[#fffdf8] px-3.5 py-1.5 text-[13px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]">
                         Receipt
                       </button>
                     ) : null}
-                    <button type="button" onClick={() => (renewFor === member.id ? setRenewFor(null) : beginRenew(member))} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">Edit</button>
-                    <button type="button" onClick={() => onRemove(member)} className="rounded-lg bg-rose-600 px-2 py-1 text-xs text-white">Delete</button>
+                    <button type="button" onClick={() => (renewFor === member.id ? setRenewFor(null) : beginRenew(member))} className="rounded-lg bg-[#1d321b] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]">Edit</button>
+                    <button type="button" onClick={() => onRemove(member)} className="rounded-lg bg-[#b93848] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]">Delete</button>
                   </span>
                 </div>
                 {renewFor === member.id ? (
@@ -2027,9 +2642,9 @@ function Members({
                       if (onRenew(member, { joined: plan.start, expiry: plan.expiry, holds })) setRenewFor(null);
                     }}
                   >
-                    <p className="text-xs text-slate-500">Aaj ki date apne aap hai. 10 din baad aaya ho to date badal do. Seat wahi ya koi aur.</p>
+                    <p className="text-xs text-slate-500">Defaults to today’s date. Adjust the start date, duration, or assigned seat if needed.</p>
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="text-xs text-slate-600">Nayi shuruaat
+                      <label className="text-xs text-slate-600">Start Date
                         <input
                           type="date"
                           value={plan.start}
@@ -2037,7 +2652,7 @@ function Members({
                           className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-2 py-1.5"
                         />
                       </label>
-                      <label className="text-xs text-slate-600">Kitne month
+                      <label className="text-xs text-slate-600">Duration (Months)
                         <input
                           type="number"
                           min={1}
@@ -2068,33 +2683,86 @@ function Members({
                         </label>
                       ))}
                     </div>
-                    <button type="submit" className="rounded-xl bg-[#12110e] px-3 py-2 text-xs text-[#f6f3ec]">Save</button>
+                    <button type="submit" className="rounded-xl bg-[#1d321b] px-3 py-2 text-xs font-semibold text-[#f6f3ec] hover:bg-[#2a4427]">Save</button>
                   </form>
                 ) : null}
               </li>
             );
           })}
       </ul>
-      <h3 className="mt-6 text-sm font-semibold">Expired members</h3>
-      <p className="mt-1 text-xs text-slate-500">List se hata diye gaye student yahan rehte hain. Seat kisi aur ko de do, naam yahan se nahi mita.</p>
-      {former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).length === 0 ? (
-        <p className="mt-2 text-sm text-slate-500">Abhi koi expired record nahi hai.</p>
-      ) : (
-        <ul className="mt-2 space-y-2 text-sm">
-          {former
-            .filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query))
-            .map((member) => (
-              <li key={member.id} className="rounded-xl border border-[#e4ddd2] px-3 py-2">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{member.name}</span>
-                  <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] text-rose-700">Expired</span>
-                </span>
-                <span className="mt-1 block text-xs text-slate-500">{member.phone}</span>
-                <span className="mt-1 block text-xs text-slate-500">{placeText(member)} · {pretty(member.expiry)}</span>
-              </li>
-            ))}
-        </ul>
-      )}
+      <div className="mt-7 border-t border-[#ece4d7] pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="text-[16px] font-bold tracking-tight text-[#14120e]">Past &amp; Former Students</h3>
+            <p className="mt-0.5 text-[13.5px] text-[#6b6256]">
+              Removed students stay archived here for reference while their seats are freed up.
+            </p>
+          </div>
+          {former.length > 0 ? (
+            confirmClearFormer ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearFormer();
+                    setConfirmClearFormer(false);
+                  }}
+                  className="rounded-lg bg-[#b93848] px-3 py-1.5 text-[12.5px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]"
+                >
+                  Confirm Clear All ({former.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearFormer(false)}
+                  className="rounded-lg border border-[#d8cfc0] bg-[#fffdf8] px-3 py-1.5 text-[12.5px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClearFormer(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#e3c5c9] bg-[#fdf5f6] px-3 py-1.5 text-[12.5px] font-semibold text-[#9f2c3a] hover:bg-[#fae8ea]"
+              >
+                <Trash2 className="size-3.5" /> Clear All
+              </button>
+            )
+          ) : null}
+        </div>
+        {former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).length === 0 ? (
+          <p className="mt-3 text-[14px] text-[#6b6256]">No archived student records yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2.5">
+            {former
+              .filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query))
+              .map((member) => (
+                <li
+                  key={member.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <span className="flex flex-wrap items-baseline gap-2">
+                      <span className="text-[16px] font-bold capitalize text-[#14120e]">{member.name}</span>
+                      <span className="text-[12.5px] font-semibold text-[#a12f3d]">· Archived</span>
+                    </span>
+                    <span className="mt-0.5 block text-[14px] font-medium text-[#474037] tabular-nums">{member.phone}</span>
+                    <span className="mt-0.5 block text-[13px] text-[#6b6256] tabular-nums">
+                      {placeText(member)} · {pretty(member.expiry)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFormer(member)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#b93848] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]"
+                  >
+                    <Trash2 className="size-3.5" /> Delete
+                  </button>
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
@@ -2102,15 +2770,19 @@ function Members({
 function Seats({
   members,
   payments,
+  shift,
+  onShiftChange,
   onMove,
   onSave,
 }: {
   members: Member[];
   payments: Payment[];
+  shift: Shift;
+  onShiftChange: (shift: Shift) => void;
   onMove: (member: Member, seat: number, shift: Shift, from?: Shift) => boolean;
   onSave: (member: Member, draft: { name: string; phone: string; joined: string; expiry: string; fee: number; holds: Hold[]; address: string }) => boolean;
 }) {
-  const [shift, setShift] = useState<Shift>("Morning");
+  const setShift = onShiftChange;
   const [picked, setPicked] = useState<number | null>(null);
   const [who, setWho] = useState("");
   const [nextSeat, setNextSeat] = useState("1");
@@ -2215,63 +2887,78 @@ function Seats({
   }
 
   return (
-    <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-      <h2 className="flex items-center gap-2 text-lg font-semibold"><Armchair className="size-5 text-[#7a5a24]" /> Seat Management</h2>
-      <p className="text-sm text-slate-500">Chair dabao. Student ki saari detail yahin dikhegi, aur yahin se edit hogi.</p>
-      <div className="mt-3 flex flex-wrap gap-2 text-sm">
-        <span className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1 text-white"><Armchair className="size-3.5" /> {shift} full {full}</span>
-        <span className="inline-flex items-center gap-1 rounded-lg bg-[#c4a35a] px-3 py-1 text-[#12110e]"><Armchair className="size-3.5" /> Expire {parked}</span>
-        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-3 py-1 text-emerald-800"><Armchair className="size-3.5" /> Khali {empty}</span>
-      </div>
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {SHIFTS.map((item) => {
-          const takenNow = new Set(
-            members.filter((member) => stillIn(member.expiry)).flatMap((member) => places(member).filter((hold) => hold.shift === item.id).map((hold) => hold.seat)),
-          );
-          const paused = new Set(
-            members.filter((member) => held(member.expiry)).flatMap((member) => places(member).filter((hold) => hold.shift === item.id && !takenNow.has(hold.seat)).map((hold) => hold.seat)),
-          ).size;
-          const count = takenNow.size;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setShift(item.id);
+    <section className="space-y-6">
+      <div className="overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]">
+        <div className="border-b border-[#ece4d7] p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+                <Armchair className="size-5" />
+              </span>
+              <div>
+                <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Seat Management</h1>
+                <p className="mt-1 text-[14.5px] text-[#5a5247]">
+                  Select any seat to view student details, edit profiles, or assign a member.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums">
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2.5 rounded-sm bg-[#b93848]" />
+                {shift} Occupied <strong className="font-bold text-[#14120e]">{full}</strong>
+              </span>
+              <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2.5 rounded-sm bg-[#d4ab4e]" />
+                Expired <strong className="font-bold text-[#14120e]">{parked}</strong>
+              </span>
+              <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" />
+                Available <strong className="font-bold text-[#14120e]">{empty}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <ShiftCardsGrid
+              members={members}
+              selectedShift={shift}
+              nested
+              onSelect={(next) => {
+                setShift(next);
                 setPicked(null);
               }}
-              className={`flex w-full flex-col items-start gap-1 rounded-2xl border p-3 text-left ${shift === item.id ? "border-[#c4a35a] bg-[#fffdf8]" : "border-[#e4ddd2]"}`}
-            >
-              <span className="flex items-center gap-2 font-semibold"><Clock className="size-4 text-[#7a5a24]" /> {desk.shifts.find((row) => row.id === item.id)?.label ?? item.id}</span>
-              <span className="text-sm text-slate-500">{desk.shifts.find((row) => row.id === item.id)?.time ?? item.time}</span>
-              <span className="mt-1 flex gap-2 text-xs">
-                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-white">Full {count}</span>
-                <span className="rounded-full bg-[#c4a35a] px-2 py-0.5 text-[#12110e]">Expire {paused}</span>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">Khali {SEATS - count - paused}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+            />
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-6">
       {picked && chosen ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#efeae2] p-3">
-          <div className="mx-auto w-full max-w-lg pb-8">
-            <button type="button" onClick={() => { setPicked(null); setEditing(false); }} className="mb-3 rounded-full bg-white px-4 py-2 text-sm font-medium">Close</button>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]">
+          <div className="mx-auto w-full max-w-lg py-6">
+            <button
+              type="button"
+              onClick={() => { setPicked(null); setEditing(false); }}
+              className="mb-3 rounded-xl border border-[#e0d8cb] bg-[#fffdf8] px-4 py-2 text-xs font-semibold text-[#1c1915] shadow-sm hover:bg-[#f2ece1]"
+            >
+              Close
+            </button>
             {!editing ? (
-              <article className="overflow-hidden rounded-3xl bg-white shadow-lg">
-                <header className="flex items-center gap-3 bg-[#12110e] px-4 py-5 text-white">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#c4a35a]/20 text-[#c4a35a]">
-                    <UserRound className="size-7" />
+              <article className="overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl">
+                <header className="flex items-center gap-3.5 bg-[#1b331a] px-5 py-5 text-[#fffdf8]">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#e2c275]/20 text-[#e8ca7f]">
+                    <UserRound className="size-6" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-2xl font-semibold">{chosen.name}</p>
-                    <p className="text-sm text-slate-300">Seat {String(picked).padStart(2, "0")} · NL{String(picked).padStart(3, "0")}</p>
+                    <p className="truncate text-xl font-bold capitalize tracking-tight">{chosen.name}</p>
+                    <p className="mt-0.5 text-xs text-[#b9cab5] tabular-nums">Seat {String(picked).padStart(2, "0")} · NL{String(picked).padStart(3, "0")}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${stillIn(chosen.expiry) ? "bg-emerald-700 text-white" : "bg-[#c4a35a] text-[#12110e]"}`}>
+                  <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`}>
                     {stillIn(chosen.expiry) ? "Active" : "Expire"}
                   </span>
                 </header>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-6 p-5">
+                <div className="grid grid-cols-2 gap-x-5 gap-y-5 p-5">
                   {[
                     ["Phone", chosen.phone],
                     ["Address", chosen.address || "Jamui, Bihar"],
@@ -2283,14 +2970,14 @@ function Seats({
                     ["Photo", "Optional"],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <p className="text-sm text-slate-400">{label}</p>
-                      <p className="mt-1 text-xl font-semibold leading-tight">{value}</p>
+                      <p className="text-xs font-medium text-[#7c7367]">{label}</p>
+                      <p className="mt-1 text-[15px] leading-snug font-semibold text-[#1c1915] tabular-nums">{value}</p>
                     </div>
                   ))}
                 </div>
-                {held(chosen.expiry) ? <p className="px-5 text-sm text-[#7a5a24]">Plan expire hai. Seat gold rahegi, jab tak aap kisi aur ko na do.</p> : null}
-                <div className="grid grid-cols-2 gap-2 p-5">
-                  <button type="button" onClick={() => setEditing(true)} className="rounded-xl border border-[#12110e] py-3 text-base font-medium">Edit Profile</button>
+                {held(chosen.expiry) ? <p className="px-5 text-xs font-medium text-[#8a6624]">Plan expired. This seat stays held in gold until reassigned.</p> : null}
+                <div className="grid grid-cols-2 gap-2.5 border-t border-[#f0eae0] p-5">
+                  <button type="button" onClick={() => setEditing(true)} className="rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]">Edit Profile</button>
                   <button
                     type="button"
                     onClick={() => {
@@ -2298,17 +2985,17 @@ function Seats({
                       setDraft({ ...draft, joined: today, months: "1", expiry: addMonth(today) });
                       setEditing(true);
                     }}
-                    className="rounded-xl bg-emerald-700 py-3 text-base font-semibold text-white"
+                    className="rounded-xl bg-[#1d321b] py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
                   >
                     Renew Plan
                   </button>
                 </div>
               </article>
             ) : (
-        <form onSubmit={saveStudent} className="space-y-3 rounded-3xl bg-white p-4 text-sm shadow-lg">
-          <p className="font-medium">Seat {picked} · {chosen.name} · {held(chosen.expiry) ? "expire, seat gold hai" : `${places(chosen).length} shift`} · {draft.months} month</p>
-          {held(chosen.expiry) ? <p className="text-xs text-[#7a5a24]">Kisi aur ko mat do. Month badha ke Save student dabao, seat wapas isi ki ho jaayegi.</p> : null}
-          <label className="block text-slate-600">Naam
+        <form onSubmit={saveStudent} className="space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl">
+          <p className="font-semibold text-[#1c1915]">Seat {picked} · {chosen.name} · {held(chosen.expiry) ? "Expired (Held)" : `${places(chosen).length} shift`} · {draft.months} month</p>
+          {held(chosen.expiry) ? <p className="text-xs text-[#8a6624]">Extend the months and save to reactivate this seat for the same student.</p> : null}
+          <label className="block text-slate-600">Full Name
             <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
           </label>
           <label className="block text-slate-600">Mobile
@@ -2318,10 +3005,10 @@ function Seats({
             <input value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="text-slate-600">Fee di
+            <label className="text-slate-600">Fee Paid
               <input type="number" min={0} value={draft.fee} onChange={(event) => setDraft({ ...draft, fee: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
             </label>
-            <label className="text-slate-600">Nayi shuruaat
+            <label className="text-slate-600">Start Date
               <input
                 type="date"
                 value={draft.joined}
@@ -2329,7 +3016,7 @@ function Seats({
                 className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
               />
             </label>
-            <label className="text-slate-600">Kitne month
+            <label className="text-slate-600">Duration (Months)
               <input
                 type="number"
                 min={1}
@@ -2343,7 +3030,7 @@ function Seats({
               />
             </label>
           </div>
-          <p className="text-xs text-slate-500">{pretty(draft.joined)} se {pretty(draft.expiry)} tak</p>
+          <p className="text-xs text-slate-500">{pretty(draft.joined)} to {pretty(draft.expiry)}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {SHIFTS.map((item) => (
               <div key={item.id} className="rounded-xl border border-[#e4ddd2] p-2">
@@ -2371,19 +3058,19 @@ function Seats({
           </div>
           {error ? <p className="text-rose-600">{error}</p> : null}
           <button type="button" onClick={() => setEditing(false)} className="rounded-xl border border-[#e4ddd2] px-4 py-2">Back</button>
-          <button type="submit" className="rounded-xl bg-[#12110e] px-4 py-2 text-[#f6f3ec]">Save student</button>
+          <button type="submit" className="rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]">Save student</button>
         </form>
             )}
           </div>
         </div>
       ) : null}
       {picked && !chosen ? (
-        <form onSubmit={save} className="mt-4 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] p-3 text-sm">
-          <p className="font-medium">Seat {picked} khali hai</p>
+        <form onSubmit={save} className="mb-4 rounded-xl border border-[#e4ddd2] bg-[#faf7f1] p-4 text-sm">
+          <p className="font-semibold text-[#1c1915]">Seat {picked} is available</p>
           <label className="mt-3 block text-slate-600">
-            Member
-            <select value={who} onChange={(event) => setWho(event.target.value)} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2">
-              <option value="">Chuno</option>
+            Assign Member
+            <select value={who} onChange={(event) => setWho(event.target.value)} className="mt-1 w-full rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
+              <option value="">Select member</option>
               {people.map((member) => (
                 <option key={member.id} value={member.id}>{member.name} · {placeText(member)}</option>
               ))}
@@ -2412,12 +3099,12 @@ function Seats({
             </label>
           </div>
           {error ? <p className="mt-2 text-rose-600">{error}</p> : null}
-          <button type="submit" className="mt-3 rounded-xl bg-[#12110e] px-4 py-2 text-[#f6f3ec]">
+          <button type="submit" className="mt-3 rounded-xl bg-[#1d321b] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]">
             Save seat
           </button>
         </form>
       ) : null}
-      <div className="mt-4 grid grid-cols-6 gap-1.5">
+      <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
         {Array.from({ length: SEATS }, (_, index) => {
           const seat = index + 1;
           const member = sitting.get(seat) ?? waiting.get(seat);
@@ -2428,60 +3115,134 @@ function Seats({
               key={seat}
               type="button"
               onClick={() => openSeat(seat)}
-              title={member ? member.name : "Khali"}
-              className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-md px-0.5 py-1 text-center leading-none ${parkedSeat ? "bg-[#c4a35a] text-[#12110e]" : member ? "bg-rose-600 text-white" : "bg-emerald-600 text-white"} ${picked === seat ? "ring-2 ring-[#12110e]" : ""}`}
+              title={member ? member.name : "Available"}
+              className={`flex min-h-[4.9rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all ${
+                parkedSeat
+                  ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]"
+                  : member
+                    ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]"
+                    : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"
+              } ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`}
             >
-              <Armchair className="size-3.5" />
-              <span className="text-sm font-bold">{seat}</span>
-              <span className="mt-1 line-clamp-2 w-full text-[10px] font-medium leading-tight">{member ? first : "खाली"}</span>
+              <Armchair className={`size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}`} />
+              <span className="mt-1.5 text-[16px] font-bold tabular-nums">{seat}</span>
+              <span className="mt-1 line-clamp-1 w-full text-[11.5px] font-semibold capitalize leading-tight opacity-90">
+                {member ? first : "Open"}
+              </span>
             </button>
           );
         })}
       </div>
-      <p className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">
-        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-emerald-600" /> खाली सीट</span>
-        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-rose-600" /> भरी हुई सीट</span>
-        <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-sm bg-[#c4a35a]" /> expire</span>
-      </p>
-      <div className="mt-4">
-        <h3 className="text-sm font-semibold">Full seats · {shift}</h3>
-        {full === 0 && parked === 0 ? <p className="mt-2 text-sm text-slate-500">Is shift ki saari seats khali hain.</p> : null}
-        <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
-          {[...sitting.entries()]
-            .sort((a, b) => a[0] - b[0])
-            .map(([seat, member]) => (
-              <li key={member.id} className="flex items-center gap-2">
-                <Armchair className="size-4 text-rose-600" />
-                <span>Seat {seat} · {member.name}</span>
-                <span className="rounded-full bg-[#c4a35a] px-2 py-0.5 text-[11px] font-semibold text-[#12110e]">{places(member).length} shift</span>
-              </li>
-            ))}
-          {[...waiting.entries()]
-            .filter(([seat]) => !sitting.has(seat))
-            .sort((a, b) => a[0] - b[0])
-            .map(([seat, member]) => (
-              <li key={`hold-${member.id}`} className="flex items-center gap-2">
-                <Armchair className="size-4 text-[#7a5a24]" />
-                <span>Seat {seat} · {member.name}</span>
-                <span className="rounded-full bg-[#c4a35a] px-2 py-0.5 text-[11px] font-semibold text-[#12110e]">Expire</span>
-              </li>
-            ))}
-        </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0eae0] pt-3.5 text-xs text-[#665e53]">
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" /> Available seat</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#b93848]" /> Occupied seat</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" /> Expired (Held)</span>
+      </div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+        <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">Occupied seats · {shift}</h3>
+        {full === 0 && parked === 0 ? (
+          <p className="mt-2 text-[13.5px] text-[#7c7367]">All seats in this shift are currently available.</p>
+        ) : (
+          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {[...sitting.entries()]
+              .sort((a, b) => a[0] - b[0])
+              .map(([seat, member]) => (
+                <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Armchair className="size-4 shrink-0 text-[#b93848]" />
+                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-medium text-[#70675b] tabular-nums">{places(member).length} shift</span>
+                </li>
+              ))}
+            {[...waiting.entries()]
+              .filter(([seat]) => !sitting.has(seat))
+              .sort((a, b) => a[0] - b[0])
+              .map(([seat, member]) => (
+                <li key={`hold-${member.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Armchair className="size-4 shrink-0 text-[#8a6624]" />
+                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-[#8a6624]">Expire</span>
+                </li>
+              ))}
+          </ul>
+        )}
       </div>
     </section>
   );
 }
 
-function Shifts({ seats }: { seats: Data["seats"] }) {
+function Shifts({
+  members,
+  onOpenShift,
+}: {
+  members: Member[];
+  onOpenShift: (shift: Shift) => void;
+}) {
+  const totals = SHIFTS.reduce(
+    (acc, item) => {
+      const takenNow = new Set(
+        members
+          .filter((member) => stillIn(member.expiry))
+          .flatMap((member) => places(member).filter((hold) => hold.shift === item.id).map((hold) => hold.seat)),
+      );
+      const paused = new Set(
+        members
+          .filter((member) => held(member.expiry))
+          .flatMap((member) =>
+            places(member)
+              .filter((hold) => hold.shift === item.id && !takenNow.has(hold.seat))
+              .map((hold) => hold.seat),
+          ),
+      ).size;
+      const count = takenNow.size;
+      acc.occupied += count;
+      acc.expired += paused;
+      acc.available += SEATS - count - paused;
+      return acc;
+    },
+    { occupied: 0, expired: 0, available: 0 },
+  );
+
   return (
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {SHIFTS.map((shift) => (
-        <article key={shift.id} className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5">
-          <h2 className="text-lg font-semibold">{shift.id}</h2>
-          <p className="mt-2 text-3xl font-semibold">{seats[shift.id]} / {SEATS}</p>
-          <p className="text-sm text-slate-500">{shift.time}</p>
-        </article>
-      ))}
+    <section className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+            <Clock className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Shift Management</h1>
+            <p className="mt-1 text-[14.5px] text-[#5a5247]">
+              Live seat occupancy across all 4 daily shifts. Click any shift to open its seat map.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3.5 py-2 text-[13.5px] font-medium text-[#423c33] tabular-nums">
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-sm bg-[#b93848]" />
+            Total Occupied <strong className="font-bold text-[#14120e]">{totals.occupied}</strong>
+          </span>
+          <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-sm bg-[#d4ab4e]" />
+            Expired <strong className="font-bold text-[#14120e]">{totals.expired}</strong>
+          </span>
+          <span aria-hidden="true" className="text-[#cfc5b5]">·</span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" />
+            Available <strong className="font-bold text-[#14120e]">{totals.available}</strong>
+          </span>
+        </div>
+      </div>
+      <div className="mt-5">
+        <ShiftCardsGrid members={members} nested onSelect={onOpenShift} />
+      </div>
     </section>
   );
 }
@@ -2538,7 +3299,7 @@ function Payments({
           <option>Confirmed</option>
           <option>Pending</option>
         </select>
-        <button type="submit" className="rounded-xl bg-[#12110e] text-white">Save payment</button>
+        <button type="submit" className="rounded-xl bg-[#1d321b] text-white">Save payment</button>
       </form>
       {error ? <p className="mt-2 text-sm text-rose-600">{error}</p> : null}
       <div className="mt-4 overflow-x-auto">
@@ -2566,28 +3327,28 @@ function Renewals({
     <div className="grid gap-3 xl:grid-cols-2">
       <Panel title="Expiring soon">
         <ul className="space-y-2 text-sm">
-          {expiring.length === 0 ? <li className="text-slate-500">Koi membership 7 din mein khatam nahi ho rahi.</li> : null}
+          {expiring.length === 0 ? <li className="text-slate-500">No memberships expiring in the next 7 days.</li> : null}
           {expiring.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
               <span>{member.name} · {placeText(member)} · {daysLeft(member.expiry)} days</span>
-              <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">Remind</button>
+              <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white">Remind</button>
             </li>
           ))}
         </ul>
       </Panel>
       <Panel title="Expired">
         <ul className="space-y-2 text-sm">
-          {expired.length === 0 ? <li className="text-slate-500">Koi expired member nahi hai.</li> : null}
+          {expired.length === 0 ? <li className="text-slate-500">No expired members right now.</li> : null}
           {expired.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
               <span>{member.name} · {placeText(member)}</span>
-              <button type="button" onClick={() => onRenew(member)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-[#f6f3ec]">Edit</button>
+              <button type="button" onClick={() => onRenew(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-[#f6f3ec]">Edit</button>
             </li>
           ))}
           {gone.map((member) => (
             <li key={member.id} className="border-b border-slate-100 py-2">
               <span className="block">{member.name} · {placeText(member)} · {pretty(member.expiry)}</span>
-              <span className="text-xs text-slate-500">List se hata diya. Seat ab kisi aur ki ho sakti hai.</span>
+              <span className="text-xs text-slate-500">Removed from active list. Seat is now open for reassignment.</span>
             </li>
           ))}
         </ul>
@@ -2615,17 +3376,17 @@ function Notifications({
       <h2 className="text-lg font-semibold">Notifications</h2>
       {empty ? (
         <p className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500">
-          Abhi koi alert nahi. Jab kisi ka month 7 din mein khatam ho, membership expire ho, ya payment pending ho, yahan dikhega.
+          No alerts right now. Upcoming renewals (within 7 days), expired memberships, and pending payments will appear here.
         </p>
       ) : null}
       {expiring.length > 0 ? (
         <div className="rounded-2xl border border-amber-200 bg-white p-4">
-          <h3 className="font-semibold">7 din mein khatam</h3>
+          <h3 className="font-semibold">Expiring within 7 days</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {expiring.map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
-                <span>{member.name} · {pretty(member.expiry)} · {daysLeft(member.expiry)} din</span>
-                <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">WhatsApp</button>
+                <span>{member.name} · {pretty(member.expiry)} · {daysLeft(member.expiry)} days left</span>
+                <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white">WhatsApp</button>
               </li>
             ))}
           </ul>
@@ -2637,7 +3398,7 @@ function Notifications({
           <ul className="mt-3 space-y-2 text-sm">
             {expired.map((member) => (
               <li key={member.id} className="rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
-                {member.name} · month {pretty(member.expiry)} ko pura ho gaya
+                {member.name} · expired on {pretty(member.expiry)}
               </li>
             ))}
           </ul>
@@ -2645,12 +3406,12 @@ function Notifications({
       ) : null}
       {pending.length > 0 ? (
         <div className="rounded-2xl border border-violet-200 bg-white p-4">
-          <h3 className="font-semibold">Payment pending</h3>
+          <h3 className="font-semibold">Pending Payments</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {pending.map((payment) => (
               <li key={payment.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
                 <span>{payment.name} · {rupee(payment.amount)}</span>
-                <button type="button" onClick={() => onVerify(payment)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">Verify</button>
+                <button type="button" onClick={() => onVerify(payment)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white">Verify</button>
               </li>
             ))}
           </ul>
@@ -2673,23 +3434,23 @@ function WhatsApp({
 }) {
   return (
     <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-      <h2 className="text-lg font-semibold">WhatsApp</h2>
+      <h2 className="text-lg font-semibold">WhatsApp Reminders</h2>
       <p className="mt-1 text-sm text-slate-500">
-        Library number <b>93413 77075</b> se reminder jaayega. Message yahan bhara rehta hai. WhatsApp dabao, phir Send.
+        Reminders are prepared for library number <b>93413 77075</b>. Edit the template below, click WhatsApp, then tap Send.
       </p>
       <textarea value={text} onChange={(event) => onText(event.target.value)} className="mt-3 w-full rounded-xl border px-3 py-2" rows={3} />
       <ul className="mt-3 space-y-2 text-sm">
-        {members.length === 0 ? <li className="text-slate-500">Pehle Members mein naam aur phone add karo. Phir yahan se reminder jaayega.</li> : null}
+        {members.length === 0 ? <li className="text-slate-500">Add members first to send WhatsApp reminders.</li> : null}
         {members.map((member) => {
           const left = daysLeft(member.expiry);
-          const tag = left <= 0 ? "Expired" : left <= 7 ? `${left} din baaki` : "Active";
+          const tag = left <= 0 ? "Expired" : left <= 7 ? `${left} days left` : "Active";
           return (
             <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <span>
                 <span className="block font-medium">{member.name}</span>
                 <span className="text-slate-500">{member.phone} · {pretty(member.expiry)} · {tag}</span>
               </span>
-              <button type="button" onClick={() => onSend(member)} className="shrink-0 rounded-lg bg-[#12110e] px-3 py-2 text-xs text-white">
+              <button type="button" onClick={() => onSend(member)} className="shrink-0 rounded-lg bg-[#1d321b] px-3 py-2 text-xs text-white">
                 WhatsApp
               </button>
             </li>
@@ -2812,21 +3573,21 @@ function Reports({
   return (
     <section className="space-y-4">
       <article className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-        <h2 className="text-lg font-semibold">Members joined</h2>
-        <p className="mt-1 text-sm text-slate-500">Is mahine jinhone admission liya, woh sab apne aap PDF mein aate hain. Naam alag se chunne ki zaroorat nahi.</p>
+        <h2 className="text-lg font-semibold">Monthly Admissions</h2>
+        <p className="mt-1 text-sm text-slate-500">All students who joined in the selected month are automatically included in the PDF and Excel exports.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="rounded-xl border border-[#e4ddd2] px-3 py-2" />
-          <button type="button" onClick={() => downloadAdmissions(members, month)} className="rounded-xl bg-[#12110e] px-4 py-2 text-sm text-[#f6f3ec]">
+          <button type="button" onClick={() => downloadAdmissions(members, month)} className="rounded-xl bg-[#1d321b] px-4 py-2 text-sm font-semibold text-[#f6f3ec] hover:bg-[#2a4427]">
             Download PDF
           </button>
-          <button type="button" onClick={() => downloadAdmissionsExcel(members, month)} className="rounded-xl border border-[#12110e] px-4 py-2 text-sm">
-            Excel
+          <button type="button" onClick={() => downloadAdmissionsExcel(members, month)} className="rounded-xl border border-[#dfd7ca] bg-[#faf7f1] px-4 py-2 text-sm font-medium text-[#1c1915] hover:bg-[#f0e9dc]">
+            Export Excel
           </button>
         </div>
-        <p className="mt-4 text-3xl font-semibold">{joined.length}</p>
+        <p className="mt-4 text-3xl font-bold tabular-nums">{joined.length}</p>
         <p className="text-sm text-slate-500">{label}</p>
         <ul className="mt-3 space-y-2 text-sm">
-          {joined.length === 0 ? <li className="text-slate-500">Is mahine koi naya member nahi hai.</li> : null}
+          {joined.length === 0 ? <li className="text-slate-500">No new admissions in this month.</li> : null}
           {joined.map((member) => (
             <li key={member.id} className="flex justify-between gap-2 border-t border-[#e4ddd2] py-2">
               <span>{member.name}</span>
@@ -2862,9 +3623,9 @@ function RecycleBin({
     <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
       <h2 className="text-lg font-semibold">Recycle Bin</h2>
       <p className="mt-1 text-sm text-slate-500">
-        Delete kiya hua yahan aata hai. 1 mahine baad apne aap hamesha ke liye hat jaata hai. Usse pehle wapas la sakte ho.
+        Deleted items stay here for 30 days before permanent removal. Restore any record before then.
       </p>
-      {items.length === 0 ? <p className="mt-4 text-sm text-slate-500">Bin khali hai.</p> : null}
+      {items.length === 0 ? <p className="mt-4 text-sm text-slate-500">Recycle Bin is empty.</p> : null}
       <ul className="mt-4 space-y-2 text-sm">
         {items.map((item) => {
           const name = item.kind === "member" ? item.member?.name : item.payment?.name;
@@ -2873,16 +3634,16 @@ function RecycleBin({
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <span>
                 <span className="block font-medium">{name}</span>
-                <span className="text-slate-500">
-                  {item.kind === "member" ? "Member" : "Payment"} · {detail} · delete {pretty(item.deletedOn)} · {pretty(addMonth(item.deletedOn))} ko hat jaayega
+                <span className="text-slate-500 tabular-nums">
+                  {item.kind === "member" ? "Member" : "Payment"} · {detail} · deleted {pretty(item.deletedOn)} · removes {pretty(addMonth(item.deletedOn))}
                 </span>
               </span>
-              <span className="flex gap-1">
-                <button type="button" onClick={() => onRestore(item)} className="rounded-lg bg-[#12110e] px-2 py-1 text-xs text-white">
-                  Wapas lao
+              <span className="flex gap-1.5">
+                <button type="button" onClick={() => onRestore(item)} className="rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2a4427]">
+                  Restore
                 </button>
-                <button type="button" onClick={() => onPurge(item)} className="rounded-lg bg-rose-600 px-2 py-1 text-xs text-white">
-                  Abhi hatao
+                <button type="button" onClick={() => onPurge(item)} className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700">
+                  Delete Forever
                 </button>
               </span>
             </li>
@@ -2902,7 +3663,7 @@ function Receipt({ slip, onClose }: { slip: Slip; onClose: () => void }) {
     if (!opened) window.location.href = url;
   }
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-[#12110e]/45 p-3 sm:place-items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-end bg-[#1d321b]/45 p-3 sm:place-items-center" onClick={onClose}>
       <article className="w-full max-w-sm rounded-2xl bg-[#fffdf8] p-5 text-[#1a1814] shadow-xl" onClick={(event) => event.stopPropagation()}>
         <p className="text-[11px] tracking-[0.22em] text-[#c4a35a]">NAMRATA STUDY LIBRARY</p>
         <h2 className="mt-1 text-2xl font-semibold">Receipt</h2>
@@ -2917,9 +3678,9 @@ function Receipt({ slip, onClose }: { slip: Slip; onClose: () => void }) {
         <p className="mt-4 text-3xl font-semibold">{rupee(slip.amount)}</p>
         <p className="text-sm text-slate-500">{slip.mode} · paid {pretty(slip.paidOn)}</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <button type="button" onClick={send} className="rounded-xl bg-[#12110e] py-2 text-xs text-[#f6f3ec]">WhatsApp</button>
-          <button type="button" onClick={() => downloadSlip(slip)} className="rounded-xl border border-[#12110e] py-2 text-xs">PDF</button>
-          <button type="button" onClick={onClose} className="rounded-xl border border-[#e4ddd2] py-2 text-xs">Band</button>
+          <button type="button" onClick={send} className="rounded-xl bg-[#1d321b] py-2 text-xs font-semibold text-[#f6f3ec] hover:bg-[#2a4427]">WhatsApp</button>
+          <button type="button" onClick={() => downloadSlip(slip)} className="rounded-xl border border-[#dfd7ca] bg-[#faf7f1] py-2 text-xs font-medium text-[#1c1915] hover:bg-[#f0e9dc]">PDF</button>
+          <button type="button" onClick={onClose} className="rounded-xl border border-[#e4ddd2] py-2 text-xs font-medium text-[#5c5449] hover:bg-[#f6f2ea]">Close</button>
         </div>
       </article>
     </div>
@@ -3190,7 +3951,7 @@ function SettingsView({
             ))}
           </div>
         </section>
-        <button type="submit" className="rounded-xl bg-[#12110e] px-4 py-3 text-[#f6f3ec]">Save settings</button>
+        <button type="submit" className="rounded-xl bg-[#1d321b] px-4 py-3 text-[#f6f3ec]">Save settings</button>
       </form>
     </div>
   );

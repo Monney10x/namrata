@@ -4,7 +4,7 @@ import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from ".
 import { l as signOut, n as createUserWithEmailAndPassword, r as getAuth, s as signInWithEmailAndPassword, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { a as limit, c as setDoc, d as collection, f as doc, i as getDocs, l as updateDoc, m as serverTimestamp, n as getDoc, o as onSnapshot, p as getFirestore, r as getDocFromServer, s as query, t as deleteDoc, u as writeBatch } from "../_libs/@firebase/firestore+[...].mjs";
-// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-DjjT_e5z.js
+// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-CV6Kgj2K.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var firebase_applet_config_default = {
@@ -1082,31 +1082,32 @@ function OrbitLoader({ caption, label = "Loading" }) {
 							const cx = 130 + b.r * Math.cos(rad);
 							const cy = 130 + b.r * Math.sin(rad);
 							const highlightR = Math.max(.6, b.size * .28);
+							const f = (n) => n.toFixed(2);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
 								opacity: b.opacity,
 								className: "bubble-anim",
 								style: { animationDelay: b.delay },
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx,
-										cy,
-										r: b.size,
+										cx: f(cx),
+										cy: f(cy),
+										r: f(b.size),
 										fill: "url(#realBubbleGrad)",
 										stroke: "#2a4427",
-										strokeWidth: b.size > 4 ? .9 : .65,
+										strokeWidth: b.size > 4 ? "0.9" : "0.65",
 										strokeOpacity: .48
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: cx - b.size * .34,
-										cy: cy - b.size * .34,
-										r: highlightR,
+										cx: f(cx - b.size * .34),
+										cy: f(cy - b.size * .34),
+										r: f(highlightR),
 										fill: "#ffffff",
 										fillOpacity: .98
 									}),
 									b.size >= 4 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: cx + b.size * .28,
-										cy: cy + b.size * .3,
-										r: highlightR * .65,
+										cx: f(cx + b.size * .28),
+										cy: f(cy + b.size * .3),
+										r: f(highlightR * .65),
 										fill: "#f3a81e",
 										fillOpacity: .65
 									}) : null
