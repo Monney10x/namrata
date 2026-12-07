@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "LibraryPublicInfo": {
+      "title": "LibraryPublicInfo",
+      "description": "Public contact phone and address displayed on the Namrata Study Library homepage.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "10-digit Indian mobile number for the library desk.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "place": {
+          "type": "string",
+          "description": "Public street address of Namrata Study Library.",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID that last updated the public info.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["phone", "place", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized library administrator entry.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "DeskSummary": {
+      "title": "DeskSummary",
+      "description": "Core admin desk configuration, shift timings, admission plans, and aggregate counters.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "description": "Schema version (2)."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "place": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "configAt": {
+          "type": "number"
+        },
+        "shifts": {
+          "type": "array",
+          "description": "Shift definitions (max 4)."
+        },
+        "plans": {
+          "type": "array",
+          "description": "Admission shift plans (max 6)."
+        },
+        "seats": {
+          "type": "object",
+          "description": "Seat occupancy counts per shift."
+        },
+        "cashTotal": { "type": "number" },
+        "cashCount": { "type": "number" },
+        "upiTotal": { "type": "number" },
+        "upiCount": { "type": "number" },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "version",
+        "phone",
+        "place",
+        "configAt",
+        "shifts",
+        "plans",
+        "seats",
+        "cashTotal",
+        "cashCount",
+        "upiTotal",
+        "upiCount",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Active study library student member record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "seat": { "type": "number" },
+        "shift": { "type": "string", "enum": ["Morning", "Afternoon", "Evening", "Night"], "maxLength": 16 },
+        "holds": { "type": "array" },
+        "expiry": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "joined": { "type": "string", "maxLength": 10 },
+        "address": { "type": "string", "maxLength": 240 },
+        "idProof": { "type": "string", "maxLength": 60 },
+        "idNumber": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "seat", "shift", "holds", "expiry", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Student fee payment entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 15 },
+        "amount": { "type": "number" },
+        "mode": { "type": "string", "enum": ["Cash", "UPI"], "maxLength": 16 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["Confirmed", "Pending"], "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "amount", "mode", "date", "status", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Admin desk notice.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "at": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "text", "at", "createdAt", "updatedAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance marker for a member.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "memberId": { "type": "number" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["Present", "Absent"], "maxLength": 16 },
+        "at": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "memberId", "date", "status", "at", "createdAt", "updatedAt"]
+    },
+    "TrashItem": {
+      "title": "TrashItem",
+      "description": "Soft-deleted member or payment stored in the recycle bin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "kind": { "type": "string", "enum": ["member", "payment"], "maxLength": 16 },
+        "deletedOn": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "member": { "type": "object" },
+        "payment": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kind", "deletedOn", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/library_public/{docId}": {
+      "schema": { "$ref": "#/entities/LibraryPublicInfo" },
+      "description": "Public contact phone and address document ('info') for the landing page."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role directory."
+    },
+    "/library_admin/{deskId}": {
+      "schema": { "$ref": "#/entities/DeskSummary" },
+      "description": "Main admin desk settings and summary counters ('desk')."
+    },
+    "/library_admin/{deskId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Active student members."
+    },
+    "/library_admin/{deskId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment ledger records."
+    },
+    "/library_admin/{deskId}/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Admin notices."
+    },
+    "/library_admin/{deskId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Student attendance records."
+    },
+    "/library_admin/{deskId}/trash/{trashId}": {
+      "schema": { "$ref": "#/entities/TrashItem" },
+      "description": "Recycle bin records for 30-day recovery."
+    },
+    "/library_admin/{deskId}/former/{formerId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Former/archived student members."
+    }
+  }
+}

@@ -1,0 +1,340 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (isVerified() && request.auth.token.email.lower() == 'monney10x@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidShiftName(s) {
+      return s is string && s.size() >= 1 && s.size() <= 16 && s in ['Morning', 'Afternoon', 'Evening', 'Night'];
+    }
+
+    function isValidDateString(s) {
+      return s is string && s.size() == 10 && s.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalDateString(s) {
+      return s is string && s.size() <= 10 && (s == '' || s.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidPublicInfo(data) {
+      return data.keys().hasAll(['phone', 'place', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['phone', 'place', 'updatedBy', 'updatedAt']) &&
+        data.phone is string && data.phone.size() == 10 && data.phone.matches('^[0-9]{10}$') &&
+        data.place is string && data.place.size() >= 2 && data.place.size() <= 240 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.role is string && data.role.size() <= 16 && data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDeskSummary(data) {
+      return data.keys().hasAll([
+          'version', 'phone', 'place', 'configAt', 'shifts', 'plans',
+          'seats', 'cashTotal', 'cashCount', 'upiTotal', 'upiCount',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'version', 'phone', 'place', 'configAt', 'shifts', 'plans',
+          'seats', 'cashTotal', 'cashCount', 'upiTotal', 'upiCount',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.version is int && data.version == 2 &&
+        data.phone is string && data.phone.size() == 10 && data.phone.matches('^[0-9]{10}$') &&
+        data.place is string && data.place.size() >= 2 && data.place.size() <= 240 &&
+        data.configAt is number && data.configAt >= 0 &&
+        data.shifts is list && data.shifts.size() >= 1 && data.shifts.size() <= 4 && data.shifts[0] is map &&
+        data.plans is list && data.plans.size() >= 1 && data.plans.size() <= 6 && data.plans[0] is map &&
+        data.seats is map &&
+        data.seats.keys().hasAll(['Morning', 'Afternoon', 'Evening', 'Night']) &&
+        data.seats.keys().hasOnly(['Morning', 'Afternoon', 'Evening', 'Night']) &&
+        data.cashTotal is number && data.cashTotal >= 0 &&
+        data.cashCount is number && data.cashCount >= 0 &&
+        data.upiTotal is number && data.upiTotal >= 0 &&
+        data.upiCount is number && data.upiCount >= 0 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'seat', 'shift', 'holds', 'expiry', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
+          'joined', 'address', 'idProof', 'idNumber', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is number && data.id > 0 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+        data.seat is number && data.seat >= 1 && data.seat <= 100 &&
+        isValidShiftName(data.shift) &&
+        data.holds is list && data.holds.size() >= 1 && data.holds.size() <= 4 &&
+        data.holds[0] is map && isValidShiftName(data.holds[0].shift) && data.holds[0].seat is number &&
+        isValidDateString(data.expiry) &&
+        (!('joined' in data) || isValidOptionalDateString(data.joined)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
+        (!('idProof' in data) || (data.idProof is string && data.idProof.size() <= 60)) &&
+        (!('idNumber' in data) || (data.idNumber is string && data.idNumber.size() <= 60)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'name', 'phone', 'amount', 'mode', 'date', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'phone', 'amount', 'mode', 'date', 'status', 'createdAt', 'updatedAt']) &&
+        data.id is number && data.id > 0 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() <= 15 &&
+        data.amount is number && data.amount >= 0 &&
+        data.mode is string && data.mode.size() <= 16 && data.mode in ['Cash', 'UPI'] &&
+        isValidDateString(data.date) &&
+        data.status is string && data.status.size() <= 16 && data.status in ['Confirmed', 'Pending'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['id', 'text', 'at', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'text', 'at', 'createdAt', 'updatedAt']) &&
+        data.id is number && data.id > 0 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+        data.at is string && data.at.size() >= 1 && data.at.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'memberId', 'date', 'status', 'at', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'memberId', 'date', 'status', 'at', 'createdAt', 'updatedAt']) &&
+        data.id is number && data.id > 0 &&
+        data.memberId is number && data.memberId > 0 &&
+        isValidDateString(data.date) &&
+        data.status is string && data.status.size() <= 16 && data.status in ['Present', 'Absent'] &&
+        data.at is string && data.at.size() >= 1 && data.at.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTrashItem(data) {
+      return data.keys().hasAll(['id', 'kind', 'deletedOn', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'kind', 'deletedOn', 'member', 'payment', 'createdAt', 'updatedAt']) &&
+        data.id is number && data.id > 0 &&
+        data.kind is string && data.kind.size() <= 16 && data.kind in ['member', 'payment'] &&
+        isValidDateString(data.deletedOn) &&
+        (!('member' in data) || data.member is map) &&
+        (!('payment' in data) || data.payment is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function parentDeskExists(deskId) {
+      return exists(/databases/$(database)/documents/library_admin/$(deskId));
+    }
+
+    function parentDeskExistsOrCreated(deskId) {
+      return exists(/databases/$(database)/documents/library_admin/$(deskId)) ||
+        existsAfter(/databases/$(database)/documents/library_admin/$(deskId));
+    }
+
+    // 4. Collection Rules
+    match /library_public/{docId} {
+      allow get: if isValidId(docId) && docId == 'info';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(docId) && docId == 'info' &&
+        isValidPublicInfo(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(docId) && docId == 'info' &&
+        isValidPublicInfo(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'place', 'updatedBy', 'updatedAt']) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    match /library_admin/{deskId} {
+      allow get: if isAdmin() && isValidId(deskId) && deskId == 'desk';
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(deskId) && deskId == 'desk' &&
+        isValidDeskSummary(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(deskId) && deskId == 'desk' &&
+        isValidDeskSummary(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'version', 'phone', 'place', 'configAt', 'shifts', 'plans',
+          'seats', 'cashTotal', 'cashCount', 'upiTotal', 'upiCount', 'updatedAt'
+        ]) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+
+      match /members/{memberId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(memberId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(memberId) &&
+          isValidMember(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(memberId) &&
+          isValidMember(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
+            'joined', 'address', 'idProof', 'idNumber', 'updatedAt'
+          ]) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(memberId) && parentDeskExists(deskId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(paymentId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(paymentId) &&
+          isValidPayment(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(paymentId) &&
+          isValidPayment(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'amount', 'mode', 'date', 'status', 'updatedAt'
+          ]) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(paymentId) && parentDeskExists(deskId);
+      }
+
+      match /notices/{noticeId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(noticeId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(noticeId) &&
+          isValidNotice(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(noticeId) &&
+          isValidNotice(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['text', 'at', 'updatedAt']) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(noticeId) && parentDeskExists(deskId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(attendanceId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(attendanceId) &&
+          isValidAttendance(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(attendanceId) &&
+          isValidAttendance(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['memberId', 'date', 'status', 'at', 'updatedAt']) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(attendanceId) && parentDeskExists(deskId);
+      }
+
+      match /trash/{trashId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(trashId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(trashId) &&
+          isValidTrashItem(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(trashId) &&
+          isValidTrashItem(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['kind', 'deletedOn', 'member', 'payment', 'updatedAt']) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(trashId) && parentDeskExists(deskId);
+      }
+
+      match /former/{formerId} {
+        allow get: if isAdmin() && isValidId(deskId) && isValidId(formerId) && parentDeskExists(deskId);
+        allow list: if isAdmin() && deskId == 'desk' && parentDeskExists(deskId);
+        allow create: if isAdmin() && isValidId(deskId) && isValidId(formerId) &&
+          isValidMember(incoming()) &&
+          parentDeskExistsOrCreated(deskId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(deskId) && isValidId(formerId) &&
+          isValidMember(incoming()) &&
+          parentDeskExists(deskId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
+            'joined', 'address', 'idProof', 'idNumber', 'updatedAt'
+          ]) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(deskId) && isValidId(formerId) && parentDeskExists(deskId);
+      }
+    }
+  }
+}

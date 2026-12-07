@@ -1,12 +1,14 @@
-import { i as __toESM } from "../_runtime.mjs";
-import { K as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
-import { a as Phone, c as Library, d as Cctv, f as BookOpen, h as AirVent, i as Send, l as GraduationCap, m as Armchair, n as Wifi, o as Menu, p as ArrowRight, s as MapPin, t as X, u as Clock } from "../_libs/lucide-react.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-BSmVi3-O.js
+import { o as __toESM } from "../_runtime.mjs";
+import { Vt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
+import { l as readPublicLibraryInfo } from "./library-desk-firebase-D5-l74s7.mjs";
+import { C as Cctv, D as ArrowRight, O as Armchair, T as BookOpen, _ as Library, f as Phone, h as MapPin, k as AirVent, l as Send, m as Menu, n as Wifi, t as X, x as Clock, y as GraduationCap } from "../_libs/lucide-react.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/routes-C_MQkgXn.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var PLACE = "Near MBS Mall, Jhajha Bus Stand, Jamui, Bihar";
 var PHONE = "9341377075";
 var PHONE_PRETTY = "93413 77075";
+`${encodeURIComponent("Namaste, mujhe Namrata Study Library mein seat chahiye.")}`;
 var MAP = "https://www.google.com/maps/search/?api=1&query=MBS%20Mall%20Jhajha%20Bus%20Stand%20Jamui";
 var PERKS = [
 	{
@@ -151,28 +153,40 @@ function LibrarySite() {
 	const [sent, setSent] = (0, import_react.useState)(false);
 	const [scrolled, setScrolled] = (0, import_react.useState)(false);
 	const [progress, setProgress] = (0, import_react.useState)(0);
+	const [phone, setPhone] = (0, import_react.useState)(PHONE);
+	const [pretty, setPretty] = (0, import_react.useState)(PHONE_PRETTY);
+	const [place, setPlace] = (0, import_react.useState)(PLACE);
 	(0, import_react.useEffect)(() => {
-		const nodes = document.querySelectorAll(".reveal");
-		const io = new IntersectionObserver((entries) => {
-			for (const entry of entries) {
-				if (!entry.isIntersecting) continue;
-				entry.target.classList.add("in");
-				io.unobserve(entry.target);
+		readPublicLibraryInfo().then((info) => {
+			if (!info) return;
+			const digits = info.phone?.replace(/\D/g, "").slice(-10);
+			if (digits && /^[0-9]{10}$/.test(digits)) {
+				setPhone(digits);
+				setPretty(`${digits.slice(0, 5)} ${digits.slice(5)}`);
 			}
-		}, { threshold: .2 });
-		nodes.forEach((node) => io.observe(node));
-		return () => io.disconnect();
+			if (info.place?.trim()) setPlace(info.place.trim());
+		}).catch(() => void 0);
 	}, []);
 	(0, import_react.useEffect)(() => {
+		let frame = 0;
 		const onScroll = () => {
-			const top = window.scrollY;
-			const height = document.documentElement.scrollHeight - window.innerHeight;
-			setScrolled(top > 8);
-			setProgress(height > 0 ? Math.min(100, top / height * 100) : 0);
+			if (frame) return;
+			frame = window.requestAnimationFrame(() => {
+				frame = 0;
+				const top = window.scrollY;
+				const next = top > 8;
+				setScrolled((current) => current === next ? current : next);
+				const height = document.documentElement.scrollHeight - window.innerHeight;
+				const value = height > 0 ? Math.min(100, Math.round(top / height * 100)) : 0;
+				setProgress((current) => current === value ? current : value);
+			});
 		};
 		onScroll();
 		window.addEventListener("scroll", onScroll, { passive: true });
-		return () => window.removeEventListener("scroll", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			if (frame) window.cancelAnimationFrame(frame);
+		};
 	}, []);
 	(0, import_react.useEffect)(() => {
 		if (photo === null) return;
@@ -227,7 +241,7 @@ function LibrarySite() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: `sticky top-0 z-40 border-b text-cream transition-colors duration-300 ${scrolled ? "border-white/10 bg-ink/95 backdrop-blur-md" : "border-transparent bg-ink"}`,
+				className: `sticky top-0 z-40 border-b text-cream transition-colors duration-300 ${scrolled ? "border-white/10 bg-ink/95" : "border-transparent bg-ink"}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3",
 					children: [
@@ -261,12 +275,12 @@ function LibrarySite() {
 							}, item.href))
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							href: `tel:+91${PHONE}`,
+							href: `tel:+91${phone}`,
 							className: "press hidden items-center gap-2 text-sm text-cream md:inline-flex",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
 								className: "size-4 text-gold",
 								"aria-hidden": true
-							}), PHONE_PRETTY]
+							}), pretty]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 							href: "#contact",
@@ -275,6 +289,11 @@ function LibrarySite() {
 								className: "size-4",
 								"aria-hidden": true
 							}), "Write to me"]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+							to: "/admin",
+							className: "text-sm font-medium text-gold",
+							children: "Admin"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
@@ -290,17 +309,25 @@ function LibrarySite() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 						className: "border-t border-white/10 px-4 py-2",
 						"aria-label": "Mobile",
-						children: [NAV.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							href: item.href,
-							className: "block py-3 text-base text-cream",
-							onClick: () => setOpen(false),
-							children: item.label
-						}, item.href)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							href: `tel:+91${PHONE}`,
-							className: "block py-3 text-base text-gold",
-							onClick: () => setOpen(false),
-							children: ["Call ", PHONE_PRETTY]
-						})]
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+								to: "/admin",
+								className: "block py-3 text-base text-gold",
+								children: "Admin"
+							}),
+							NAV.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+								href: item.href,
+								className: "block py-3 text-base text-cream",
+								onClick: () => setOpen(false),
+								children: item.label
+							}, item.href)),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: `tel:+91${phone}`,
+								className: "block py-3 text-base text-gold",
+								onClick: () => setOpen(false),
+								children: ["Call ", pretty]
+							})
+						]
 					}) })
 				})]
 			}),
@@ -346,21 +373,24 @@ function LibrarySite() {
 											})
 										]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: `tel:+91${PHONE}`,
+										href: `tel:+91${phone}`,
 										className: "press inline-flex min-h-11 items-center gap-2 rounded-full border border-cream/40 px-5 py-3 font-medium text-cream",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
 											className: "size-4",
 											"aria-hidden": true
-										}), PHONE_PRETTY]
+										}), pretty]
 									})]
 								})
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "shot order-1 overflow-hidden rounded-card md:order-2 md:col-span-7",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: "/library/real-reception-hd.jpg",
-								alt: "Namrata Library reception and the wall board",
-								className: "hero-still aspect-[3/2] w-full object-cover"
+							className: "stage order-1 md:order-2 md:col-span-7",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "shot slab overflow-hidden rounded-card",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: "/library/real-reception-hd.jpg",
+									alt: "Namrata Library reception and the wall board",
+									className: "hero-still aspect-[3/2] w-full object-cover"
+								})
 							})
 						})]
 					})
@@ -369,11 +399,16 @@ function LibrarySite() {
 					id: "letter",
 					className: "mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 md:grid-cols-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "shot reveal overflow-hidden rounded-card",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: "/library/real-hall-hd.jpg",
-							alt: "Rows of study desks in the hall",
-							className: "aspect-[3/2] w-full object-contain"
+						className: "stage",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "shot slab slab-still reveal overflow-hidden rounded-card",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: "/library/real-hall-hd.jpg",
+								alt: "Rows of study desks in the hall",
+								className: "aspect-[3/2] w-full object-contain",
+								loading: "lazy",
+								decoding: "async"
+							})
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "reveal",
@@ -385,15 +420,15 @@ function LibrarySite() {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								className: "mt-2 text-balance font-display text-3xl leading-snug md:text-4xl",
-								children: "मैंने यह हॉल इसलिए रखा है।"
+								children: "यहाँ पढ़ाई होती है। बात नहीं।"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-4 text-base leading-relaxed text-fg",
-								children: "Jamui में पढ़ाई के लिए एक शांत जगह चाहिए थी। इसलिए मैंने Namrata Study Library खोली, और आज भी खुद चलाती हूँ।"
+								children: "झाझा बस स्टैंड पर, MBS Mall के पास, मैंने Namrata Study Library एक ही वजह से खोली। बोर्ड हो या प्रतियोगी परीक्षा, दोनों को एक शांत डेस्क चाहिए। यही हॉल है।"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-4 text-base leading-relaxed text-fg",
-								children: "मैं फ्रंट डेस्क पर रहती हूँ, गलियारा देखती हूँ, और हर छात्र के लिए नियम एक जैसे रखती हूँ। बोर्ड हो या प्रतियोगी परीक्षा, सीट लेने से पहले एक घंटा बैठ कर देख लीजिए।"
+								children: "सीट पर रोशनी रहती है, वाई-फाई और CCTV लगे हैं, और AC तथा नॉन-AC दोनों पंक्तियाँ खुली हैं। मैं फ्रंट डेस्क पर रहती हूँ। सीट लेने से पहले दस मिनट बैठ कर देख लीजिए। जो जगह पढ़ने दे, वही रखिए।"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-6 font-display text-2xl",
@@ -417,11 +452,11 @@ function LibrarySite() {
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 						className: "grid gap-4 sm:grid-cols-2 lg:grid-cols-6",
 						children: PERKS.map((perk, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: `lift reveal rounded-card border border-line bg-cream p-5 ${index < 3 ? "lg:col-span-2" : "lg:col-span-3"}`,
+							className: `tilt lift reveal rounded-card border border-line bg-cream p-5 ${index < 3 ? "lg:col-span-2" : "lg:col-span-3"}`,
 							style: { transitionDelay: `${index * 70}ms` },
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(perk.icon, {
-									className: "size-5 text-gold-deep",
+									className: "pop size-5 text-gold-deep",
 									"aria-hidden": true
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -476,7 +511,7 @@ function LibrarySite() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 							className: "mt-8 space-y-4",
 							children: RULES.map((rule, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-								className: "reveal rounded-card border border-line bg-cream p-4",
+								className: "tilt reveal rounded-card border border-line bg-cream p-4",
 								style: { transitionDelay: `${index * 70}ms` },
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "font-medium",
@@ -499,7 +534,7 @@ function LibrarySite() {
 								className: "text-center",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wifi, {
-										className: "mx-auto size-6 text-gold",
+										className: "pop mx-auto size-6 text-gold",
 										"aria-hidden": true
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -516,7 +551,7 @@ function LibrarySite() {
 								className: "text-center",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cctv, {
-										className: "mx-auto size-6 text-gold",
+										className: "pop mx-auto size-6 text-gold",
 										"aria-hidden": true
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -533,7 +568,7 @@ function LibrarySite() {
 								className: "text-center",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
-										className: "mx-auto size-6 text-gold",
+										className: "pop mx-auto size-6 text-gold",
 										"aria-hidden": true
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -550,7 +585,7 @@ function LibrarySite() {
 								className: "text-center",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AirVent, {
-										className: "mx-auto size-6 text-gold",
+										className: "pop mx-auto size-6 text-gold",
 										"aria-hidden": true
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -582,7 +617,7 @@ function LibrarySite() {
 						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
 						children: PHOTOS.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							className: "shot reveal press rounded-card text-left",
+							className: "shot tilt reveal press rounded-card text-left",
 							style: { transitionDelay: `${index * 60}ms` },
 							onClick: () => setPhoto(index),
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
@@ -620,7 +655,7 @@ function LibrarySite() {
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "mt-8 grid gap-4 md:grid-cols-2",
 							children: PLANS.map((plan, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-								className: "lift reveal flex flex-col rounded-card border border-line bg-paper p-5",
+								className: "tilt lift reveal flex flex-col rounded-card border border-line bg-paper p-5",
 								style: { transitionDelay: `${index * 70}ms` },
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -659,47 +694,48 @@ function LibrarySite() {
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-					className: "bg-ink px-4 py-14 text-cream",
+					className: "reveal bg-ink px-4 py-14 text-cream",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: "/library/poster-hd.jpg",
-							alt: "Namrata Library admission poster. Near MBS Mall, Jhajha Bus Stand, Jamui. Mobile 9341377075.",
-							className: "reveal mx-auto w-full max-w-md rounded-card"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "reveal",
-							style: { transitionDelay: "90ms" },
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs tracking-[0.22em] text-gold",
-									children: "ADMISSION OPEN"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "mt-3 font-display text-3xl leading-snug md:text-4xl",
-									children: "Study. Focus. Discipline."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "mt-4 max-w-md leading-relaxed text-mist",
-									children: [
-										"Wi-Fi, CCTV, comfortable seats, and both AC and non-AC rows. Find us at ",
-										PLACE,
-										"."
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-									href: `tel:+91${PHONE}`,
-									className: "press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-3 font-medium text-ink",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
-											className: "size-4",
-											"aria-hidden": true
-										}),
-										"Call ",
-										PHONE_PRETTY
-									]
-								})
-							]
-						})]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "stage",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: "/library/poster-hd.jpg",
+								alt: "Namrata Library admission poster. Near MBS Mall, Jhajha Bus Stand, Jamui. Mobile 9341377075.",
+								className: "slab slab-still mx-auto w-full max-w-md rounded-card",
+								loading: "lazy",
+								decoding: "async"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs tracking-[0.22em] text-gold",
+								children: "ADMISSION OPEN"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "mt-3 font-display text-3xl leading-snug md:text-4xl",
+								children: "Study. Focus. Discipline."
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-4 max-w-md leading-relaxed text-mist",
+								children: [
+									"Wi-Fi, CCTV, comfortable seats, and both AC and non-AC rows. Find us at ",
+									place,
+									"."
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								href: `tel:+91${phone}`,
+								className: "press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-3 font-medium text-ink",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
+										className: "size-4",
+										"aria-hidden": true
+									}),
+									"Call ",
+									pretty
+								]
+							})
+						] })]
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -720,7 +756,7 @@ function LibrarySite() {
 								className: "mt-4 leading-relaxed text-muted",
 								children: [
 									"The desk is at ",
-									PLACE,
+									place,
 									". Call before you come and I will keep a seat to show you."
 								]
 							}),
@@ -732,7 +768,7 @@ function LibrarySite() {
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
 											className: "mt-0.5 size-4 shrink-0 text-gold-deep",
 											"aria-hidden": true
-										}), PLACE]
+										}), place]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 										className: "flex items-start gap-3",
@@ -740,9 +776,9 @@ function LibrarySite() {
 											className: "mt-0.5 size-4 shrink-0 text-gold-deep",
 											"aria-hidden": true
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-											href: `tel:+91${PHONE}`,
+											href: `tel:+91${phone}`,
 											className: "font-medium",
-											children: PHONE_PRETTY
+											children: pretty
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
@@ -763,27 +799,37 @@ function LibrarySite() {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-6 flex flex-wrap gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-									href: MAP,
-									className: "press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-cream",
-									target: "_blank",
-									rel: "noreferrer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
-										className: "size-4",
-										"aria-hidden": true
-									}), "Open the map"]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-									href: "https://www.instagram.com/namratalibrary/",
-									className: "press inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium",
-									target: "_blank",
-									rel: "noreferrer",
-									children: "Instagram"
-								})]
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										href: `https://wa.me/91${phone}?text=${encodeURIComponent("Namaste, mujhe Namrata Study Library mein seat chahiye.")}`,
+										className: "press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#12110e] px-5 py-3 text-sm font-medium text-cream",
+										target: "_blank",
+										rel: "noreferrer",
+										children: "WhatsApp"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										href: MAP,
+										className: "press inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-cream",
+										target: "_blank",
+										rel: "noreferrer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+											className: "size-4",
+											"aria-hidden": true
+										}), "Open the map"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										href: "https://www.instagram.com/namratalibrary/",
+										className: "press inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium",
+										target: "_blank",
+										rel: "noreferrer",
+										children: "Instagram"
+									})
+								]
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 						onSubmit: submit,
-						className: "reveal rounded-card border border-line bg-cream p-5",
+						className: "tilt reveal rounded-card border border-line bg-cream p-5",
 						style: { transitionDelay: "80ms" },
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -895,14 +941,14 @@ function LibrarySite() {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-2",
-						children: PLACE
+						children: place
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-1",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							href: `tel:+91${PHONE}`,
+							href: `tel:+91${phone}`,
 							className: "text-gold",
-							children: PHONE_PRETTY
+							children: pretty
 						})
 					})
 				]
@@ -954,5 +1000,4 @@ function LibrarySite() {
 function Home() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LibrarySite, {});
 }
-//#endregion
 export { Home as component };

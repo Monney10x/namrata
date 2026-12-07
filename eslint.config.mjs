@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import firebaseRulesPlugin from "@firebase/eslint-plugin-security-rules";
 import prettier from "eslint-config-prettier";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -17,10 +18,9 @@ export default tseslint.config(
       "src/routeTree.gen.ts",
     ],
   },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  {
+  ...tseslint.config({
     files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
       globals: { ...globals.browser, ...globals.node },
@@ -41,7 +41,8 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-explicit-any": "off",
     },
-  },
+  }),
+  firebaseRulesPlugin.configs["flat/recommended"],
   // Disable rules that conflict with Prettier formatting.
   prettier,
 );

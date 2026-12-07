@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { readDesk } from "@/lib/library-desk";
+import { readPublicLibraryInfo } from "@/lib/library-desk-firebase";
 import { Link } from "@tanstack/react-router";
 import {
   AirVent,
@@ -116,16 +116,15 @@ export function LibrarySite() {
   const [place, setPlace] = useState(PLACE);
 
   useEffect(() => {
-    readDesk()
-      .then((remote) => {
-        if (!remote.payload) return;
-        const parsed = JSON.parse(remote.payload) as { config?: { phone?: string; place?: string } };
-        const digits = parsed.config?.phone?.replace(/\D/g, "").slice(-10);
-        if (digits && /^[6-9]\d{9}$/.test(digits)) {
+    readPublicLibraryInfo()
+      .then((info) => {
+        if (!info) return;
+        const digits = info.phone?.replace(/\D/g, "").slice(-10);
+        if (digits && /^[0-9]{10}$/.test(digits)) {
           setPhone(digits);
           setPretty(`${digits.slice(0, 5)} ${digits.slice(5)}`);
         }
-        if (parsed.config?.place?.trim()) setPlace(parsed.config.place.trim());
+        if (info.place?.trim()) setPlace(info.place.trim());
       })
       .catch(() => undefined);
   }, []);

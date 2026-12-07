@@ -19,7 +19,31 @@ import {
   Wallet,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { readDesk, writeDesk } from "@/lib/library-desk";
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updatePassword,
+  type User,
+} from "firebase/auth";
+import { auth, googleAuthProvider } from "@/lib/firebase";
+import {
+  ADMIN_ID_DOMAIN,
+  checkIsAdmin,
+  createOrAuthorizeAdminId,
+  formatAdminIdLabel,
+  listAdminUsers,
+  readDeskFromFirestore,
+  removeAdminUser,
+  resolveAdminLoginEmail,
+  saveDeskToFirestore,
+  subscribeDeskFromFirestore,
+  type AdminUserEntry,
+} from "@/lib/library-desk-firebase";
+import { FirebaseErrorBoundary } from "@/components/firebase-error-boundary";
 
 type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 
@@ -463,6 +487,27 @@ function DeskSplash() {
 }
 
 export function AdminPanel() {
+  return (
+    <FirebaseErrorBoundary>
+      <AdminDesk />
+    </FirebaseErrorBoundary>
+  );
+}
+
+function AdminDesk() {
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [authInfo, setAuthInfo] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [adminUsers, setAdminUsers] = useState<AdminUserEntry[]>([]);
+  const [adminUsersLoaded, setAdminUsersLoaded] = useState(false);
+  const [asyncError, setAsyncError] = useState<Error | null>(null);
+
   const [ready, setReady] = useState(false);
   const [shown, setShown] = useState(false);
   const [view, setView] = useState<View>("dashboard");
@@ -476,6 +521,12 @@ export function AdminPanel() {
   const skipSave = useRef(true);
   const dirty = useRef(false);
   const fromServer = useRef(false);
+  const deskExistsRef = useRef(false);
+  const lastSavedRef = useRef<Data | null>(null);
+
+  if (asyncError) {
+    throw asyncError;
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setShown(true), SPLASH_MS);
@@ -483,41 +534,105 @@ export function AdminPanel() {
   }, []);
 
   useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      if (!nextUser) {
+        setUser(null);
+        setIsAdmin(false);
+        setReady(false);
+        setAuthReady(true);
+        return;
+      }
+      try {
+        await nextUser.getIdToken();
+        const allowed = await checkIsAdmin(nextUser);
+        setUser(nextUser);
+        setIsAdmin(allowed);
+      } catch (err) {
+        setAsyncError(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        setAuthReady(true);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !isAdmin || !user) return;
     let stop = false;
-    readDesk()
+    let unsubSnapshot: (() => void) | null = null;
+
+    readDeskFromFirestore()
       .then(async (remote) => {
         if (stop) return;
-        const saved = remote.payload ? (JSON.parse(remote.payload) as { version?: number }) : null;
-        if (!saved || saved.version !== 2) {
+        if (!remote.exists || !remote.data) {
           const fresh = empty();
+          await saveDeskToFirestore(null, fresh, user.uid, false);
+          if (stop) return;
+          deskExistsRef.current = true;
+          lastSavedRef.current = fresh;
+          fromServer.current = true;
           setData(fresh);
-          await writeDesk({ data: { payload: JSON.stringify(fresh) } });
         } else {
-          const next = normalize(saved);
-          const before = Array.isArray((saved as { trash?: unknown[] }).trash) ? (saved as { trash: unknown[] }).trash.length : 0;
-          if (before !== next.trash.length) {
-            await writeDesk({ data: { payload: JSON.stringify(next) } });
+          deskExistsRef.current = true;
+          const next = normalize(remote.data);
+          lastSavedRef.current = remote.data;
+          if (remote.data.trash.length !== next.trash.length) {
+            await saveDeskToFirestore(remote.data, next, user.uid, true);
+            lastSavedRef.current = next;
           }
           fromServer.current = true;
           setData(next);
         }
-      })
-      .catch(() => {
         if (!stop) {
-          fromServer.current = true;
-          setData(empty());
+          setReady(true);
+          unsubSnapshot = subscribeDeskFromFirestore((live) => {
+            if (stop || dirty.current) return;
+            const next = normalize(live);
+            lastSavedRef.current = live;
+            setData((current) => {
+              if (JSON.stringify(current) === JSON.stringify(next)) return current;
+              fromServer.current = true;
+              return next;
+            });
+          });
         }
       })
-      .finally(() => {
-        if (!stop) setReady(true);
+      .catch((err) => {
+        if (!stop) {
+          setAsyncError(err instanceof Error ? err : new Error(String(err)));
+        }
+      });
+
+    return () => {
+      stop = true;
+      if (unsubSnapshot) unsubSnapshot();
+    };
+  }, [authReady, isAdmin, user]);
+
+  useEffect(() => {
+    if (!authReady || !isAdmin || !user) {
+      setAdminUsers([]);
+      setAdminUsersLoaded(false);
+      return;
+    }
+    let stop = false;
+    listAdminUsers()
+      .then((rows) => {
+        if (!stop) {
+          setAdminUsers(rows);
+          setAdminUsersLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (!stop) setAdminUsersLoaded(true);
       });
     return () => {
       stop = true;
     };
-  }, []);
+  }, [authReady, isAdmin, user]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !isAdmin || !user) return;
     if (skipSave.current) {
       skipSave.current = false;
       return;
@@ -529,45 +644,20 @@ export function AdminPanel() {
     dirty.current = true;
     const timer = window.setTimeout(() => {
       const mine = dataRef.current;
-      readDesk()
-        .then(async (remote) => {
-          const saved = remote.payload ? normalize(JSON.parse(remote.payload)) : empty();
-          const merged = saved.version === 2 ? mergeDesk(mine, saved) : mine;
-          await writeDesk({ data: { payload: JSON.stringify(merged) } });
-          if (JSON.stringify(merged) !== JSON.stringify(dataRef.current)) {
-            fromServer.current = true;
-            dataRef.current = merged;
-            setData(merged);
-          }
+      saveDeskToFirestore(lastSavedRef.current, mine, user.uid, deskExistsRef.current)
+        .then(() => {
+          deskExistsRef.current = true;
+          lastSavedRef.current = mine;
         })
-        .catch(() => undefined)
+        .catch((err) => {
+          setAsyncError(err instanceof Error ? err : new Error(String(err)));
+        })
         .finally(() => {
           dirty.current = false;
         });
-    }, 400);
+    }, 1000);
     return () => window.clearTimeout(timer);
-  }, [data, ready]);
-
-  useEffect(() => {
-    if (!ready) return;
-    const timer = window.setInterval(() => {
-      if (dirty.current) return;
-      readDesk()
-        .then((remote) => {
-          if (!remote.payload || dirty.current) return;
-          const saved = normalize(JSON.parse(remote.payload));
-          if (saved.version !== 2) return;
-          const next = mergeDesk(dataRef.current, saved);
-          setData((current) => {
-            if (JSON.stringify(current) === JSON.stringify(next)) return current;
-            fromServer.current = true;
-            return next;
-          });
-        })
-        .catch(() => undefined);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [ready]);
+  }, [data, ready, isAdmin, user]);
 
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -790,7 +880,260 @@ export function AdminPanel() {
   }, [data.members]);
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-  if (!ready || !shown) return <DeskSplash />;
+  async function handleGoogleSignIn() {
+    setSigningIn(true);
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      await signInWithPopup(auth, googleAuthProvider);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Sign-in failed");
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function handlePasswordSignIn(event: FormEvent) {
+    event.preventDefault();
+    const rawId = loginEmail.trim();
+    const email = resolveAdminLoginEmail(rawId);
+    if (!email || !loginPassword) {
+      setAuthError("Admin ID aur password dono bharein.");
+      return;
+    }
+    setSigningIn(true);
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      await signInWithEmailAndPassword(auth, email, loginPassword);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Sign-in failed";
+      if (msg.includes("auth/operation-not-allowed")) {
+        setAuthError("Firebase Console mein Email/Password provider abhi enable nahi hai.");
+      } else if (msg.includes("auth/invalid-credential") || msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found")) {
+        if (!rawId.includes("@")) {
+          setAuthError("Admin ID ya password galat hai. Pehli baar setup ke liye 'Sign in with Google' se login karke Settings mein Admin ID activate karein.");
+        } else {
+          setAuthError("Email ID ya password galat hai.");
+        }
+      } else {
+        setAuthError(msg);
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function handleResetPassword() {
+    const email = loginEmail.trim();
+    if (!email || !email.includes("@")) {
+      setAuthError("Password reset link ke liye valid Email ID likhein.");
+      return;
+    }
+    setSigningIn(true);
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setAuthInfo(`Password reset link ${email} par bhej diya gaya hai.`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Password reset email failed");
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    if (!user) return;
+    setSigningIn(true);
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      await sendEmailVerification(user);
+      setAuthInfo(`Verification email ${user.email ?? ""} par bhej diya gaya hai.`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Verification email failed");
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  async function handleCheckVerified() {
+    if (!user) return;
+    setSigningIn(true);
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      await user.reload();
+      const current = auth.currentUser;
+      if (current) {
+        await current.getIdToken(true);
+        const allowed = await checkIsAdmin(current);
+        setUser(current);
+        setIsAdmin(allowed);
+        if (!current.emailVerified) {
+          setAuthError("Email abhi verify nahi hua hai. Inbox/Spam check karke link open karein.");
+        }
+      }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Verification check failed");
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  if (!authReady || !shown) return <DeskSplash />;
+
+  if (!user) {
+    return (
+      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 py-8 text-[#f6f3ec]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(196,163,90,0.18),transparent_58%)]" />
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
+          <img src="/favicon.svg" alt="" className="mx-auto size-16 rounded-2xl shadow-[0_0_0_1px_rgba(196,163,90,0.45)]" />
+          <p className="mt-5 text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">NAMRATA STUDY LIBRARY</p>
+          <h1 className="mt-2 text-2xl font-semibold">Admin Desk Login</h1>
+          <p className="mt-2 text-sm text-[#cfc6b8]">Apne admin ID aur password se login karein.</p>
+          {authError ? <p className="mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200">{authError}</p> : null}
+          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">{authInfo}</p> : null}
+          <form onSubmit={handlePasswordSignIn} className="mt-5 space-y-3 text-left">
+            <label className="block text-xs text-[#cfc6b8]">
+              Admin ID ya Email
+              <input
+                type="text"
+                value={loginEmail}
+                onChange={(event) => setLoginEmail(event.target.value)}
+                placeholder="namrataadmin"
+                autoComplete="username"
+                className="mt-1 w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 text-sm text-white outline-none focus:border-[#c4a35a]"
+              />
+            </label>
+            <label className="block text-xs text-[#cfc6b8]">
+              Password
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="w-full rounded-xl border border-[#c4a35a]/25 bg-[#12110e] px-3 py-2.5 pr-14 text-sm text-white outline-none focus:border-[#c4a35a]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute inset-y-0 right-2 px-2 text-xs text-[#c4a35a]"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </label>
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60"
+            >
+              {signingIn ? "Logging in..." : "Login"}
+            </button>
+            {loginEmail.includes("@") ? (
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={handleResetPassword}
+                className="block w-full text-center text-xs text-[#c4a35a] underline disabled:opacity-60"
+              >
+                Password set / reset karein
+              </button>
+            ) : null}
+          </form>
+          <div className="my-4 flex items-center gap-3 text-xs text-[#cfc6b8]/70">
+            <span className="h-px flex-1 bg-[#c4a35a]/20" />
+            <span>ya</span>
+            <span className="h-px flex-1 bg-[#c4a35a]/20" />
+          </div>
+          <button
+            type="button"
+            disabled={signingIn}
+            onClick={handleGoogleSignIn}
+            className="w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+          >
+            Sign in with Google
+          </button>
+          <Link to="/" className="mt-4 inline-block text-xs text-[#cfc6b8] underline">
+            Library homepage par wapas jaayein
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const isCustomAdminId = Boolean(user.email?.toLowerCase().endsWith(`@${ADMIN_ID_DOMAIN}`));
+
+  if (!isAdmin && !user.emailVerified && !isCustomAdminId) {
+    return (
+      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]">
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
+          <p className="text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">EMAIL VERIFICATION</p>
+          <h1 className="mt-2 text-2xl font-semibold">Email Verify Karein</h1>
+          <p className="mt-2 text-sm text-[#cfc6b8]">
+            Security ke liye <span className="text-white">{user.email ?? user.uid}</span> ko verify karna zaroori hai.
+          </p>
+          {authError ? <p className="mt-3 rounded-xl bg-rose-950/60 px-3 py-2 text-xs text-rose-200">{authError}</p> : null}
+          {authInfo ? <p className="mt-3 rounded-xl bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">{authInfo}</p> : null}
+          <div className="mt-5 space-y-2.5">
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={handleCheckVerified}
+              className="w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e] disabled:opacity-60"
+            >
+              Maine verify kar liya — Continue
+            </button>
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={handleResendVerification}
+              className="w-full rounded-xl border border-[#c4a35a]/40 bg-white/5 px-4 py-2.5 text-sm text-white disabled:opacity-60"
+            >
+              Verification email bhejein
+            </button>
+            <button
+              type="button"
+              onClick={() => signOut(auth)}
+              className="w-full rounded-xl border border-white/15 px-4 py-2.5 text-xs text-[#cfc6b8]"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="relative grid min-h-svh place-items-center overflow-hidden bg-[#12110e] px-6 text-[#f6f3ec]">
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#c4a35a]/30 bg-[#1a1814] p-7 text-center shadow-2xl">
+          <p className="text-[11px] font-medium tracking-[0.3em] text-[#c4a35a]">ACCESS RESTRICTED</p>
+          <h1 className="mt-2 text-2xl font-semibold">Admin Permission Nahi Hai</h1>
+          <p className="mt-2 text-sm text-[#cfc6b8]">
+            Signed in as <span className="text-white">{formatAdminIdLabel(user.email) || user.uid}</span>. Yeh account admin ke liye authorized nahi hai.
+          </p>
+          <button
+            type="button"
+            onClick={() => signOut(auth)}
+            className="mt-6 w-full rounded-xl bg-[#c4a35a] px-4 py-3 text-sm font-semibold text-[#12110e]"
+          >
+            Doosre account se login karein
+          </button>
+          <Link to="/" className="mt-4 inline-block text-xs text-[#cfc6b8] underline">
+            Library homepage par wapas jaayein
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ready) return <DeskSplash />;
 
   return (
     <DeskContext.Provider value={configOf(data.config)}>
@@ -829,10 +1172,15 @@ export function AdminPanel() {
         <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
           <span className="grid size-10 place-items-center rounded-full bg-[#c4a35a] text-sm font-semibold text-[#12110e]">AD</span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm text-white">Admin</span>
-            <Link to="/" className="flex items-center gap-1 text-xs text-slate-400">
-              <LogOut className="size-3" /> Library
-            </Link>
+            <span className="block truncate text-sm text-white">{user.displayName || formatAdminIdLabel(user.email) || "Admin"}</span>
+            <div className="mt-0.5 flex items-center gap-3 text-xs text-slate-400">
+              <Link to="/" className="hover:text-white">
+                Library
+              </Link>
+              <button type="button" onClick={() => signOut(auth)} className="flex items-center gap-1 hover:text-white">
+                <LogOut className="size-3" /> Sign out
+              </button>
+            </div>
           </span>
         </div>
       </aside>
@@ -891,6 +1239,20 @@ export function AdminPanel() {
         </div>
 
         <main className="space-y-4 p-4">
+          {adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c4a35a]/45 bg-[#fffdf8] px-4 py-3 text-sm">
+              <p className="text-[#1a1814]">
+                Apna custom <strong>Admin ID aur Password</strong> activate karne ke liye Settings kholein.
+              </p>
+              <button
+                type="button"
+                onClick={() => setView("settings")}
+                className="rounded-xl bg-[#12110e] px-3 py-1.5 text-xs font-medium text-[#f6f3ec]"
+              >
+                Settings kholein
+              </button>
+            </div>
+          ) : null}
           {view === "guide" ? <Guide onOpen={setView} /> : null}
           {view === "dashboard" ? (
             <Dashboard
@@ -979,6 +1341,14 @@ export function AdminPanel() {
           ) : null}
           {view === "settings" ? (
             <SettingsView
+              currentUser={user}
+              adminUsers={adminUsers}
+              onRefreshAdmins={async () => {
+                const rows = await listAdminUsers();
+                setAdminUsers(rows);
+                setAdminUsersLoaded(true);
+              }}
+              onNotify={note}
               onSave={(config) => {
                 commit((current) => ({ ...current, config: { ...config, at: Date.now() } }), "Settings save ho gayi. Dono phone par yeh lagegi.");
               }}
@@ -2554,94 +2924,269 @@ function Receipt({ slip, onClose }: { slip: Slip; onClose: () => void }) {
   );
 }
 
-function SettingsView({ onSave }: { onSave: (config: DeskConfig) => void }) {
+function SettingsView({
+  currentUser,
+  adminUsers,
+  onRefreshAdmins,
+  onNotify,
+  onSave,
+}: {
+  currentUser: User;
+  adminUsers: AdminUserEntry[];
+  onRefreshAdmins: () => Promise<void>;
+  onNotify: (msg: string) => void;
+  onSave: (config: DeskConfig) => void;
+}) {
   const saved = useDesk();
   const [form, setForm] = useState(saved);
+  const [newAdminId, setNewAdminId] = useState("");
+  const [newAdminPass, setNewAdminPass] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [adminMsg, setAdminMsg] = useState("");
+  const [adminErr, setAdminErr] = useState("");
+  const [myNewPass, setMyNewPass] = useState("");
   const field = "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2";
+  const hasPasswordProvider = currentUser.providerData.some((provider) => provider.providerId === "password");
+
+  async function handleAddAdminId(event: FormEvent) {
+    event.preventDefault();
+    const id = newAdminId.trim();
+    if (!id) {
+      setAdminErr("Pehle Admin ID likhein.");
+      return;
+    }
+    if (newAdminPass.length < 6) {
+      setAdminErr("Password kam se kam 6 characters ka hona chahiye.");
+      return;
+    }
+    setAdminBusy(true);
+    setAdminErr("");
+    setAdminMsg("");
+    try {
+      const created = await createOrAuthorizeAdminId(id, newAdminPass);
+      await onRefreshAdmins();
+      const label = formatAdminIdLabel(created.email);
+      setAdminMsg(`Admin ID "${label}" activate ho gayi hai! Ab aap is ID aur apne password se login kar sakte hain.`);
+      onNotify(`Admin ID ${label} active`);
+      setNewAdminId("");
+      setNewAdminPass("");
+    } catch (err) {
+      setAdminErr(err instanceof Error ? err.message : "Admin ID activate nahi ho paayi.");
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
+  async function handleRemoveAdmin(uid: string, email: string) {
+    setAdminBusy(true);
+    setAdminErr("");
+    setAdminMsg("");
+    try {
+      await removeAdminUser(uid);
+      await onRefreshAdmins();
+      onNotify(`${formatAdminIdLabel(email)} hata diya gaya`);
+    } catch (err) {
+      setAdminErr(err instanceof Error ? err.message : "Remove failed");
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
+  async function handleChangeOwnPassword(event: FormEvent) {
+    event.preventDefault();
+    if (myNewPass.length < 6) {
+      setAdminErr("Naya password kam se kam 6 characters ka rakhein.");
+      return;
+    }
+    setAdminBusy(true);
+    setAdminErr("");
+    setAdminMsg("");
+    try {
+      await updatePassword(currentUser, myNewPass);
+      setMyNewPass("");
+      setAdminMsg("Aapka password update ho gaya hai.");
+      onNotify("Password badal gaya");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Password update failed";
+      if (msg.includes("auth/requires-recent-login")) {
+        setAdminErr("Security ke liye ek baar Sign out karke dobara login karein, fir password badlein.");
+      } else {
+        setAdminErr(msg);
+      }
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
   return (
-    <form
-      className="space-y-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSave(form);
-      }}
-    >
+    <div className="space-y-4">
       <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-        <h2 className="text-lg font-semibold">Library</h2>
-        <p className="mt-1 text-sm text-slate-500">Yahan se badloge to naya build nahi chahiye. Save ke baad site aur admin dono par lagega.</p>
-        <label className="mt-3 block text-sm text-slate-600">Phone
-          <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={field} />
-        </label>
-        <label className="mt-3 block text-sm text-slate-600">Address
-          <input value={form.place} onChange={(event) => setForm({ ...form, place: event.target.value })} className={field} />
-        </label>
+        <h2 className="text-lg font-semibold">Admin Login ID &amp; Password</h2>
+        {adminErr ? <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{adminErr}</p> : null}
+        {adminMsg ? <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{adminMsg}</p> : null}
+
+        <form onSubmit={handleAddAdminId} className="mt-3 grid gap-3 sm:grid-cols-3">
+          <label className="text-sm text-slate-600">
+            Admin ID
+            <input
+              type="text"
+              value={newAdminId}
+              onChange={(event) => setNewAdminId(event.target.value)}
+              placeholder="namrataadmin"
+              className={field}
+            />
+          </label>
+          <label className="text-sm text-slate-600">
+            Password
+            <input
+              type="password"
+              value={newAdminPass}
+              onChange={(event) => setNewAdminPass(event.target.value)}
+              placeholder="Kam se kam 6 characters"
+              className={field}
+            />
+          </label>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              disabled={adminBusy}
+              className="w-full rounded-xl bg-[#12110e] px-4 py-2.5 text-sm font-medium text-[#f6f3ec] disabled:opacity-60"
+            >
+              {adminBusy ? "Saving..." : "Activate Admin ID"}
+            </button>
+          </div>
+        </form>
+
+        {adminUsers.length > 0 ? (
+          <div className="mt-4 space-y-2 border-t border-[#e4ddd2] pt-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Active Admin IDs</p>
+            {adminUsers.map((item) => (
+              <div key={item.uid} className="flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] px-3 py-2 text-sm">
+                <span className="font-medium text-[#1a1814]">{formatAdminIdLabel(item.email)}</span>
+                {item.uid === currentUser.uid ? (
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-700">Current</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={adminBusy}
+                    onClick={() => handleRemoveAdmin(item.uid, item.email)}
+                    className="text-xs text-rose-600 underline disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {hasPasswordProvider ? (
+          <form onSubmit={handleChangeOwnPassword} className="mt-4 flex flex-wrap items-end gap-3 border-t border-[#e4ddd2] pt-3">
+            <label className="min-w-[200px] flex-1 text-sm text-slate-600">
+              Current ID ({formatAdminIdLabel(currentUser.email)}) ka naya password
+              <input
+                type="password"
+                value={myNewPass}
+                onChange={(event) => setMyNewPass(event.target.value)}
+                placeholder="Naya password"
+                className={field}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={adminBusy}
+              className="rounded-xl border border-[#12110e] px-4 py-2.5 text-sm font-medium text-[#12110e] disabled:opacity-60"
+            >
+              Password Update Karein
+            </button>
+          </form>
+        ) : null}
       </section>
-      <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-        <h2 className="text-lg font-semibold">Shift time</h2>
-        <div className="mt-3 space-y-3">
-          {form.shifts.map((shift) => (
-            <div key={shift.id} className="grid gap-2 sm:grid-cols-2">
-              <label className="text-sm text-slate-600">Naam
-                <input
-                  value={shift.label}
-                  onChange={(event) => setForm({ ...form, shifts: form.shifts.map((item) => item.id === shift.id ? { ...item, label: event.target.value } : item) })}
-                  className={field}
-                />
-              </label>
-              <label className="text-sm text-slate-600">Time
-                <input
-                  value={shift.time}
-                  onChange={(event) => setForm({ ...form, shifts: form.shifts.map((item) => item.id === shift.id ? { ...item, time: event.target.value } : item) })}
-                  className={field}
-                />
-              </label>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
-        <h2 className="text-lg font-semibold">Admission plans</h2>
-        <div className="mt-3 space-y-3">
-          {form.plans.map((plan) => (
-            <div key={plan.id} className="rounded-xl border border-[#e4ddd2] p-3">
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="text-sm text-slate-600">Plan
+
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave(form);
+        }}
+      >
+        <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
+          <h2 className="text-lg font-semibold">Library</h2>
+          <p className="mt-1 text-sm text-slate-500">Yahan se badloge to naya build nahi chahiye. Save ke baad site aur admin dono par lagega.</p>
+          <label className="mt-3 block text-sm text-slate-600">Phone
+            <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={field} />
+          </label>
+          <label className="mt-3 block text-sm text-slate-600">Address
+            <input value={form.place} onChange={(event) => setForm({ ...form, place: event.target.value })} className={field} />
+          </label>
+        </section>
+        <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
+          <h2 className="text-lg font-semibold">Shift time</h2>
+          <div className="mt-3 space-y-3">
+            {form.shifts.map((shift) => (
+              <div key={shift.id} className="grid gap-2 sm:grid-cols-2">
+                <label className="text-sm text-slate-600">Naam
                   <input
-                    value={plan.label}
-                    onChange={(event) => setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, label: event.target.value } : item) })}
+                    value={shift.label}
+                    onChange={(event) => setForm({ ...form, shifts: form.shifts.map((item) => item.id === shift.id ? { ...item, label: event.target.value } : item) })}
                     className={field}
                   />
                 </label>
                 <label className="text-sm text-slate-600">Time
                   <input
-                    value={plan.time}
-                    onChange={(event) => setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, time: event.target.value } : item) })}
+                    value={shift.time}
+                    onChange={(event) => setForm({ ...form, shifts: form.shifts.map((item) => item.id === shift.id ? { ...item, time: event.target.value } : item) })}
                     className={field}
                   />
                 </label>
               </div>
-              <div className="mt-2 flex flex-wrap gap-3 text-sm">
-                {form.shifts.map((shift) => (
-                  <label key={shift.id} className="flex items-center gap-1">
+            ))}
+          </div>
+        </section>
+        <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
+          <h2 className="text-lg font-semibold">Admission plans</h2>
+          <div className="mt-3 space-y-3">
+            {form.plans.map((plan) => (
+              <div key={plan.id} className="rounded-xl border border-[#e4ddd2] p-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label className="text-sm text-slate-600">Plan
                     <input
-                      type="checkbox"
-                      checked={plan.shifts.includes(shift.id)}
-                      onChange={() => {
-                        const shifts = plan.shifts.includes(shift.id)
-                          ? plan.shifts.filter((id) => id !== shift.id)
-                          : [...plan.shifts, shift.id];
-                        setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, shifts } : item) });
-                      }}
+                      value={plan.label}
+                      onChange={(event) => setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, label: event.target.value } : item) })}
+                      className={field}
                     />
-                    {shift.label}
                   </label>
-                ))}
+                  <label className="text-sm text-slate-600">Time
+                    <input
+                      value={plan.time}
+                      onChange={(event) => setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, time: event.target.value } : item) })}
+                      className={field}
+                    />
+                  </label>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-3 text-sm">
+                  {form.shifts.map((shift) => (
+                    <label key={shift.id} className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        checked={plan.shifts.includes(shift.id)}
+                        onChange={() => {
+                          const shifts = plan.shifts.includes(shift.id)
+                            ? plan.shifts.filter((id) => id !== shift.id)
+                            : [...plan.shifts, shift.id];
+                          setForm({ ...form, plans: form.plans.map((item) => item.id === plan.id ? { ...item, shifts } : item) });
+                        }}
+                      />
+                      {shift.label}
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-      <button type="submit" className="rounded-xl bg-[#12110e] px-4 py-3 text-[#f6f3ec]">Save settings</button>
-    </form>
+            ))}
+          </div>
+        </section>
+        <button type="submit" className="rounded-xl bg-[#12110e] px-4 py-3 text-[#f6f3ec]">Save settings</button>
+      </form>
+    </div>
   );
 }
