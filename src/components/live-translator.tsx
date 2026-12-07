@@ -429,7 +429,7 @@ export function LiveTranslator({ open, onClose, uiLang }: LiveTranslatorProps) {
       aria-modal="true"
       aria-label={t.badge}
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber/40 bg-white text-[#1b241b] shadow-2xl">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber/40 bg-white text-[#1b241b] shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 bg-forest px-5 py-4 text-white sm:px-6">
           <div>

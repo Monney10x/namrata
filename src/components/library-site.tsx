@@ -292,7 +292,11 @@ export function LibrarySite() {
       >
       {/* Rounded Dark Forest Green Top Navbar */}
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="mx-auto max-w-6xl rounded-full bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 sm:px-6">
+        <div
+          className={`mx-auto max-w-6xl bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 transition-[border-radius] duration-200 sm:px-6 ${
+            menuOpen ? "rounded-3xl" : "rounded-full"
+          }`}
+        >
           <div className="flex items-center justify-between gap-3">
             <a href="#home" className="flex shrink-0 items-center gap-2.5">
               <span className="grid size-9 place-items-center rounded-full bg-amber text-forest-deep shadow-xs">
@@ -444,14 +448,14 @@ export function LibrarySite() {
 
             {/* Right Framed Photo with Organic Amber-Gold Backdrop & Floating Badges */}
             <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none">
-              <div className="relative mx-auto aspect-[4/3] w-full max-w-lg">
+              <div className="relative mx-auto aspect-[4/3] w-full max-w-lg px-1 sm:px-0">
                 {/* Amber-Gold Circular / Organic Glow Backdrop */}
                 <div
-                  className="absolute -top-4 -right-3 bottom-4 left-6 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber"
+                  className="absolute -top-3 right-0 bottom-3 left-3 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber sm:-top-4 sm:-right-3 sm:bottom-4 sm:left-6"
                   aria-hidden
                 />
                 {/* Main Real Reception Image */}
-                <div className="relative z-10 h-full w-full overflow-hidden rounded-[2rem] border-4 border-white bg-soft shadow-xl">
+                <div className="relative z-10 h-full w-full overflow-hidden rounded-[1.75rem] border-4 border-white bg-soft shadow-xl sm:rounded-[2rem]">
                   <img
                     src="/library/real-reception-hd.jpg"
                     alt="Namrata Study Library front reception desk in Jamui"
@@ -466,12 +470,12 @@ export function LibrarySite() {
                 </div>
 
                 {/* Floating Pills */}
-                <div className="absolute right-4 bottom-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/80 bg-amber px-4 py-1.5 text-xs font-bold text-forest-deep shadow-md">
-                  <Sparkles className="size-3.5" aria-hidden />
+                <div className="absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-amber px-3 py-1 text-[11px] font-bold text-forest-deep shadow-md sm:right-4 sm:bottom-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
+                  <Sparkles className="size-3 sm:size-3.5" aria-hidden />
                   {t.hero.pillPeaceful}
                 </div>
-                <div className="absolute bottom-3 left-2 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-forest px-4 py-1.5 text-xs font-bold text-white shadow-md">
-                  <AirVent className="size-3.5 text-amber" aria-hidden />
+                <div className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-forest px-3 py-1 text-[11px] font-bold text-white shadow-md sm:top-auto sm:bottom-3 sm:left-2 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
+                  <AirVent className="size-3 text-amber sm:size-3.5" aria-hidden />
                   {t.hero.pillZones}
                 </div>
               </div>
@@ -578,11 +582,11 @@ export function LibrarySite() {
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80">{t.about.body}</p>
 
               {/* 3 Amber Metrics */}
-              <div className="mt-8 grid grid-cols-3 gap-4 border-y border-white/15 py-6">
+              <div className="mt-8 grid grid-cols-3 gap-2.5 border-y border-white/15 py-5 sm:gap-4 sm:py-6">
                 {t.about.metrics.map((metric) => (
                   <div key={metric.label}>
-                    <p className="text-2xl font-extrabold text-amber sm:text-3xl">{metric.value}</p>
-                    <p className="mt-1 text-xs text-white/75">{metric.label}</p>
+                    <p className="text-lg font-extrabold text-amber sm:text-3xl">{metric.value}</p>
+                    <p className="mt-1 text-[11px] leading-snug text-white/75 sm:text-xs">{metric.label}</p>
                   </div>
                 ))}
               </div>
@@ -1190,7 +1194,7 @@ export function LibrarySite() {
           </div>
         </div>
 
-        <div className="bg-forest px-4 py-4 text-xs text-white/85">
+        <div className="bg-forest px-4 pt-4 pb-20 text-xs text-white/85 sm:pb-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2">
             <p>© {new Date().getFullYear()} {t.footer.rights}</p>
             <p className="text-amber">{t.footer.motto}</p>
