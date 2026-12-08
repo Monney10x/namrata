@@ -18,6 +18,15 @@
           "minLength": 2,
           "maxLength": 240
         },
+        "noticeText": {
+          "type": "string",
+          "description": "Optional live public notice banner text displayed on the homepage.",
+          "maxLength": 220
+        },
+        "noticeActive": {
+          "type": "boolean",
+          "description": "Whether the live public notice banner is visible on the homepage."
+        },
         "updatedBy": {
           "type": "string",
           "description": "Admin UID that last updated the public info.",
@@ -73,6 +82,13 @@
           "type": "string",
           "minLength": 2,
           "maxLength": 240
+        },
+        "noticeText": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "noticeActive": {
+          "type": "boolean"
         },
         "configAt": {
           "type": "number"

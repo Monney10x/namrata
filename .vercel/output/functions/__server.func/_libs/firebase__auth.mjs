@@ -4505,6 +4505,8 @@ async function fail() {
 	throw NOT_AVAILABLE_ERROR;
 }
 var signInWithPopup = fail;
+var signInWithRedirect = fail;
+var getRedirectResult = fail;
 AuthImpl.prototype.setPersistence = async () => {};
 /**
 * @license
@@ -4678,4 +4680,4 @@ var TotpSecret = class TotpSecret {
 function _isEmptyString(input) {
 	return typeof input === "undefined" || input?.length === 0;
 }
-export { sendEmailVerification as a, signInWithPopup as c, onAuthStateChanged as i, signOut as l, createUserWithEmailAndPassword as n, sendPasswordResetEmail as o, getAuth as r, signInWithEmailAndPassword as s, GoogleAuthProvider as t, updatePassword as u };
+export { onAuthStateChanged as a, signInWithEmailAndPassword as c, signOut as d, updatePassword as f, getRedirectResult as i, signInWithPopup as l, createUserWithEmailAndPassword as n, sendEmailVerification as o, getAuth as r, sendPasswordResetEmail as s, GoogleAuthProvider as t, signInWithRedirect as u };

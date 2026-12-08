@@ -1,10 +1,10 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { Kt as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
+import { Ht as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from "../_libs/@firebase/app+[...].mjs";
-import { l as signOut, n as createUserWithEmailAndPassword, r as getAuth, s as signInWithEmailAndPassword, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
+import { c as signInWithEmailAndPassword, d as signOut, n as createUserWithEmailAndPassword, r as getAuth, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
-import { a as limit, c as setDoc, d as collection, f as doc, i as getDocs, l as updateDoc, m as serverTimestamp, n as getDoc, o as onSnapshot, p as getFirestore, r as getDocFromServer, s as query, t as deleteDoc, u as writeBatch } from "../_libs/@firebase/firestore+[...].mjs";
-// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-DagC4ohZ.js
+import { a as onSnapshot, c as updateDoc, d as doc, f as getFirestore, i as limit, l as writeBatch, m as serverTimestamp, n as getDoc, o as query, p as initializeFirestore, r as getDocs, s as setDoc, t as deleteDoc, u as collection } from "../_libs/@firebase/firestore+[...].mjs";
+// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-BpH1ncsN.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var firebase_applet_config_default = {
@@ -20,7 +20,12 @@ var firebase_applet_config_default = {
 	recaptchaSiteKey: ""
 };
 var app = getApps().length > 0 ? getApp() : initializeApp(firebase_applet_config_default);
-var db = getFirestore(app, firebase_applet_config_default.firestoreDatabaseId);
+var db;
+try {
+	db = initializeFirestore(app, { experimentalForceLongPolling: true }, firebase_applet_config_default.firestoreDatabaseId);
+} catch {
+	db = getFirestore(app, firebase_applet_config_default.firestoreDatabaseId);
+}
 var auth = getAuth(app);
 var googleAuthProvider = new GoogleAuthProvider();
 var OperationType = /* @__PURE__ */ function(OperationType) {
@@ -52,14 +57,6 @@ function handleFirestoreError(error, operationType, path) {
 	console.error("Firestore Error: ", JSON.stringify(errInfo));
 	throw new Error(JSON.stringify(errInfo));
 }
-async function testConnection() {
-	try {
-		await getDocFromServer(doc(db, "test", "connection"));
-	} catch (error) {
-		if (error instanceof Error && error.message.includes("the client is offline")) console.error("Please check your Firebase configuration.");
-	}
-}
-if (typeof window !== "undefined") testConnection();
 var DESK_COLLECTION = "library_admin";
 var DESK_ID = "desk";
 var PUBLIC_COLLECTION = "library_public";
@@ -271,6 +268,8 @@ function cleanSummaryPayload(data) {
 		version: 2,
 		phone: sanitizePhone10(cfg?.phone),
 		place: sanitizePlace(cfg?.place),
+		noticeText: String(cfg?.noticeText ?? "").trim().slice(0, 220),
+		noticeActive: Boolean(cfg?.noticeActive),
 		configAt: Math.max(0, Number(cfg?.at ?? 0)),
 		shifts,
 		plans,
@@ -287,17 +286,18 @@ function cleanSummaryPayload(data) {
 	};
 }
 async function readPublicLibraryInfo() {
-	const path = `${PUBLIC_COLLECTION}/${PUBLIC_DOC_ID}`;
 	try {
 		const snap = await getDoc(doc(db, PUBLIC_COLLECTION, PUBLIC_DOC_ID));
 		if (!snap.exists()) return null;
 		const raw = snap.data();
 		return {
 			phone: typeof raw.phone === "string" ? raw.phone : void 0,
-			place: typeof raw.place === "string" ? raw.place : void 0
+			place: typeof raw.place === "string" ? raw.place : void 0,
+			noticeText: typeof raw.noticeText === "string" ? raw.noticeText : void 0,
+			noticeActive: typeof raw.noticeActive === "boolean" ? raw.noticeActive : void 0
 		};
-	} catch (error) {
-		handleFirestoreError(error, OperationType.GET, path);
+	} catch {
+		return null;
 	}
 }
 async function checkIsAdmin(user) {
@@ -434,6 +434,8 @@ async function readDeskFromFirestore() {
 				at: Number(summary.configAt ?? 0),
 				phone: String(summary.phone ?? DEFAULT_PHONE),
 				place: String(summary.place ?? DEFAULT_PLACE),
+				noticeText: typeof summary.noticeText === "string" ? summary.noticeText : "",
+				noticeActive: typeof summary.noticeActive === "boolean" ? summary.noticeActive : false,
 				shifts: summary.shifts ?? DEFAULT_SHIFTS,
 				plans: summary.plans ?? DEFAULT_PLANS
 			}
@@ -497,6 +499,8 @@ function subscribeDeskFromFirestore(onUpdate) {
 				at: Number(summary.configAt ?? 0),
 				phone: String(summary.phone ?? DEFAULT_PHONE),
 				place: String(summary.place ?? DEFAULT_PLACE),
+				noticeText: typeof summary.noticeText === "string" ? summary.noticeText : "",
+				noticeActive: typeof summary.noticeActive === "boolean" ? summary.noticeActive : false,
 				shifts: summary.shifts ?? DEFAULT_SHIFTS,
 				plans: summary.plans ?? DEFAULT_PLANS
 			};
@@ -577,6 +581,8 @@ async function saveDeskToFirestore(prev, next, uid, deskExistsOnServer) {
 		ops.push((batch) => batch.set(publicRef, {
 			phone: nextSummary.phone,
 			place: nextSummary.place,
+			noticeText: nextSummary.noticeText,
+			noticeActive: nextSummary.noticeActive,
 			updatedBy: uid,
 			updatedAt: serverTimestamp()
 		}));
@@ -585,9 +591,11 @@ async function saveDeskToFirestore(prev, next, uid, deskExistsOnServer) {
 			...nextSummary,
 			updatedAt: serverTimestamp()
 		}));
-		if (!prevSummary || prevSummary.phone !== nextSummary.phone || prevSummary.place !== nextSummary.place) ops.push((batch) => batch.set(publicRef, {
+		if (!prevSummary || prevSummary.phone !== nextSummary.phone || prevSummary.place !== nextSummary.place || prevSummary.noticeText !== nextSummary.noticeText || prevSummary.noticeActive !== nextSummary.noticeActive) ops.push((batch) => batch.set(publicRef, {
 			phone: nextSummary.phone,
 			place: nextSummary.place,
+			noticeText: nextSummary.noticeText,
+			noticeActive: nextSummary.noticeActive,
 			updatedBy: uid,
 			updatedAt: serverTimestamp()
 		}));

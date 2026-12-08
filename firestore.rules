@@ -49,9 +49,11 @@ service cloud.firestore {
     // 3. Entity Validation Blueprints (Anti-Update-Gap)
     function isValidPublicInfo(data) {
       return data.keys().hasAll(['phone', 'place', 'updatedBy', 'updatedAt']) &&
-        data.keys().hasOnly(['phone', 'place', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['phone', 'place', 'noticeText', 'noticeActive', 'updatedBy', 'updatedAt']) &&
         data.phone is string && data.phone.size() == 10 && data.phone.matches('^[0-9]{10}$') &&
         data.place is string && data.place.size() >= 2 && data.place.size() <= 240 &&
+        (!('noticeText' in data) || (data.noticeText is string && data.noticeText.size() <= 220)) &&
+        (!('noticeActive' in data) || data.noticeActive is bool) &&
         data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
         data.updatedAt is timestamp;
     }
@@ -71,13 +73,15 @@ service cloud.firestore {
           'ownerId', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'version', 'phone', 'place', 'configAt', 'shifts', 'plans',
+          'version', 'phone', 'place', 'noticeText', 'noticeActive', 'configAt', 'shifts', 'plans',
           'seats', 'cashTotal', 'cashCount', 'upiTotal', 'upiCount',
           'ownerId', 'createdAt', 'updatedAt'
         ]) &&
         data.version is int && data.version == 2 &&
         data.phone is string && data.phone.size() == 10 && data.phone.matches('^[0-9]{10}$') &&
         data.place is string && data.place.size() >= 2 && data.place.size() <= 240 &&
+        (!('noticeText' in data) || (data.noticeText is string && data.noticeText.size() <= 220)) &&
+        (!('noticeActive' in data) || data.noticeActive is bool) &&
         data.configAt is number && data.configAt >= 0 &&
         data.shifts is list && data.shifts.size() >= 1 && data.shifts.size() <= 4 && data.shifts[0] is map &&
         data.plans is list && data.plans.size() >= 1 && data.plans.size() <= 6 && data.plans[0] is map &&
@@ -182,7 +186,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow update: if isAdmin() && isValidId(docId) && docId == 'info' &&
         isValidPublicInfo(incoming()) &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'place', 'updatedBy', 'updatedAt']) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'place', 'noticeText', 'noticeActive', 'updatedBy', 'updatedAt']) &&
         incoming().updatedBy == request.auth.uid &&
         incoming().updatedAt == request.time;
       allow delete: if false;
@@ -212,7 +216,7 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(deskId) && deskId == 'desk' &&
         isValidDeskSummary(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'version', 'phone', 'place', 'configAt', 'shifts', 'plans',
+          'version', 'phone', 'place', 'noticeText', 'noticeActive', 'configAt', 'shifts', 'plans',
           'seats', 'cashTotal', 'cashCount', 'upiTotal', 'upiCount', 'updatedAt'
         ]) &&
         incoming().ownerId == existing().ownerId &&

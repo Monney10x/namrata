@@ -75,6 +75,8 @@ export type DeskConfig = {
   at: number;
   phone: string;
   place: string;
+  noticeText?: string;
+  noticeActive?: boolean;
   shifts: { id: Shift; label: string; time: string }[];
   plans: { id: string; label: string; time: string; shifts: Shift[] }[];
 };
@@ -275,6 +277,8 @@ function cleanSummaryPayload(data: DeskData) {
     version: 2,
     phone: sanitizePhone10(cfg?.phone),
     place: sanitizePlace(cfg?.place),
+    noticeText: String(cfg?.noticeText ?? "").trim().slice(0, 220),
+    noticeActive: Boolean(cfg?.noticeActive),
     configAt: Math.max(0, Number(cfg?.at ?? 0)),
     shifts,
     plans,
@@ -291,18 +295,31 @@ function cleanSummaryPayload(data: DeskData) {
   };
 }
 
-export async function readPublicLibraryInfo(): Promise<{ phone?: string; place?: string } | null> {
-  const path = `${PUBLIC_COLLECTION}/${PUBLIC_DOC_ID}`;
+export type PublicLibraryInfo = {
+  phone?: string;
+  place?: string;
+  noticeText?: string;
+  noticeActive?: boolean;
+};
+
+export async function readPublicLibraryInfo(): Promise<PublicLibraryInfo | null> {
   try {
     const snap = await getDoc(doc(db, PUBLIC_COLLECTION, PUBLIC_DOC_ID));
     if (!snap.exists()) return null;
-    const raw = snap.data() as { phone?: string; place?: string };
+    const raw = snap.data() as {
+      phone?: string;
+      place?: string;
+      noticeText?: string;
+      noticeActive?: boolean;
+    };
     return {
       phone: typeof raw.phone === "string" ? raw.phone : undefined,
       place: typeof raw.place === "string" ? raw.place : undefined,
+      noticeText: typeof raw.noticeText === "string" ? raw.noticeText : undefined,
+      noticeActive: typeof raw.noticeActive === "boolean" ? raw.noticeActive : undefined,
     };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
+  } catch {
+    return null;
   }
 }
 
@@ -466,6 +483,8 @@ export async function readDeskFromFirestore(): Promise<{ data: DeskData | null; 
       at: Number(summary.configAt ?? 0),
       phone: String(summary.phone ?? DEFAULT_PHONE),
       place: String(summary.place ?? DEFAULT_PLACE),
+      noticeText: typeof summary.noticeText === "string" ? summary.noticeText : "",
+      noticeActive: typeof summary.noticeActive === "boolean" ? summary.noticeActive : false,
       shifts: (summary.shifts as DeskConfig["shifts"]) ?? DEFAULT_SHIFTS,
       plans: (summary.plans as DeskConfig["plans"]) ?? DEFAULT_PLANS,
     },
@@ -546,6 +565,8 @@ export function subscribeDeskFromFirestore(
             at: Number(summary.configAt ?? 0),
             phone: String(summary.phone ?? DEFAULT_PHONE),
             place: String(summary.place ?? DEFAULT_PLACE),
+            noticeText: typeof summary.noticeText === "string" ? summary.noticeText : "",
+            noticeActive: typeof summary.noticeActive === "boolean" ? summary.noticeActive : false,
             shifts: (summary.shifts as DeskConfig["shifts"]) ?? DEFAULT_SHIFTS,
             plans: (summary.plans as DeskConfig["plans"]) ?? DEFAULT_PLANS,
           };
@@ -638,6 +659,8 @@ export async function saveDeskToFirestore(
       batch.set(publicRef, {
         phone: nextSummary.phone,
         place: nextSummary.place,
+        noticeText: nextSummary.noticeText,
+        noticeActive: nextSummary.noticeActive,
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       }),
@@ -654,12 +677,16 @@ export async function saveDeskToFirestore(
     if (
       !prevSummary ||
       prevSummary.phone !== nextSummary.phone ||
-      prevSummary.place !== nextSummary.place
+      prevSummary.place !== nextSummary.place ||
+      prevSummary.noticeText !== nextSummary.noticeText ||
+      prevSummary.noticeActive !== nextSummary.noticeActive
     ) {
       ops.push((batch) =>
         batch.set(publicRef, {
           phone: nextSummary.phone,
           place: nextSummary.place,
+          noticeText: nextSummary.noticeText,
+          noticeActive: nextSummary.noticeActive,
           updatedBy: uid,
           updatedAt: serverTimestamp(),
         }),

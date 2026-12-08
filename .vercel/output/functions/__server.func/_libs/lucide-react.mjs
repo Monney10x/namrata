@@ -1,5 +1,5 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { Kt as require_react } from "./@tanstack/react-router+[...].mjs";
+import { Ht as require_react } from "./@tanstack/react-router+[...].mjs";
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 /**
@@ -489,6 +489,19 @@ var MapPin = createLucideIcon("map-pin", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Megaphone = createLucideIcon("megaphone", [["path", {
+	d: "m3 11 18-5v12L3 14v-3z",
+	key: "n962bs"
+}], ["path", {
+	d: "M11.6 16.8a3 3 0 1 1-5.8-1.6",
+	key: "1yl0tm"
+}]]);
+/**
+* @license lucide-react v0.510.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Menu = createLucideIcon("menu", [
 	["path", {
 		d: "M4 12h16",
@@ -607,6 +620,34 @@ var Plus = createLucideIcon("plus", [["path", {
 	d: "M12 5v14",
 	key: "s699le"
 }]]);
+/**
+* @license lucide-react v0.510.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Scale = createLucideIcon("scale", [
+	["path", {
+		d: "m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z",
+		key: "7g6ntu"
+	}],
+	["path", {
+		d: "m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z",
+		key: "ijws7r"
+	}],
+	["path", {
+		d: "M7 21h10",
+		key: "1b0cd5"
+	}],
+	["path", {
+		d: "M12 3v18",
+		key: "108xh3"
+	}],
+	["path", {
+		d: "M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2",
+		key: "3gwbw2"
+	}]
+]);
 /**
 * @license lucide-react v0.510.0 - ISC
 *
@@ -882,4 +923,4 @@ var X = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
-export { Clock as A, Armchair as B, LogOut as C, GraduationCap as D, Languages as E, BookOpen as F, Bell as I, ArrowUpRight as L, Check as M, Cctv as N, Droplets as O, Calendar as P, ArrowRight as R, MapPin as S, LayoutDashboard as T, AirVent as V, Minus as _, Volume2 as a, MessageCircle as b, TriangleAlert as c, ShieldCheck as d, Settings as f, Phone as g, Plus as h, VolumeX as i, CircleHelp as j, CreditCard as k, Trash2 as l, Search as m, Wifi as n, Users as o, Send as p, Wallet as r, UserRound as s, X as t, Sparkles as u, Mic as v, Lightbulb as w, Menu as x, MicOff as y, ArrowLeftRight as z };
+export { Droplets as A, ArrowRight as B, Megaphone as C, LayoutDashboard as D, Lightbulb as E, Cctv as F, Armchair as H, Calendar as I, BookOpen as L, Clock as M, CircleHelp as N, Languages as O, Check as P, Bell as R, Menu as S, LogOut as T, AirVent as U, ArrowLeftRight as V, Phone as _, Volume2 as a, MicOff as b, TriangleAlert as c, ShieldCheck as d, Settings as f, Plus as g, Scale as h, VolumeX as i, CreditCard as j, GraduationCap as k, Trash2 as l, Search as m, Wifi as n, Users as o, Send as p, Wallet as r, UserRound as s, X as t, Sparkles as u, Minus as v, MapPin as w, MessageCircle as x, Mic as y, ArrowUpRight as z };

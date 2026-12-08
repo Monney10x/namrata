@@ -1,8 +1,8 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { Kt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { A as Clock, B as Armchair, D as GraduationCap, E as Languages, L as ArrowUpRight, M as Check, N as Cctv, O as Droplets, R as ArrowRight, S as MapPin, V as AirVent, _ as Minus, a as Volume2, d as ShieldCheck, g as Phone, h as Plus, i as VolumeX, n as Wifi, p as Send, t as X, u as Sparkles, v as Mic, w as Lightbulb, x as Menu, y as MicOff, z as ArrowLeftRight } from "../_libs/lucide-react.mjs";
-import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-DagC4ohZ.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/routes-BwzPLZtq.js
+import { Ht as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
+import { A as Droplets, B as ArrowRight, C as Megaphone, E as Lightbulb, F as Cctv, H as Armchair, M as Clock, O as Languages, P as Check, S as Menu, U as AirVent, V as ArrowLeftRight, _ as Phone, a as Volume2, b as MicOff, d as ShieldCheck, g as Plus, h as Scale, i as VolumeX, k as GraduationCap, n as Wifi, p as Send, t as X, u as Sparkles, v as Minus, w as MapPin, y as Mic, z as ArrowUpRight } from "../_libs/lucide-react.mjs";
+import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-BpH1ncsN.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/routes-C-N7qHcS.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function downsampleTo16k(input, inRate) {
@@ -612,6 +612,15 @@ var SITE_COPY = {
 				}
 			]
 		},
+		director: {
+			eyebrow: "Our Leadership",
+			titlePrefix: "Meet Our",
+			titleItalic: "Director",
+			role: "Director – Namrata Study Library",
+			name: "Niraj Kumar",
+			subtitle: "Law Student | Aspiring Legal Professional",
+			bio: "Guiding a focused, disciplined, and peaceful study environment at Namrata Study Library for every board and competitive exam aspirant in Jamui."
+		},
 		about: {
 			eyebrow: "About the Hall",
 			titlePrefix: "Why",
@@ -890,7 +899,7 @@ var SITE_COPY = {
 			headingStart: "Let’s",
 			headingItalic: "Connect",
 			headingEnd: "there",
-			adminBtn: "Admin Desk Portal",
+			callBtn: "Call for Admission",
 			blurb: "Quiet private desks bright lighting WiFi CCTV and AC & Non AC comfort in the heart of Jamui",
 			navTitle: "Navigation",
 			contactTitle: "Contact",
@@ -902,11 +911,15 @@ var SITE_COPY = {
 			motto: "Study Focus Discipline"
 		},
 		topbar: {
-			admin: "Admin",
-			adminDesk: "Admin Desk",
+			whatsapp: "WhatsApp",
 			call: "Call",
 			translateShort: "Voice",
 			loaderLabel: "Loading"
+		},
+		notice: {
+			label: "Notice",
+			defaultText: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily",
+			dismissLabel: "Dismiss notice"
 		}
 	},
 	hi: {
@@ -986,6 +999,15 @@ var SITE_COPY = {
 					href: "#plans"
 				}
 			]
+		},
+		director: {
+			eyebrow: "हमारा नेतृत्व",
+			titlePrefix: "हमारे",
+			titleItalic: "निदेशक से मिलें",
+			role: "निदेशक – नम्रता स्टडी लाइब्रेरी",
+			name: "नीरज कुमार",
+			subtitle: "लॉ स्टूडेंट | भावी विधिक पेशेवर",
+			bio: "जमुई में बोर्ड और प्रतियोगी परीक्षाओं की तैयारी करने वाले हर छात्र के लिए शांत, अनुशासित और एकाग्र अध्ययन का माहौल बनाने के लिए समर्पित।"
 		},
 		about: {
 			eyebrow: "लाइब्रेरी परिचय",
@@ -1265,7 +1287,7 @@ var SITE_COPY = {
 			headingStart: "आइए",
 			headingItalic: "जुड़ें",
 			headingEnd: "हमसे",
-			adminBtn: "एडमिन डेस्क पोर्टल",
+			callBtn: "एडमिशन के लिए कॉल करें",
 			blurb: "जमुई के बीचोबीच शांत निजी डेस्क तेज रोशनी वाईफाई CCTV और AC व Non AC की सुविधा",
 			navTitle: "नेविगेशन",
 			contactTitle: "संपर्क",
@@ -1277,18 +1299,22 @@ var SITE_COPY = {
 			motto: "अध्ययन एकाग्रता अनुशासन"
 		},
 		topbar: {
-			admin: "एडमिन",
-			adminDesk: "एडमिन डेस्क",
+			whatsapp: "व्हाट्सएप",
 			call: "कॉल",
 			translateShort: "अनुवाद",
 			loaderLabel: "लोडिंग"
+		},
+		notice: {
+			label: "सूचना",
+			defaultText: "एडमिशन शुरू · AC व Non-AC सीट उपलब्ध · प्रतिदिन 10 मिनट का फ्री ट्रायल",
+			dismissLabel: "सूचना बंद करें"
 		}
 	}
 };
 var DEFAULT_PLACE = "Near MBS Mall Jhajha Bus Stand Jamui Bihar";
 var DEFAULT_PHONE = "9341377075";
 var DEFAULT_PHONE_PRETTY = "93413 77075";
-var MAP_URL = "https://www.google.com/maps/search/?api=1&query=MBS%20Mall%20Jhajha%20Bus%20Stand%20Jamui";
+var MAP_URL = "https://maps.app.goo.gl/PGb2fobTKrXJexem6?g_st=iw";
 var INSTAGRAM_URL = "https://www.instagram.com/namratalibrary/";
 var FACILITY_ICONS = [
 	Wifi,
@@ -1347,7 +1373,11 @@ function LibrarySite() {
 	const [phone, setPhone] = (0, import_react.useState)(DEFAULT_PHONE);
 	const [phonePretty, setPhonePretty] = (0, import_react.useState)(DEFAULT_PHONE_PRETTY);
 	const [place, setPlace] = (0, import_react.useState)(DEFAULT_PLACE);
+	const [year, setYear] = (0, import_react.useState)(2026);
+	const [noticeInfo, setNoticeInfo] = (0, import_react.useState)(null);
+	const [noticeDismissed, setNoticeDismissed] = (0, import_react.useState)(false);
 	const t = SITE_COPY[lang];
+	const liveNoticeText = noticeDismissed ? "" : noticeInfo !== null ? noticeInfo.active ? noticeInfo.text : "" : t.notice.defaultText;
 	const allGalleryPhotos = [...SPACE_IMAGES.map((img, i) => ({
 		...img,
 		caption: t.spaces.items[i]?.caption ?? ""
@@ -1356,6 +1386,7 @@ function LibrarySite() {
 		caption: t.spaces.posterCaption
 	}];
 	(0, import_react.useEffect)(() => {
+		setYear((/* @__PURE__ */ new Date()).getFullYear());
 		try {
 			const savedLang = localStorage.getItem("namrata-lang");
 			if (savedLang === "hi" || savedLang === "en") setLang(savedLang);
@@ -1410,6 +1441,10 @@ function LibrarySite() {
 				setPhonePretty(`${digits.slice(0, 5)} ${digits.slice(5)}`);
 			}
 			if (info.place?.trim()) setPlace(info.place.trim());
+			if (typeof info.noticeActive === "boolean") setNoticeInfo({
+				active: info.noticeActive,
+				text: (info.noticeText ?? "").trim()
+			});
 		}).catch(() => void 0);
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -1547,11 +1582,6 @@ function LibrarySite() {
 													"aria-hidden": true
 												})
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-												to: "/admin",
-												className: "hidden rounded-full border border-white/20 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90 transition-colors hover:border-amber hover:text-amber sm:inline-flex",
-												children: t.topbar.admin
-											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 												href: `tel:+91${phone}`,
 												onClick: () => playTapSound(),
@@ -1587,15 +1617,23 @@ function LibrarySite() {
 										children: item.label
 									}, item.href)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center gap-2 pt-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
-											to: "/admin",
-											className: "flex-1 rounded-full border border-white/25 px-4 py-2 text-center text-xs font-semibold text-white",
-											onClick: () => setMenuOpen(false),
-											children: t.topbar.adminDesk
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+											href: whatsappDirectUrl,
+											target: "_blank",
+											rel: "noreferrer",
+											className: "flex-1 rounded-full border border-white/25 px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-white",
+											onClick: () => {
+												playTapSound();
+												setMenuOpen(false);
+											},
+											children: t.topbar.whatsapp
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 											href: `tel:+91${phone}`,
-											className: "flex-1 rounded-full bg-amber px-4 py-2 text-center text-xs font-bold text-forest-deep",
-											onClick: () => setMenuOpen(false),
+											className: "flex-1 rounded-full bg-amber px-4 py-2.5 text-center text-xs font-bold whitespace-nowrap text-forest-deep",
+											onClick: () => {
+												playTapSound();
+												setMenuOpen(false);
+											},
 											children: [
 												t.topbar.call,
 												" ",
@@ -1608,10 +1646,40 @@ function LibrarySite() {
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 							id: "home",
-							className: "bg-white pt-10 pb-14 sm:pt-14 sm:pb-20",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "bg-white pt-6 pb-14 sm:pt-10 sm:pb-20",
+							children: [liveNoticeText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mx-auto mb-6 max-w-6xl px-4 sm:mb-8 sm:px-6",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-3 rounded-2xl border border-amber/60 bg-soft px-3.5 py-2.5 sm:px-4 sm:py-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex min-w-0 items-center gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "grid size-8 shrink-0 place-items-center rounded-xl bg-forest text-amber",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, {
+												className: "size-4",
+												"aria-hidden": true
+											})
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "min-w-0 text-xs leading-snug font-medium text-[#1b241b] sm:text-sm",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-bold text-forest-deep",
+												children: [t.notice.label, " · "]
+											}), liveNoticeText]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setNoticeDismissed(true),
+										"aria-label": t.notice.dismissLabel,
+										className: "grid size-8 shrink-0 place-items-center rounded-lg text-[#5c635b] transition-colors hover:bg-white hover:text-[#1b241b]",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+											className: "size-4",
+											"aria-hidden": true
+										})
+									})]
+								})
+							}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "lg:col-span-6",
@@ -1735,7 +1803,7 @@ function LibrarySite() {
 										]
 									})
 								})]
-							})
+							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "overflow-hidden border-y border-amber/40 bg-amber py-3.5 text-forest-deep",
@@ -1819,6 +1887,66 @@ function LibrarySite() {
 											]
 										}, item.title);
 									})
+								})]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+							id: "director",
+							className: "border-t border-[#e7e4db] bg-soft py-14 sm:py-20",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mx-auto max-w-6xl px-4 sm:px-6",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs font-bold tracking-widest text-forest uppercase",
+									children: t.director.eyebrow
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
+									children: [
+										t.director.titlePrefix,
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-accent-italic text-amber",
+											children: t.director.titleItalic
+										})
+									]
+								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-8 grid items-center gap-8 rounded-3xl border border-[#e3dfd4] bg-white p-6 shadow-sm sm:grid-cols-12 sm:gap-10 sm:p-8",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mx-auto w-full max-w-[240px] sm:col-span-5 sm:max-w-[300px] lg:col-span-4",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "aspect-[1067/1474] overflow-hidden rounded-2xl border-2 border-amber/70 bg-[#0b1f3a] shadow-md",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												src: "/assets/aistudio/image_177da7f7.png",
+												alt: "Niraj Kumar — Director, Namrata Study Library",
+												className: "h-full w-full object-cover",
+												loading: "lazy",
+												decoding: "async"
+											})
+										})
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "sm:col-span-7 lg:col-span-8",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs font-bold tracking-widest text-amber-deep uppercase",
+												children: t.director.role
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "mt-2 text-2xl font-extrabold tracking-tight text-[#1b241b] sm:text-3xl",
+												children: t.director.name
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "mt-2 inline-flex items-center gap-2 text-sm font-semibold text-forest sm:text-base",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scale, {
+													className: "size-4 shrink-0 text-amber-deep",
+													"aria-hidden": true
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.director.subtitle })]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-5 h-px w-full bg-[#e7e4db]" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "max-w-2xl text-[15px] leading-relaxed text-[#475047] sm:text-base",
+												children: t.director.bio
+											})
+										]
+									})]
 								})]
 							})
 						}),
@@ -2587,12 +2715,13 @@ function LibrarySite() {
 										" ",
 										t.footer.headingEnd
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Link, {
-									to: "/admin",
-									className: "press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold text-white hover:bg-forest-deep",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.footer.adminBtn }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: `tel:+91${phone}`,
+									onClick: () => playTapSound(),
+									className: "press inline-flex shrink-0 items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold whitespace-nowrap text-white hover:bg-forest-deep",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.footer.callBtn }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "grid size-8 place-items-center rounded-full bg-amber text-forest-deep",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
 											className: "size-3.5",
 											"aria-hidden": true
 										})
@@ -2643,7 +2772,16 @@ function LibrarySite() {
 												className: "font-bold text-forest hover:underline",
 												children: ["+91 ", phonePretty]
 											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: place }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												href: MAP_URL,
+												target: "_blank",
+												rel: "noreferrer",
+												className: "inline-flex items-start gap-1.5 hover:text-forest hover:underline",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+													className: "mt-0.5 size-3.5 shrink-0 text-forest",
+													"aria-hidden": true
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: place })]
+											}) }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: t.footer.hoursDaily })
 										]
 									})] }),
@@ -2675,7 +2813,7 @@ function LibrarySite() {
 								className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
 									"© ",
-									(/* @__PURE__ */ new Date()).getFullYear(),
+									year,
 									" ",
 									t.footer.rights
 								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {

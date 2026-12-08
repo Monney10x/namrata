@@ -32,6 +32,15 @@ export interface SiteCopy {
       href: string;
     }[];
   };
+  director: {
+    eyebrow: string;
+    titlePrefix: string;
+    titleItalic: string;
+    role: string;
+    name: string;
+    subtitle: string;
+    bio: string;
+  };
   about: {
     eyebrow: string;
     titlePrefix: string;
@@ -122,7 +131,7 @@ export interface SiteCopy {
     headingStart: string;
     headingItalic: string;
     headingEnd: string;
-    adminBtn: string;
+    callBtn: string;
     blurb: string;
     navTitle: string;
     contactTitle: string;
@@ -134,11 +143,15 @@ export interface SiteCopy {
     motto: string;
   };
   topbar: {
-    admin: string;
-    adminDesk: string;
+    whatsapp: string;
     call: string;
     translateShort: string;
     loaderLabel: string;
+  };
+  notice: {
+    label: string;
+    defaultText: string;
+    dismissLabel: string;
   };
 }
 
@@ -202,6 +215,15 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
           href: "#plans",
         },
       ],
+    },
+    director: {
+      eyebrow: "Our Leadership",
+      titlePrefix: "Meet Our",
+      titleItalic: "Director",
+      role: "Director – Namrata Study Library",
+      name: "Niraj Kumar",
+      subtitle: "Law Student | Aspiring Legal Professional",
+      bio: "Guiding a focused, disciplined, and peaceful study environment at Namrata Study Library for every board and competitive exam aspirant in Jamui.",
     },
     about: {
       eyebrow: "About the Hall",
@@ -401,7 +423,7 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
       headingStart: "Let’s",
       headingItalic: "Connect",
       headingEnd: "there",
-      adminBtn: "Admin Desk Portal",
+      callBtn: "Call for Admission",
       blurb: "Quiet private desks bright lighting WiFi CCTV and AC & Non AC comfort in the heart of Jamui",
       navTitle: "Navigation",
       contactTitle: "Contact",
@@ -413,11 +435,15 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
       motto: "Study Focus Discipline",
     },
     topbar: {
-      admin: "Admin",
-      adminDesk: "Admin Desk",
+      whatsapp: "WhatsApp",
       call: "Call",
       translateShort: "Voice",
       loaderLabel: "Loading",
+    },
+    notice: {
+      label: "Notice",
+      defaultText: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily",
+      dismissLabel: "Dismiss notice",
     },
   },
   hi: {
@@ -479,6 +505,15 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
           href: "#plans",
         },
       ],
+    },
+    director: {
+      eyebrow: "हमारा नेतृत्व",
+      titlePrefix: "हमारे",
+      titleItalic: "निदेशक से मिलें",
+      role: "निदेशक – नम्रता स्टडी लाइब्रेरी",
+      name: "नीरज कुमार",
+      subtitle: "लॉ स्टूडेंट | भावी विधिक पेशेवर",
+      bio: "जमुई में बोर्ड और प्रतियोगी परीक्षाओं की तैयारी करने वाले हर छात्र के लिए शांत, अनुशासित और एकाग्र अध्ययन का माहौल बनाने के लिए समर्पित।",
     },
     about: {
       eyebrow: "लाइब्रेरी परिचय",
@@ -678,7 +713,7 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
       headingStart: "आइए",
       headingItalic: "जुड़ें",
       headingEnd: "हमसे",
-      adminBtn: "एडमिन डेस्क पोर्टल",
+      callBtn: "एडमिशन के लिए कॉल करें",
       blurb: "जमुई के बीचोबीच शांत निजी डेस्क तेज रोशनी वाईफाई CCTV और AC व Non AC की सुविधा",
       navTitle: "नेविगेशन",
       contactTitle: "संपर्क",
@@ -690,11 +725,15 @@ export const SITE_COPY: Record<UiLang, SiteCopy> = {
       motto: "अध्ययन एकाग्रता अनुशासन",
     },
     topbar: {
-      admin: "एडमिन",
-      adminDesk: "एडमिन डेस्क",
+      whatsapp: "व्हाट्सएप",
       call: "कॉल",
       translateShort: "अनुवाद",
       loaderLabel: "लोडिंग",
+    },
+    notice: {
+      label: "सूचना",
+      defaultText: "एडमिशन शुरू · AC व Non-AC सीट उपलब्ध · प्रतिदिन 10 मिनट का फ्री ट्रायल",
+      dismissLabel: "सूचना बंद करें",
     },
   },
 };

@@ -51817,6 +51817,35 @@ var Firestore = class extends Firestore$1 {
 		}
 	}
 };
+/**
+* Initializes a new instance of {@link Firestore} with the provided settings.
+* Can only be called before any other function, including
+* {@link (getFirestore:1)}. If the custom settings are empty, this function is
+* equivalent to calling {@link (getFirestore:1)}.
+*
+* @param app - The {@link @firebase/app#FirebaseApp} with which the {@link Firestore} instance will
+* be associated.
+* @param settings - A settings object to configure the {@link Firestore} instance.
+* @param databaseId - The name of the database.
+* @returns A newly initialized {@link Firestore} instance.
+*/
+function initializeFirestore(app, settings, databaseId) {
+	if (!databaseId) databaseId = DEFAULT_DATABASE_NAME;
+	const provider = _getProvider(app, "firestore");
+	if (provider.isInitialized(databaseId)) {
+		const existingInstance = provider.getImmediate({ identifier: databaseId });
+		const initialSettings = provider.getOptions(databaseId);
+		if (deepEqual(initialSettings, settings)) return existingInstance;
+		else throw new FirestoreError(Code.FAILED_PRECONDITION, "initializeFirestore() has already been called with different options. To avoid this error, call initializeFirestore() with the same options as when it was originally called, or call getFirestore() to return the already initialized instance.");
+	}
+	if (settings.cacheSizeBytes !== void 0 && settings.localCache !== void 0) throw new FirestoreError(Code.INVALID_ARGUMENT, "cache and cacheSizeBytes cannot be specified at the same time as cacheSizeBytes willbe deprecated. Instead, specify the cache size in the cache object");
+	if (settings.cacheSizeBytes !== void 0 && settings.cacheSizeBytes !== -1 && settings.cacheSizeBytes < LRU_MINIMUM_CACHE_SIZE_BYTES) throw new FirestoreError(Code.INVALID_ARGUMENT, `cacheSizeBytes must be at least ${LRU_MINIMUM_CACHE_SIZE_BYTES}`);
+	if (settings.host && isCloudWorkstation(settings.host)) pingServer(settings.host);
+	return provider.initialize({
+		options: settings,
+		instanceIdentifier: databaseId
+	});
+}
 function getFirestore(appOrDatabaseId, optionalDatabaseId) {
 	const app = typeof appOrDatabaseId === "object" ? appOrDatabaseId : getApp();
 	const databaseId = typeof appOrDatabaseId === "string" ? appOrDatabaseId : optionalDatabaseId || DEFAULT_DATABASE_NAME;
@@ -53324,18 +53353,6 @@ function getDoc(reference) {
 	const firestore = cast(reference.firestore, Firestore);
 	return firestoreClientGetDocumentViaSnapshotListener(ensureFirestoreConfigured(firestore), reference._key).then((snapshot) => convertToDocSnapshot(firestore, reference, snapshot));
 }
-/**
-* Reads the document referred to by this `DocumentReference` from the server.
-* Returns an error if the network is not available.
-*
-* @returns A `Promise` that resolves with a `DocumentSnapshot` containing the
-* document contents.
-*/
-function getDocFromServer(reference) {
-	reference = cast(reference, DocumentReference);
-	const firestore = cast(reference.firestore, Firestore);
-	return firestoreClientGetDocumentViaSnapshotListener(ensureFirestoreConfigured(firestore), reference._key, { source: "server" }).then((snapshot) => convertToDocSnapshot(firestore, reference, snapshot));
-}
 function getDocs(query) {
 	query = cast(query, Query);
 	const firestore = cast(query.firestore, Firestore);
@@ -53545,4 +53562,4 @@ function writeBatch(firestore) {
 * limitations under the License.
 */
 registerFirestore("node");
-export { limit as a, setDoc as c, collection as d, doc as f, getDocs as i, updateDoc as l, serverTimestamp as m, getDoc as n, onSnapshot as o, getFirestore as p, getDocFromServer as r, query as s, deleteDoc as t, writeBatch as u };
+export { onSnapshot as a, updateDoc as c, doc as d, getFirestore as f, limit as i, writeBatch as l, serverTimestamp as m, getDoc as n, query as o, initializeFirestore as p, getDocs as r, setDoc as s, deleteDoc as t, collection as u };

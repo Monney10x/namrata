@@ -10,6 +10,7 @@ import {
   CircleHelp,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   MessageCircle,
   Plus,
   Search,
@@ -21,11 +22,13 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updatePassword,
   type User,
@@ -88,6 +91,8 @@ function defaultConfig(): DeskConfig {
     at: 0,
     phone: "9341377075",
     place: "Near MBS Mall, Jhajha Bus Stand, Jamui, Bihar",
+    noticeText: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily",
+    noticeActive: true,
     shifts: SHIFTS.map((shift) => ({ id: shift.id, label: `${shift.id} shift`, time: shift.time })),
     plans: PLANS.map((plan) => ({ id: plan.id, label: plan.label, time: plan.time, shifts: [...plan.shifts] })),
   };
@@ -107,6 +112,8 @@ function configOf(raw?: DeskConfig): DeskConfig {
     at: raw.at || 0,
     phone: (raw.phone || base.phone).replace(/\D/g, "").slice(-10) || base.phone,
     place: raw.place?.trim() || base.place,
+    noticeText: raw.noticeText !== undefined ? raw.noticeText : base.noticeText,
+    noticeActive: typeof raw.noticeActive === "boolean" ? raw.noticeActive : base.noticeActive,
     shifts: base.shifts.map((shift) => {
       const hit = raw.shifts?.find((item) => item.id === shift.id);
       const rawTime = hit?.time?.trim() || "";
@@ -211,6 +218,8 @@ type DeskConfig = {
   at: number;
   phone: string;
   place: string;
+  noticeText?: string;
+  noticeActive?: boolean;
   shifts: { id: Shift; label: string; time: string }[];
   plans: { id: string; label: string; time: string; shifts: Shift[] }[];
 };
@@ -534,6 +543,11 @@ function AdminDesk() {
   }, [view]);
 
   useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      if (err instanceof Error && !err.message.includes("no-auth-event")) {
+        setAuthError(err.message);
+      }
+    });
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       if (!nextUser) {
         setUser(null);
@@ -921,7 +935,21 @@ function AdminDesk() {
     try {
       await signInWithPopup(auth, googleAuthProvider);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Sign-in failed");
+      const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code?: unknown }).code) : "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/web-storage-unsupported"
+      ) {
+        try {
+          await signInWithRedirect(auth, googleAuthProvider);
+          return;
+        } catch (redirectErr) {
+          setAuthError(redirectErr instanceof Error ? redirectErr.message : "Sign-in failed");
+        }
+      } else {
+        setAuthError(err instanceof Error ? err.message : "Sign-in failed");
+      }
     } finally {
       setSigningIn(false);
     }
@@ -1021,7 +1049,7 @@ function AdminDesk() {
   if (!user) {
     return (
       <div
-        className="relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 py-8 text-[#1a1814]"
+        className="relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-[#1a1814] sm:px-6"
         style={{ fontFamily: '"DM Sans", "Noto Sans Devanagari", sans-serif' }}
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" />
@@ -1199,7 +1227,7 @@ function AdminDesk() {
 
   return (
     <DeskContext.Provider value={configOf(data.config)}>
-    <div className="admin-shell desk-bg min-h-svh overflow-x-hidden text-[#1c1915]">
+    <div className="admin-shell desk-bg min-h-svh overflow-x-hidden pb-[env(safe-area-inset-bottom)] text-[#1c1915]">
       {menu ? (
         <button
           type="button"
@@ -1208,7 +1236,7 @@ function AdminDesk() {
           className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[1px] lg:hidden"
         />
       ) : null}
-      <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`}>
         <div className="flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]">
           <span className="grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 ring-1 ring-[#e5c779]/45">
             <img src="/namrata-logo-mark.png" alt="Namrata Library" className="size-full object-contain" />
@@ -1276,7 +1304,7 @@ function AdminDesk() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8">
           <button
             type="button"
             className="shrink-0 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3 py-2 text-[13px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden"
@@ -1459,7 +1487,27 @@ function AdminDesk() {
             />
           ) : null}
           {view === "notifications" ? (
-            <Notifications expiring={expiring} expired={expired} pending={pending} onRemind={remind} onVerify={verify} />
+            <Notifications
+              expiring={expiring}
+              expired={expired}
+              pending={pending}
+              onRemind={remind}
+              onVerify={verify}
+              onSaveNotice={(noticeText, noticeActive) => {
+                commit(
+                  (current) => ({
+                    ...current,
+                    config: {
+                      ...configOf(current.config),
+                      noticeText: noticeText.trim().slice(0, 220),
+                      noticeActive,
+                      at: Date.now(),
+                    },
+                  }),
+                  noticeActive ? "Website Notice live ho gaya!" : "Website Notice hide ho gaya.",
+                );
+              }}
+            />
           ) : null}
           {view === "whatsapp" ? (
             <WhatsApp
@@ -2469,21 +2517,18 @@ function Members({
     });
   }
 
-  const field =
-    "w-full rounded-xl border border-[#d8cfc0] bg-[#fffdf8] px-4 py-3 text-[16px] font-medium text-[#14120e] placeholder:text-[#92887a] shadow-[0_1px_2px_rgba(26,24,20,0.03)] transition-colors focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15";
-  const labelCls = "block text-[15px] font-semibold text-[#1c1915]";
   const desk = useDesk();
 
   return (
-    <section className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
-            <Users className="size-5" />
+    <section className="rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-3.5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${open ? "hidden sm:flex" : "flex"}`}>
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b] sm:size-10">
+            <Users className="size-4.5 sm:size-5" />
           </span>
           <div>
-            <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Student Admission</h1>
-            <p className="mt-0.5 text-[14.5px] text-[#5a5247]">
+            <h1 className="text-[22px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Student Admission</h1>
+            <p className="mt-0.5 text-[13px] text-[#5a5247] sm:text-[14.5px]">
               Add new student admissions, manage seats, and track active memberships.
             </p>
           </div>
@@ -2491,283 +2536,339 @@ function Members({
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4.5 py-2.5 text-[14.5px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4 py-2 text-[14px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427] sm:px-4.5 sm:py-2.5 sm:text-[14.5px]"
         >
-          <Plus className="size-4.5" /> {open ? "Hide Form" : "New Admission"}
+          <Plus className="size-4 sm:size-4.5" /> {open ? "Hide Form" : "New Admission"}
         </button>
       </div>
       {open ? (
-        <form onSubmit={submit} className="mt-5 rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-5 sm:p-6">
-          <div className="mb-4 border-b border-[#e8e1d5] pb-3">
-            <h2 className="text-[19px] font-bold tracking-tight text-[#14120e]">New Student Admission</h2>
-            <p className="mt-0.5 text-[13.5px] text-[#5a5247]">Enter student details, shift, seat, and fee payment below.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-            <label className={labelCls}>
-              Full Name
-              <input
-                required
-                placeholder="Enter student full name"
-                value={form.name}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
-                className={`mt-1.5 ${field}`}
-              />
-            </label>
-            <label className={labelCls}>
-              Phone Number
-              <input
-                required
-                inputMode="numeric"
-                placeholder="10-digit mobile number"
-                value={form.phone}
-                onChange={(event) => setForm({ ...form, phone: event.target.value })}
-                className={`mt-1.5 tabular-nums ${field}`}
-              />
-            </label>
-            {(() => {
-              const shiftTime = (id: Shift) => desk.shifts.find((s) => s.id === id)?.time ?? SHIFTS.find((s) => s.id === id)?.time ?? "";
-              const quickPlans: { id: string; label: string; time: string; shifts: Shift[] }[] = [
-                ...desk.plans.slice(0, 3),
-                { id: "Night", label: "Night shift", time: shiftTime("Night"), shifts: ["Night"] },
-                ...desk.plans.slice(3, 4),
-                { id: "AE", label: "Afternoon + Evening (10 hr)", time: "11:00 am – 9:00 pm", shifts: ["Afternoon", "Evening"] },
-                { id: "ME", label: "Morning + Evening (10 hr)", time: `${shiftTime("Morning")} & ${shiftTime("Evening")}`, shifts: ["Morning", "Evening"] },
-                { id: "EN", label: "Evening + Night", time: "4:00 pm – 6:00 am", shifts: ["Evening", "Night"] },
-                ...desk.plans.slice(4),
-              ];
-              const chosenShifts = SHIFTS.map((item) => item.id).filter((shift) => form.picks[shift]);
-              const matchedPreset = quickPlans.find(
-                (p) => p.shifts.length === chosenShifts.length && p.shifts.every((s) => chosenShifts.includes(s)),
-              );
-              const sharedSeat = form.seats[chosenShifts[0] ?? "Morning"] || "1";
-              const useSplit = splitSeats && chosenShifts.length > 1;
+        (() => {
+          const cField =
+            "mt-1 w-full rounded-xl border border-[#d8cfc0] bg-[#fffdf8] px-2.5 py-2 text-[16px] font-medium text-[#14120e] placeholder:text-[#92887a] shadow-[0_1px_2px_rgba(26,24,20,0.03)] transition-colors focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15 sm:mt-1.5 sm:px-3.5 sm:py-2.5";
+          const cLabel = "block min-w-0 text-[12px] font-semibold text-[#1c1915] sm:text-[14px]";
+          const shiftTime = (id: Shift) =>
+            desk.shifts.find((s) => s.id === id)?.time ?? SHIFTS.find((s) => s.id === id)?.time ?? "";
+          const quickPlans: { id: string; label: string; time: string; shifts: Shift[] }[] = [
+            ...desk.plans.slice(0, 3),
+            { id: "Night", label: "Night shift", time: shiftTime("Night"), shifts: ["Night"] },
+            ...desk.plans.slice(3, 4),
+            { id: "AE", label: "Afternoon + Evening (10 hr)", time: "11:00 am – 9:00 pm", shifts: ["Afternoon", "Evening"] },
+            { id: "ME", label: "Morning + Evening (10 hr)", time: `${shiftTime("Morning")} & ${shiftTime("Evening")}`, shifts: ["Morning", "Evening"] },
+            { id: "EN", label: "Evening + Night", time: "4:00 pm – 6:00 am", shifts: ["Evening", "Night"] },
+            ...desk.plans.slice(4),
+          ];
+          const chosenShifts = SHIFTS.map((item) => item.id).filter((shift) => form.picks[shift]);
+          const matchedPreset = quickPlans.find(
+            (p) => p.shifts.length === chosenShifts.length && p.shifts.every((s) => chosenShifts.includes(s)),
+          );
+          const sharedSeat = form.seats[chosenShifts[0] ?? "Morning"] || "1";
+          const useSplit = splitSeats && chosenShifts.length > 1;
 
-              function pickQuickPlan(planId: string) {
-                if (planId === "Custom") return;
-                const hit = quickPlans.find((p) => p.id === planId);
-                if (!hit) return;
-                const picks: Record<Shift, boolean> = { Morning: false, Afternoon: false, Evening: false, Night: false };
-                for (const s of hit.shifts) picks[s] = true;
-                const seats: Record<Shift, string> = useSplit
-                  ? { ...form.seats }
-                  : { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat };
-                if (hit.shifts.length <= 1) setSplitSeats(false);
-                setForm({ ...form, plan: planId, picks, seats });
-              }
+          function pickQuickPlan(planId: string) {
+            if (planId === "Custom") return;
+            const hit = quickPlans.find((p) => p.id === planId);
+            if (!hit) return;
+            const picks: Record<Shift, boolean> = { Morning: false, Afternoon: false, Evening: false, Night: false };
+            for (const s of hit.shifts) picks[s] = true;
+            const seats: Record<Shift, string> = useSplit
+              ? { ...form.seats }
+              : { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat };
+            if (hit.shifts.length <= 1) setSplitSeats(false);
+            setForm({ ...form, plan: planId, picks, seats });
+          }
 
-              function toggleShift(shift: Shift) {
-                const nextPicks = { ...form.picks, [shift]: !form.picks[shift] };
-                const nextChosen = SHIFTS.map((item) => item.id).filter((id) => nextPicks[id]);
-                const nextSeats = !useSplit
-                  ? { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat }
-                  : { ...form.seats, [shift]: form.seats[shift] || sharedSeat };
-                const hit = quickPlans.find(
-                  (p) => p.shifts.length === nextChosen.length && p.shifts.every((s) => nextChosen.includes(s)),
-                );
-                if (nextChosen.length <= 1) setSplitSeats(false);
-                setForm({ ...form, plan: hit?.id ?? "Custom", picks: nextPicks, seats: nextSeats });
-              }
+          function toggleShift(shift: Shift) {
+            const nextPicks = { ...form.picks, [shift]: !form.picks[shift] };
+            const nextChosen = SHIFTS.map((item) => item.id).filter((id) => nextPicks[id]);
+            const nextSeats = !useSplit
+              ? { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat }
+              : { ...form.seats, [shift]: form.seats[shift] || sharedSeat };
+            const hit = quickPlans.find(
+              (p) => p.shifts.length === nextChosen.length && p.shifts.every((s) => nextChosen.includes(s)),
+            );
+            if (nextChosen.length <= 1) setSplitSeats(false);
+            setForm({ ...form, plan: hit?.id ?? "Custom", picks: nextPicks, seats: nextSeats });
+          }
 
-              return (
-                <div className="space-y-4 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-4 sm:col-span-2 sm:p-5">
-                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-                    <label className={labelCls}>
-                      Quick Plan / Shift Combo
-                      <select
-                        value={matchedPreset?.id ?? "Custom"}
-                        onChange={(event) => pickQuickPlan(event.target.value)}
-                        className={`mt-1.5 ${field}`}
-                      >
-                        {quickPlans.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                        <option value="Custom">Custom ({chosenShifts.length ? chosenShifts.join(" + ") : "pick below"})</option>
-                      </select>
-                      <span className="mt-1.5 block text-[13px] font-medium text-[#6b6256]">
-                        {matchedPreset ? matchedPreset.time : chosenShifts.length ? `${chosenShifts.length} shifts selected` : "Select at least 1 shift below"}
-                      </span>
-                    </label>
+          const shortShiftName: Record<Shift, string> = {
+            Morning: "Morn",
+            Afternoon: "Aft",
+            Evening: "Eve",
+            Night: "Night",
+          };
 
-                    {!useSplit ? (
-                      <label className={labelCls}>
-                        {chosenShifts.length > 1 ? "Select Seat (Same for all shifts)" : "Select Seat"}
-                        <select
-                          value={sharedSeat}
-                          onChange={(event) => {
-                            const s = event.target.value;
-                            setForm({ ...form, seats: { Morning: s, Afternoon: s, Evening: s, Night: s } });
-                          }}
-                          className={`mt-1.5 tabular-nums ${field}`}
-                        >
-                          {Array.from({ length: SEATS }, (_, index) => {
-                            const seat = index + 1;
-                            const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
-                            const note =
-                              takenIn.length === 0
-                                ? ""
-                                : chosenShifts.length === 1
-                                  ? " (taken)"
-                                  : ` (taken: ${takenIn.join(", ")})`;
-                            return (
-                              <option key={seat} value={seat}>
-                                Seat {seat}{note}
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </label>
-                    ) : (
-                      <div className="flex flex-col justify-center rounded-xl border border-[#e7dfd1] bg-[#faf7f1] px-4 py-3 text-[13.5px] font-medium text-[#5a5247]">
-                        Har selected shift ke card me niche alag seat number choose karo.
-                      </div>
-                    )}
-                  </div>
+          return (
+            <form onSubmit={submit} className="rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-3 sm:mt-5 sm:p-6">
+              <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#e8e1d5] pb-2 sm:mb-4 sm:pb-3">
+                <h2 className="text-[16px] font-bold tracking-tight text-[#14120e] sm:text-[19px]">
+                  New Student Admission
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg border border-[#dfd7ca] bg-white px-2.5 py-1 text-xs font-semibold text-[#5a5247] sm:hidden"
+                >
+                  Close
+                </button>
+              </div>
 
-                  <div>
-                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[13.5px] font-semibold text-[#3f382f]">
-                        Select Shifts ({chosenShifts.length} selected — koi bhi 1, 2, 3 ya 4 tick karo)
-                      </span>
-                      {chosenShifts.length > 1 ? (
-                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2.5 py-1 text-[12.5px] font-semibold text-[#1d321b]">
-                          <input
-                            type="checkbox"
-                            checked={splitSeats}
-                            onChange={(event) => {
-                              const next = event.target.checked;
-                              setSplitSeats(next);
-                              if (!next) {
-                                setForm({
-                                  ...form,
-                                  seats: { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat },
-                                });
-                              }
-                            }}
-                            className="size-4 accent-[#1d321b]"
-                          />
-                          Different seat per shift
-                        </label>
-                      ) : null}
-                    </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                      {SHIFTS.map((item) => {
-                        const checked = form.picks[item.id];
-                        const time = shiftTime(item.id);
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                <label className={cLabel}>
+                  Full Name
+                  <input
+                    required
+                    placeholder="Student name"
+                    value={form.name}
+                    onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    className={cField}
+                  />
+                </label>
+
+                <label className={cLabel}>
+                  Phone Number
+                  <input
+                    required
+                    inputMode="numeric"
+                    placeholder="10-digit mobile"
+                    value={form.phone}
+                    onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                    className={`tabular-nums ${cField}`}
+                  />
+                </label>
+
+                <label className={cLabel}>
+                  Plan / Shift
+                  <select
+                    value={matchedPreset?.id ?? "Custom"}
+                    onChange={(event) => pickQuickPlan(event.target.value)}
+                    className={cField}
+                  >
+                    {quickPlans.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                    <option value="Custom">
+                      Custom ({chosenShifts.length ? chosenShifts.join("+") : "pick"})
+                    </option>
+                  </select>
+                </label>
+
+                {!useSplit ? (
+                  <label className={cLabel}>
+                    Seat (1–100)
+                    <select
+                      value={sharedSeat}
+                      onChange={(event) => {
+                        const s = event.target.value;
+                        setForm({ ...form, seats: { Morning: s, Afternoon: s, Evening: s, Night: s } });
+                      }}
+                      className={`tabular-nums ${cField}`}
+                    >
+                      {Array.from({ length: SEATS }, (_, index) => {
+                        const seat = index + 1;
+                        const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
+                        const note =
+                          takenIn.length === 0
+                            ? ""
+                            : chosenShifts.length === 1
+                              ? " (taken)"
+                              : ` (${takenIn.join(",")})`;
                         return (
-                          <div
-                            key={item.id}
-                            className={`rounded-xl border p-3 transition-colors ${
-                              checked
-                                ? "border-[#2a4427] bg-[#edf4ec]/80 shadow-[0_1px_4px_rgba(29,50,27,0.08)]"
-                                : "border-[#e3dbce] bg-[#faf7f1]/70 hover:border-[#cfc4b2]"
-                            }`}
-                          >
-                            <label className="flex cursor-pointer items-start gap-2.5">
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleShift(item.id)}
-                                className="mt-0.5 size-4.5 shrink-0 accent-[#1d321b]"
-                              />
-                              <span className="min-w-0">
-                                <span className={`block text-[14.5px] font-bold leading-tight ${checked ? "text-[#142613]" : "text-[#2c261f]"}`}>
-                                  {item.id}
-                                </span>
-                                <span className="mt-0.5 block text-[12px] font-medium text-[#645b4f]">{time}</span>
-                              </span>
-                            </label>
-                            {useSplit && checked ? (
-                              <select
-                                aria-label={`${item.id} seat`}
-                                value={form.seats[item.id]}
-                                onChange={(event) =>
-                                  setForm({ ...form, seats: { ...form.seats, [item.id]: event.target.value } })
-                                }
-                                className="mt-2.5 w-full rounded-lg border border-[#c9d8c7] bg-white px-2.5 py-1.5 text-[13.5px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
-                              >
-                                {Array.from({ length: SEATS }, (_, index) => {
-                                  const seat = index + 1;
-                                  const taken = seatTaken(members, item.id, seat);
-                                  return (
-                                    <option key={seat} value={seat}>
-                                      Seat {seat}{taken ? " (taken)" : ""}
-                                    </option>
-                                  );
-                                })}
-                              </select>
-                            ) : null}
-                          </div>
+                          <option key={seat} value={seat}>
+                            Seat {seat}
+                            {note}
+                          </option>
                         );
                       })}
-                    </div>
+                    </select>
+                  </label>
+                ) : (
+                  <div className="flex items-center rounded-xl border border-[#e7dfd1] bg-[#fffdf8] px-2.5 py-2 text-[11.5px] font-medium text-[#5a5247] sm:px-3 sm:text-[13px]">
+                    Alag seat niche select karo
                   </div>
+                )}
+
+                {/* Compact 4-in-a-row Shifts Strip */}
+                <div className="col-span-2 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-2.5 sm:p-3.5">
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-semibold text-[#3f382f] sm:text-[13px]">
+                      Shifts ({chosenShifts.length} selected{matchedPreset ? ` · ${matchedPreset.time}` : ""})
+                    </span>
+                    {chosenShifts.length > 1 ? (
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2 py-0.5 text-[11px] font-semibold text-[#1d321b] sm:text-[12px]">
+                        <input
+                          type="checkbox"
+                          checked={splitSeats}
+                          onChange={(event) => {
+                            const next = event.target.checked;
+                            setSplitSeats(next);
+                            if (!next) {
+                              setForm({
+                                ...form,
+                                seats: { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat },
+                              });
+                            }
+                          }}
+                          className="size-3.5 accent-[#1d321b]"
+                        />
+                        Diff seat
+                      </label>
+                    ) : null}
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                    {SHIFTS.map((item) => {
+                      const checked = form.picks[item.id];
+                      const time = shiftTime(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleShift(item.id)}
+                          aria-pressed={checked}
+                          className={`rounded-lg border px-1.5 py-1.5 text-center transition-colors sm:rounded-xl sm:px-3 sm:py-2 ${
+                            checked
+                              ? "border-[#2a4427] bg-[#1d321b] text-[#fffdf8] shadow-xs"
+                              : "border-[#e3dbce] bg-[#faf7f1] text-[#2c261f] hover:border-[#cfc4b2]"
+                          }`}
+                        >
+                          <span className="block text-[12px] font-bold leading-tight sm:hidden">
+                            {shortShiftName[item.id]}
+                          </span>
+                          <span className="hidden text-[13.5px] font-bold leading-tight sm:block">{item.id}</span>
+                          <span
+                            className={`mt-0.5 hidden truncate text-[11px] sm:block ${
+                              checked ? "text-[#e5c779]" : "text-[#645b4f]"
+                            }`}
+                          >
+                            {time}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {useSplit ? (
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {chosenShifts.map((shiftId) => (
+                        <label key={shiftId} className="block text-[11px] font-semibold text-[#3f382f]">
+                          {shiftId} Seat
+                          <select
+                            aria-label={`${shiftId} seat`}
+                            value={form.seats[shiftId]}
+                            onChange={(event) =>
+                              setForm({ ...form, seats: { ...form.seats, [shiftId]: event.target.value } })
+                            }
+                            className="mt-0.5 w-full rounded-lg border border-[#c9d8c7] bg-white px-2 py-1.5 text-[14px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                          >
+                            {Array.from({ length: SEATS }, (_, index) => {
+                              const seat = index + 1;
+                              const taken = seatTaken(members, shiftId, seat);
+                              return (
+                                <option key={seat} value={seat}>
+                                  Seat {seat}
+                                  {taken ? " (taken)" : ""}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-              );
-            })()}
-            <label className={labelCls}>
-              Plan Duration
-              <select
-                value={form.months}
-                onChange={(event) => setForm({ ...form, months: event.target.value, expiry: addMonths(form.joined, Number(event.target.value) || 1) })}
-                className={`mt-1.5 ${field}`}
-              >
-                {Array.from({ length: 12 }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>
-                    {index + 1 === 12 ? "1 Year" : `${index + 1} Month${index === 0 ? "" : "s"}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={labelCls}>
-              Joining Date
-              <input
-                required
-                type="date"
-                value={form.joined}
-                onChange={(event) => setForm({ ...form, joined: event.target.value, expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry })}
-                className={`mt-1.5 tabular-nums ${field}`}
-              />
-            </label>
-            <label className={labelCls}>
-              Expiry Date
-              <input
-                required
-                type="date"
-                value={form.expiry}
-                onChange={(event) => setForm({ ...form, expiry: event.target.value })}
-                className={`mt-1.5 tabular-nums ${field}`}
-              />
-            </label>
-            <label className={labelCls}>
-              Fee Amount (₹)
-              <input
-                type="number"
-                min={0}
-                placeholder="e.g. 500"
-                value={form.amount}
-                onChange={(event) => setForm({ ...form, amount: event.target.value })}
-                className={`mt-1.5 tabular-nums ${field}`}
-              />
-            </label>
-            <label className={labelCls}>
-              Payment Mode
-              <select value={form.pay} onChange={(event) => setForm({ ...form, pay: event.target.value as "Cash" | "UPI" | "Pending" })} className={`mt-1.5 ${field}`}>
-                <option>Cash</option>
-                <option>UPI</option>
-                <option>Pending</option>
-              </select>
-            </label>
-            {error ? <p className="text-[14.5px] font-medium text-[#a12f3d] sm:col-span-2">{error}</p> : null}
-            <button
-              type="submit"
-              className="mt-1 rounded-xl bg-[#1d321b] py-3.5 text-[16px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:col-span-2"
-            >
-              Save Admission
-            </button>
-          </div>
-        </form>
+
+                {/* Duration + Fee + Payment Mode in 1 compact row */}
+                <div className="col-span-2 grid grid-cols-3 gap-2 sm:gap-4">
+                  <label className={cLabel}>
+                    Duration
+                    <select
+                      value={form.months}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          months: event.target.value,
+                          expiry: addMonths(form.joined, Number(event.target.value) || 1),
+                        })
+                      }
+                      className={cField}
+                    >
+                      {Array.from({ length: 12 }, (_, index) => (
+                        <option key={index + 1} value={index + 1}>
+                          {index + 1 === 12 ? "1 Year" : `${index + 1} Mo`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className={cLabel}>
+                    Fee (₹)
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="500"
+                      value={form.amount}
+                      onChange={(event) => setForm({ ...form, amount: event.target.value })}
+                      className={`tabular-nums ${cField}`}
+                    />
+                  </label>
+
+                  <label className={cLabel}>
+                    Mode
+                    <select
+                      value={form.pay}
+                      onChange={(event) => setForm({ ...form, pay: event.target.value as "Cash" | "UPI" | "Pending" })}
+                      className={cField}
+                    >
+                      <option>Cash</option>
+                      <option>UPI</option>
+                      <option>Pending</option>
+                    </select>
+                  </label>
+                </div>
+
+                {/* Joining + Expiry dates side-by-side */}
+                <label className={cLabel}>
+                  Joining Date
+                  <input
+                    required
+                    type="date"
+                    value={form.joined}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        joined: event.target.value,
+                        expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry,
+                      })
+                    }
+                    className={`tabular-nums ${cField}`}
+                  />
+                </label>
+
+                <label className={cLabel}>
+                  Expiry Date
+                  <input
+                    required
+                    type="date"
+                    value={form.expiry}
+                    onChange={(event) => setForm({ ...form, expiry: event.target.value })}
+                    className={`tabular-nums ${cField}`}
+                  />
+                </label>
+
+                {error ? <p className="col-span-2 text-[13px] font-medium text-[#a12f3d] sm:text-[14.5px]">{error}</p> : null}
+
+                <button
+                  type="submit"
+                  className="col-span-2 mt-0.5 rounded-xl bg-[#1d321b] py-2.5 text-[15px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:py-3.5 sm:text-[16px]"
+                >
+                  Save Admission
+                </button>
+              </div>
+            </form>
+          );
+        })()
       ) : null}
       {members.length === 0 ? <p className="mt-5 text-[15px] text-[#6b6256]">No students admitted yet. Fill out the form above and click Save Admission.</p> : null}
       <ul className="mt-5 space-y-3">
@@ -3647,23 +3748,126 @@ function Renewals({
   );
 }
 
+const NOTICE_PRESETS = [
+  {
+    label: "Admission Open",
+    text: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily",
+  },
+  {
+    label: "Sunday Test",
+    text: "Sunday Special Exam Study Session · Library hall open 6:00 AM – 11:00 PM",
+  },
+  {
+    label: "Holiday Notice",
+    text: "Important Notice: Library will remain closed tomorrow. Regular timing resumes next day.",
+  },
+];
+
+function PublicNoticeCard({
+  onSaveNotice,
+}: {
+  onSaveNotice: (noticeText: string, noticeActive: boolean) => void;
+}) {
+  const desk = useDesk();
+  const [text, setText] = useState(desk.noticeText ?? "");
+  const [active, setActive] = useState(Boolean(desk.noticeActive));
+
+  useEffect(() => {
+    setText(desk.noticeText ?? "");
+    setActive(Boolean(desk.noticeActive));
+  }, [desk.noticeText, desk.noticeActive]);
+
+  function handleSave(event: FormEvent) {
+    event.preventDefault();
+    onSaveNotice(text, active);
+  }
+
+  return (
+    <form onSubmit={handleSave} className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#edf4ec] text-[#1d321b]">
+            <Megaphone className="size-4.5" />
+          </span>
+          <div>
+            <h3 className="text-[15.5px] font-bold text-[#14120e]">Live Website Notice Board</h3>
+            <p className="text-xs text-[#645b4f]">Public homepage par upar yeh notice patti dikhegi.</p>
+          </div>
+        </div>
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#dfd7c9] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#14120e]">
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setActive(next);
+              onSaveNotice(text, next);
+            }}
+            className="size-4 accent-[#1d321b]"
+          />
+          {active ? "Live on Website (ON)" : "Hidden (OFF)"}
+        </label>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {NOTICE_PRESETS.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => {
+              setText(preset.text);
+              setActive(true);
+            }}
+            className="rounded-lg border border-[#dfd7c9] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#2c261f] hover:border-[#1d321b] hover:bg-[#edf4ec]"
+          >
+            + {preset.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3">
+        <textarea
+          rows={2}
+          maxLength={220}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Holiday notice, new AC batch offer, ya exam update likhein..."
+          className="w-full rounded-xl border border-[#d8cfc0] bg-white px-3.5 py-2.5 text-[16px] text-[#14120e] placeholder:text-[#92887a] focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15 sm:text-sm"
+        />
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-[#6b6256] tabular-nums">{text.trim().length}/220 characters</span>
+          <button
+            type="submit"
+            className="rounded-xl bg-[#1d321b] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427] sm:text-sm"
+          >
+            Publish Notice
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
 function Notifications({
   expiring,
   expired,
   pending,
   onRemind,
   onVerify,
+  onSaveNotice,
 }: {
   expiring: Member[];
   expired: Member[];
   pending: Payment[];
   onRemind: (member: Member) => void;
   onVerify: (payment: Payment) => void;
+  onSaveNotice: (noticeText: string, noticeActive: boolean) => void;
 }) {
   const empty = expiring.length + expired.length + pending.length === 0;
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Notifications</h2>
+    <section className="space-y-4">
+      <h2 className="text-lg font-semibold">Notifications &amp; Live Website Notice</h2>
+      <PublicNoticeCard onSaveNotice={onSaveNotice} />
       {empty ? (
         <p className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500">
           No alerts right now. Upcoming renewals (within 3 days), expired memberships, and pending payments will appear here.
@@ -4180,6 +4384,27 @@ function SettingsView({
           <label className="mt-3 block text-sm text-slate-600">Address
             <input value={form.place} onChange={(event) => setForm({ ...form, place: event.target.value })} className={field} />
           </label>
+          <div className="mt-3 border-t border-[#e8e1d5] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-medium text-slate-700">Live Website Notice Banner</span>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1d321b]">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.noticeActive)}
+                  onChange={(event) => setForm({ ...form, noticeActive: event.target.checked })}
+                  className="size-4 accent-[#1d321b]"
+                />
+                {form.noticeActive ? "Visible on Homepage" : "Hidden"}
+              </label>
+            </div>
+            <input
+              maxLength={220}
+              value={form.noticeText ?? ""}
+              onChange={(event) => setForm({ ...form, noticeText: event.target.value })}
+              placeholder="Holiday, Sunday test, ya new batch notice likhein..."
+              className={`mt-1.5 ${field}`}
+            />
+          </div>
         </section>
         <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
           <h2 className="text-lg font-semibold">Shift time</h2>

@@ -1,10 +1,10 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { Gt as require_react_dom, Kt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { A as Clock, B as Armchair, C as LogOut, F as BookOpen, I as Bell, P as Calendar, T as LayoutDashboard, b as MessageCircle, f as Settings, h as Plus, j as CircleHelp, k as CreditCard, l as Trash2, m as Search, o as Users, r as Wallet, s as UserRound } from "../_libs/lucide-react.mjs";
-import { a as sendEmailVerification, c as signInWithPopup, i as onAuthStateChanged, l as signOut, o as sendPasswordResetEmail, s as signInWithEmailAndPassword, u as updatePassword } from "../_libs/firebase__auth.mjs";
+import { Ht as require_react, Vt as require_react_dom, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
+import { C as Megaphone, D as LayoutDashboard, H as Armchair, I as Calendar, L as BookOpen, M as Clock, N as CircleHelp, R as Bell, T as LogOut, f as Settings, g as Plus, j as CreditCard, l as Trash2, m as Search, o as Users, r as Wallet, s as UserRound, x as MessageCircle } from "../_libs/lucide-react.mjs";
+import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
-import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-DagC4ohZ.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-BsNB4xB0.js
+import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BpH1ncsN.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/admin-Cmj7fwS1.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_react_dom = require_react_dom();
 var import_jsx_runtime = require_jsx_runtime();
@@ -135,6 +135,8 @@ function defaultConfig() {
 		at: 0,
 		phone: "9341377075",
 		place: "Near MBS Mall, Jhajha Bus Stand, Jamui, Bihar",
+		noticeText: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily",
+		noticeActive: true,
 		shifts: SHIFTS.map((shift) => ({
 			id: shift.id,
 			label: `${shift.id} shift`,
@@ -161,6 +163,8 @@ function configOf(raw) {
 		at: raw.at || 0,
 		phone: (raw.phone || base.phone).replace(/\D/g, "").slice(-10) || base.phone,
 		place: raw.place?.trim() || base.place,
+		noticeText: raw.noticeText !== void 0 ? raw.noticeText : base.noticeText,
+		noticeActive: typeof raw.noticeActive === "boolean" ? raw.noticeActive : base.noticeActive,
 		shifts: base.shifts.map((shift) => {
 			const hit = raw.shifts?.find((item) => item.id === shift.id);
 			const rawTime = hit?.time?.trim() || "";
@@ -487,6 +491,9 @@ function AdminDesk() {
 		});
 	}, [view]);
 	(0, import_react.useEffect)(() => {
+		getRedirectResult(auth).catch((err) => {
+			if (err instanceof Error && !err.message.includes("no-auth-event")) setAuthError(err.message);
+		});
 		const unsub = onAuthStateChanged(auth, async (nextUser) => {
 			if (!nextUser) {
 				setUser(null);
@@ -843,7 +850,14 @@ function AdminDesk() {
 		try {
 			await signInWithPopup(auth, googleAuthProvider);
 		} catch (err) {
-			setAuthError(err instanceof Error ? err.message : "Sign-in failed");
+			const code = typeof err === "object" && err !== null && "code" in err ? String(err.code) : "";
+			if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported") try {
+				await signInWithRedirect(auth, googleAuthProvider);
+				return;
+			} catch (redirectErr) {
+				setAuthError(redirectErr instanceof Error ? redirectErr.message : "Sign-in failed");
+			}
+			else setAuthError(err instanceof Error ? err.message : "Sign-in failed");
 		} finally {
 			setSigningIn(false);
 		}
@@ -927,7 +941,7 @@ function AdminDesk() {
 	}
 	if (!authReady || !shown) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskSplash, {});
 	if (!user) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 py-8 text-[#1a1814]",
+		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-[#1a1814] sm:px-6",
 		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
@@ -1137,7 +1151,7 @@ function AdminDesk() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskContext.Provider, {
 		value: configOf(data.config),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "admin-shell desk-bg min-h-svh overflow-x-hidden text-[#1c1915]",
+			className: "admin-shell desk-bg min-h-svh overflow-x-hidden pb-[env(safe-area-inset-bottom)] text-[#1c1915]",
 			children: [
 				menu ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
@@ -1146,7 +1160,7 @@ function AdminDesk() {
 					className: "fixed inset-0 z-20 bg-black/40 backdrop-blur-[1px] lg:hidden"
 				}) : null,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-					className: `fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`,
+					className: `fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`,
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]",
@@ -1242,7 +1256,7 @@ function AdminDesk() {
 					className: "lg:pl-64",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-							className: "sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8",
+							className: "sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
@@ -1416,7 +1430,18 @@ function AdminDesk() {
 										expired,
 										pending,
 										onRemind: remind,
-										onVerify: verify
+										onVerify: verify,
+										onSaveNotice: (noticeText, noticeActive) => {
+											commit((current) => ({
+												...current,
+												config: {
+													...configOf(current.config),
+													noticeText: noticeText.trim().slice(0, 220),
+													noticeActive,
+													at: Date.now()
+												}
+											}), noticeActive ? "Website Notice live ho gaya!" : "Website Notice hide ho gaya.");
+										}
 									}) : null,
 									view === "whatsapp" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WhatsApp, {
 										members: [...data.members].sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry)),
@@ -2553,395 +2578,415 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 			pay: "Cash"
 		});
 	}
-	const field = "w-full rounded-xl border border-[#d8cfc0] bg-[#fffdf8] px-4 py-3 text-[16px] font-medium text-[#14120e] placeholder:text-[#92887a] shadow-[0_1px_2px_rgba(26,24,20,0.03)] transition-colors focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15";
-	const labelCls = "block text-[15px] font-semibold text-[#1c1915]";
 	const desk = useDesk();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
+		className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-3.5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-4",
+				className: `flex flex-wrap items-center justify-between gap-3 ${open ? "hidden sm:flex" : "flex"}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-start gap-3.5",
+					className: "flex items-start gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-5" })
+						className: "mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b] sm:size-10",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-4.5 sm:size-5" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
+						className: "text-[22px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
 						children: "Student Admission"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-0.5 text-[14.5px] text-[#5a5247]",
+						className: "mt-0.5 text-[13px] text-[#5a5247] sm:text-[14.5px]",
 						children: "Add new student admissions, manage seats, and track active memberships."
 					})] })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => setOpen((value) => !value),
-					className: "inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4.5 py-2.5 text-[14.5px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427]",
+					className: "inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4 py-2 text-[14px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427] sm:px-4.5 sm:py-2.5 sm:text-[14.5px]",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4.5" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4 sm:size-4.5" }),
 						" ",
 						open ? "Hide Form" : "New Admission"
 					]
 				})]
 			}),
-			open ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				onSubmit: submit,
-				className: "mt-5 rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-5 sm:p-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mb-4 border-b border-[#e8e1d5] pb-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-[19px] font-bold tracking-tight text-[#14120e]",
-						children: "New Student Admission"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-0.5 text-[13.5px] text-[#5a5247]",
-						children: "Enter student details, shift, seat, and fee payment below."
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid gap-4 sm:grid-cols-2 sm:gap-5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								required: true,
-								placeholder: "Enter student full name",
-								value: form.name,
-								onChange: (event) => setForm({
-									...form,
-									name: event.target.value
-								}),
-								className: `mt-1.5 ${field}`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Phone Number", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								required: true,
-								inputMode: "numeric",
-								placeholder: "10-digit mobile number",
-								value: form.phone,
-								onChange: (event) => setForm({
-									...form,
-									phone: event.target.value
-								}),
-								className: `mt-1.5 tabular-nums ${field}`
-							})]
-						}),
-						(() => {
-							const shiftTime = (id) => desk.shifts.find((s) => s.id === id)?.time ?? SHIFTS.find((s) => s.id === id)?.time ?? "";
-							const quickPlans = [
-								...desk.plans.slice(0, 3),
-								{
-									id: "Night",
-									label: "Night shift",
-									time: shiftTime("Night"),
-									shifts: ["Night"]
-								},
-								...desk.plans.slice(3, 4),
-								{
-									id: "AE",
-									label: "Afternoon + Evening (10 hr)",
-									time: "11:00 am – 9:00 pm",
-									shifts: ["Afternoon", "Evening"]
-								},
-								{
-									id: "ME",
-									label: "Morning + Evening (10 hr)",
-									time: `${shiftTime("Morning")} & ${shiftTime("Evening")}`,
-									shifts: ["Morning", "Evening"]
-								},
-								{
-									id: "EN",
-									label: "Evening + Night",
-									time: "4:00 pm – 6:00 am",
-									shifts: ["Evening", "Night"]
-								},
-								...desk.plans.slice(4)
-							];
-							const chosenShifts = SHIFTS.map((item) => item.id).filter((shift) => form.picks[shift]);
-							const matchedPreset = quickPlans.find((p) => p.shifts.length === chosenShifts.length && p.shifts.every((s) => chosenShifts.includes(s)));
-							const sharedSeat = form.seats[chosenShifts[0] ?? "Morning"] || "1";
-							const useSplit = splitSeats && chosenShifts.length > 1;
-							function pickQuickPlan(planId) {
-								if (planId === "Custom") return;
-								const hit = quickPlans.find((p) => p.id === planId);
-								if (!hit) return;
-								const picks = {
-									Morning: false,
-									Afternoon: false,
-									Evening: false,
-									Night: false
-								};
-								for (const s of hit.shifts) picks[s] = true;
-								const seats = useSplit ? { ...form.seats } : {
-									Morning: sharedSeat,
-									Afternoon: sharedSeat,
-									Evening: sharedSeat,
-									Night: sharedSeat
-								};
-								if (hit.shifts.length <= 1) setSplitSeats(false);
-								setForm({
-									...form,
-									plan: planId,
-									picks,
-									seats
-								});
-							}
-							function toggleShift(shift) {
-								const nextPicks = {
-									...form.picks,
-									[shift]: !form.picks[shift]
-								};
-								const nextChosen = SHIFTS.map((item) => item.id).filter((id) => nextPicks[id]);
-								const nextSeats = !useSplit ? {
-									Morning: sharedSeat,
-									Afternoon: sharedSeat,
-									Evening: sharedSeat,
-									Night: sharedSeat
-								} : {
-									...form.seats,
-									[shift]: form.seats[shift] || sharedSeat
-								};
-								const hit = quickPlans.find((p) => p.shifts.length === nextChosen.length && p.shifts.every((s) => nextChosen.includes(s)));
-								if (nextChosen.length <= 1) setSplitSeats(false);
-								setForm({
-									...form,
-									plan: hit?.id ?? "Custom",
-									picks: nextPicks,
-									seats: nextSeats
-								});
-							}
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-4 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-4 sm:col-span-2 sm:p-5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid gap-4 sm:grid-cols-2 sm:gap-5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: labelCls,
+			open ? (() => {
+				const cField = "mt-1 w-full rounded-xl border border-[#d8cfc0] bg-[#fffdf8] px-2.5 py-2 text-[16px] font-medium text-[#14120e] placeholder:text-[#92887a] shadow-[0_1px_2px_rgba(26,24,20,0.03)] transition-colors focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15 sm:mt-1.5 sm:px-3.5 sm:py-2.5";
+				const cLabel = "block min-w-0 text-[12px] font-semibold text-[#1c1915] sm:text-[14px]";
+				const shiftTime = (id) => desk.shifts.find((s) => s.id === id)?.time ?? SHIFTS.find((s) => s.id === id)?.time ?? "";
+				const quickPlans = [
+					...desk.plans.slice(0, 3),
+					{
+						id: "Night",
+						label: "Night shift",
+						time: shiftTime("Night"),
+						shifts: ["Night"]
+					},
+					...desk.plans.slice(3, 4),
+					{
+						id: "AE",
+						label: "Afternoon + Evening (10 hr)",
+						time: "11:00 am – 9:00 pm",
+						shifts: ["Afternoon", "Evening"]
+					},
+					{
+						id: "ME",
+						label: "Morning + Evening (10 hr)",
+						time: `${shiftTime("Morning")} & ${shiftTime("Evening")}`,
+						shifts: ["Morning", "Evening"]
+					},
+					{
+						id: "EN",
+						label: "Evening + Night",
+						time: "4:00 pm – 6:00 am",
+						shifts: ["Evening", "Night"]
+					},
+					...desk.plans.slice(4)
+				];
+				const chosenShifts = SHIFTS.map((item) => item.id).filter((shift) => form.picks[shift]);
+				const matchedPreset = quickPlans.find((p) => p.shifts.length === chosenShifts.length && p.shifts.every((s) => chosenShifts.includes(s)));
+				const sharedSeat = form.seats[chosenShifts[0] ?? "Morning"] || "1";
+				const useSplit = splitSeats && chosenShifts.length > 1;
+				function pickQuickPlan(planId) {
+					if (planId === "Custom") return;
+					const hit = quickPlans.find((p) => p.id === planId);
+					if (!hit) return;
+					const picks = {
+						Morning: false,
+						Afternoon: false,
+						Evening: false,
+						Night: false
+					};
+					for (const s of hit.shifts) picks[s] = true;
+					const seats = useSplit ? { ...form.seats } : {
+						Morning: sharedSeat,
+						Afternoon: sharedSeat,
+						Evening: sharedSeat,
+						Night: sharedSeat
+					};
+					if (hit.shifts.length <= 1) setSplitSeats(false);
+					setForm({
+						...form,
+						plan: planId,
+						picks,
+						seats
+					});
+				}
+				function toggleShift(shift) {
+					const nextPicks = {
+						...form.picks,
+						[shift]: !form.picks[shift]
+					};
+					const nextChosen = SHIFTS.map((item) => item.id).filter((id) => nextPicks[id]);
+					const nextSeats = !useSplit ? {
+						Morning: sharedSeat,
+						Afternoon: sharedSeat,
+						Evening: sharedSeat,
+						Night: sharedSeat
+					} : {
+						...form.seats,
+						[shift]: form.seats[shift] || sharedSeat
+					};
+					const hit = quickPlans.find((p) => p.shifts.length === nextChosen.length && p.shifts.every((s) => nextChosen.includes(s)));
+					if (nextChosen.length <= 1) setSplitSeats(false);
+					setForm({
+						...form,
+						plan: hit?.id ?? "Custom",
+						picks: nextPicks,
+						seats: nextSeats
+					});
+				}
+				const shortShiftName = {
+					Morning: "Morn",
+					Afternoon: "Aft",
+					Evening: "Eve",
+					Night: "Night"
+				};
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: submit,
+					className: "rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-3 sm:mt-5 sm:p-6",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-2.5 flex items-center justify-between gap-2 border-b border-[#e8e1d5] pb-2 sm:mb-4 sm:pb-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-[16px] font-bold tracking-tight text-[#14120e] sm:text-[19px]",
+							children: "New Student Admission"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setOpen(false),
+							className: "rounded-lg border border-[#dfd7ca] bg-white px-2.5 py-1 text-xs font-semibold text-[#5a5247] sm:hidden",
+							children: "Close"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2.5 sm:gap-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									required: true,
+									placeholder: "Student name",
+									value: form.name,
+									onChange: (event) => setForm({
+										...form,
+										name: event.target.value
+									}),
+									className: cField
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Phone Number", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									required: true,
+									inputMode: "numeric",
+									placeholder: "10-digit mobile",
+									value: form.phone,
+									onChange: (event) => setForm({
+										...form,
+										phone: event.target.value
+									}),
+									className: `tabular-nums ${cField}`
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Plan / Shift", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: matchedPreset?.id ?? "Custom",
+									onChange: (event) => pickQuickPlan(event.target.value),
+									className: cField,
+									children: [quickPlans.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: item.id,
+										children: item.label
+									}, item.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "Custom",
 										children: [
-											"Quick Plan / Shift Combo",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-												value: matchedPreset?.id ?? "Custom",
-												onChange: (event) => pickQuickPlan(event.target.value),
-												className: `mt-1.5 ${field}`,
-												children: [quickPlans.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-													value: item.id,
-													children: item.label
-												}, item.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-													value: "Custom",
-													children: [
-														"Custom (",
-														chosenShifts.length ? chosenShifts.join(" + ") : "pick below",
-														")"
-													]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "mt-1.5 block text-[13px] font-medium text-[#6b6256]",
-												children: matchedPreset ? matchedPreset.time : chosenShifts.length ? `${chosenShifts.length} shifts selected` : "Select at least 1 shift below"
-											})
+											"Custom (",
+											chosenShifts.length ? chosenShifts.join("+") : "pick",
+											")"
 										]
-									}), !useSplit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: labelCls,
-										children: [chosenShifts.length > 1 ? "Select Seat (Same for all shifts)" : "Select Seat", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											value: sharedSeat,
-											onChange: (event) => {
-												const s = event.target.value;
-												setForm({
-													...form,
-													seats: {
-														Morning: s,
-														Afternoon: s,
-														Evening: s,
-														Night: s
-													}
-												});
-											},
-											className: `mt-1.5 tabular-nums ${field}`,
-											children: Array.from({ length: SEATS }, (_, index) => {
-												const seat = index + 1;
-												const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
-												const note = takenIn.length === 0 ? "" : chosenShifts.length === 1 ? " (taken)" : ` (taken: ${takenIn.join(", ")})`;
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-													value: seat,
-													children: [
-														"Seat ",
-														seat,
-														note
-													]
-												}, seat);
-											})
-										})]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex flex-col justify-center rounded-xl border border-[#e7dfd1] bg-[#faf7f1] px-4 py-3 text-[13.5px] font-medium text-[#5a5247]",
-										children: "Har selected shift ke card me niche alag seat number choose karo."
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mb-2.5 flex flex-wrap items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-[13.5px] font-semibold text-[#3f382f]",
-										children: [
-											"Select Shifts (",
-											chosenShifts.length,
-											" selected — koi bhi 1, 2, 3 ya 4 tick karo)"
-										]
-									}), chosenShifts.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2.5 py-1 text-[12.5px] font-semibold text-[#1d321b]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "checkbox",
-											checked: splitSeats,
-											onChange: (event) => {
-												const next = event.target.checked;
-												setSplitSeats(next);
-												if (!next) setForm({
-													...form,
-													seats: {
-														Morning: sharedSeat,
-														Afternoon: sharedSeat,
-														Evening: sharedSeat,
-														Night: sharedSeat
-													}
-												});
-											},
-											className: "size-4 accent-[#1d321b]"
-										}), "Different seat per shift"]
-									}) : null]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4",
-									children: SHIFTS.map((item) => {
-										const checked = form.picks[item.id];
-										const time = shiftTime(item.id);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: `rounded-xl border p-3 transition-colors ${checked ? "border-[#2a4427] bg-[#edf4ec]/80 shadow-[0_1px_4px_rgba(29,50,27,0.08)]" : "border-[#e3dbce] bg-[#faf7f1]/70 hover:border-[#cfc4b2]"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "flex cursor-pointer items-start gap-2.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "checkbox",
-													checked,
-													onChange: () => toggleShift(item.id),
-													className: "mt-0.5 size-4.5 shrink-0 accent-[#1d321b]"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "min-w-0",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: `block text-[14.5px] font-bold leading-tight ${checked ? "text-[#142613]" : "text-[#2c261f]"}`,
-														children: item.id
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "mt-0.5 block text-[12px] font-medium text-[#645b4f]",
-														children: time
-													})]
-												})]
-											}), useSplit && checked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												"aria-label": `${item.id} seat`,
-												value: form.seats[item.id],
-												onChange: (event) => setForm({
-													...form,
-													seats: {
-														...form.seats,
-														[item.id]: event.target.value
-													}
-												}),
-												className: "mt-2.5 w-full rounded-lg border border-[#c9d8c7] bg-white px-2.5 py-1.5 text-[13.5px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none",
-												children: Array.from({ length: SEATS }, (_, index) => {
-													const seat = index + 1;
-													const taken = seatTaken(members, item.id, seat);
-													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-														value: seat,
-														children: [
-															"Seat ",
-															seat,
-															taken ? " (taken)" : ""
-														]
-													}, seat);
-												})
-											}) : null]
-										}, item.id);
+								})]
+							}),
+							!useSplit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Seat (1–100)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+									value: sharedSeat,
+									onChange: (event) => {
+										const s = event.target.value;
+										setForm({
+											...form,
+											seats: {
+												Morning: s,
+												Afternoon: s,
+												Evening: s,
+												Night: s
+											}
+										});
+									},
+									className: `tabular-nums ${cField}`,
+									children: Array.from({ length: SEATS }, (_, index) => {
+										const seat = index + 1;
+										const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
+										const note = takenIn.length === 0 ? "" : chosenShifts.length === 1 ? " (taken)" : ` (${takenIn.join(",")})`;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: seat,
+											children: [
+												"Seat ",
+												seat,
+												note
+											]
+										}, seat);
 									})
-								})] })]
-							});
-						})(),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Plan Duration", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-								value: form.months,
-								onChange: (event) => setForm({
-									...form,
-									months: event.target.value,
-									expiry: addMonths(form.joined, Number(event.target.value) || 1)
-								}),
-								className: `mt-1.5 ${field}`,
-								children: Array.from({ length: 12 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: index + 1,
-									children: index + 1 === 12 ? "1 Year" : `${index + 1} Month${index === 0 ? "" : "s"}`
-								}, index + 1))
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Joining Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								required: true,
-								type: "date",
-								value: form.joined,
-								onChange: (event) => setForm({
-									...form,
-									joined: event.target.value,
-									expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry
-								}),
-								className: `mt-1.5 tabular-nums ${field}`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								required: true,
-								type: "date",
-								value: form.expiry,
-								onChange: (event) => setForm({
-									...form,
-									expiry: event.target.value
-								}),
-								className: `mt-1.5 tabular-nums ${field}`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Fee Amount (₹)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								min: 0,
-								placeholder: "e.g. 500",
-								value: form.amount,
-								onChange: (event) => setForm({
-									...form,
-									amount: event.target.value
-								}),
-								className: `mt-1.5 tabular-nums ${field}`
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: labelCls,
-							children: ["Payment Mode", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								value: form.pay,
-								onChange: (event) => setForm({
-									...form,
-									pay: event.target.value
-								}),
-								className: `mt-1.5 ${field}`,
+								})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center rounded-xl border border-[#e7dfd1] bg-[#fffdf8] px-2.5 py-2 text-[11.5px] font-medium text-[#5a5247] sm:px-3 sm:text-[13px]",
+								children: "Alag seat niche select karo"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "col-span-2 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-2.5 sm:p-3.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Cash" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "UPI" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Pending" })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mb-1.5 flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-[11.5px] font-semibold text-[#3f382f] sm:text-[13px]",
+											children: [
+												"Shifts (",
+												chosenShifts.length,
+												" selected",
+												matchedPreset ? ` · ${matchedPreset.time}` : "",
+												")"
+											]
+										}), chosenShifts.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2 py-0.5 text-[11px] font-semibold text-[#1d321b] sm:text-[12px]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: splitSeats,
+												onChange: (event) => {
+													const next = event.target.checked;
+													setSplitSeats(next);
+													if (!next) setForm({
+														...form,
+														seats: {
+															Morning: sharedSeat,
+															Afternoon: sharedSeat,
+															Evening: sharedSeat,
+															Night: sharedSeat
+														}
+													});
+												},
+												className: "size-3.5 accent-[#1d321b]"
+											}), "Diff seat"]
+										}) : null]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-4 gap-1.5 sm:gap-2.5",
+										children: SHIFTS.map((item) => {
+											const checked = form.picks[item.id];
+											const time = shiftTime(item.id);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => toggleShift(item.id),
+												"aria-pressed": checked,
+												className: `rounded-lg border px-1.5 py-1.5 text-center transition-colors sm:rounded-xl sm:px-3 sm:py-2 ${checked ? "border-[#2a4427] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#e3dbce] bg-[#faf7f1] text-[#2c261f] hover:border-[#cfc4b2]"}`,
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "block text-[12px] font-bold leading-tight sm:hidden",
+														children: shortShiftName[item.id]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "hidden text-[13.5px] font-bold leading-tight sm:block",
+														children: item.id
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: `mt-0.5 hidden truncate text-[11px] sm:block ${checked ? "text-[#e5c779]" : "text-[#645b4f]"}`,
+														children: time
+													})
+												]
+											}, item.id);
+										})
+									}),
+									useSplit ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4",
+										children: chosenShifts.map((shiftId) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "block text-[11px] font-semibold text-[#3f382f]",
+											children: [
+												shiftId,
+												" Seat",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+													"aria-label": `${shiftId} seat`,
+													value: form.seats[shiftId],
+													onChange: (event) => setForm({
+														...form,
+														seats: {
+															...form.seats,
+															[shiftId]: event.target.value
+														}
+													}),
+													className: "mt-0.5 w-full rounded-lg border border-[#c9d8c7] bg-white px-2 py-1.5 text-[14px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none",
+													children: Array.from({ length: SEATS }, (_, index) => {
+														const seat = index + 1;
+														const taken = seatTaken(members, shiftId, seat);
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+															value: seat,
+															children: [
+																"Seat ",
+																seat,
+																taken ? " (taken)" : ""
+															]
+														}, seat);
+													})
+												})
+											]
+										}, shiftId))
+									}) : null
 								]
-							})]
-						}),
-						error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-[14.5px] font-medium text-[#a12f3d] sm:col-span-2",
-							children: error
-						}) : null,
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "submit",
-							className: "mt-1 rounded-xl bg-[#1d321b] py-3.5 text-[16px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:col-span-2",
-							children: "Save Admission"
-						})
-					]
-				})]
-			}) : null,
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "col-span-2 grid grid-cols-3 gap-2 sm:gap-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: cLabel,
+										children: ["Duration", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+											value: form.months,
+											onChange: (event) => setForm({
+												...form,
+												months: event.target.value,
+												expiry: addMonths(form.joined, Number(event.target.value) || 1)
+											}),
+											className: cField,
+											children: Array.from({ length: 12 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: index + 1,
+												children: index + 1 === 12 ? "1 Year" : `${index + 1} Mo`
+											}, index + 1))
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: cLabel,
+										children: ["Fee (₹)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											placeholder: "500",
+											value: form.amount,
+											onChange: (event) => setForm({
+												...form,
+												amount: event.target.value
+											}),
+											className: `tabular-nums ${cField}`
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: cLabel,
+										children: ["Mode", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											value: form.pay,
+											onChange: (event) => setForm({
+												...form,
+												pay: event.target.value
+											}),
+											className: cField,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Cash" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "UPI" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Pending" })
+											]
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Joining Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									required: true,
+									type: "date",
+									value: form.joined,
+									onChange: (event) => setForm({
+										...form,
+										joined: event.target.value,
+										expiry: event.target.value ? addMonths(event.target.value, Number(form.months) || 1) : form.expiry
+									}),
+									className: `tabular-nums ${cField}`
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: cLabel,
+								children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									required: true,
+									type: "date",
+									value: form.expiry,
+									onChange: (event) => setForm({
+										...form,
+										expiry: event.target.value
+									}),
+									className: `tabular-nums ${cField}`
+								})]
+							}),
+							error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "col-span-2 text-[13px] font-medium text-[#a12f3d] sm:text-[14.5px]",
+								children: error
+							}) : null,
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								className: "col-span-2 mt-0.5 rounded-xl bg-[#1d321b] py-2.5 text-[15px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:py-3.5 sm:text-[16px]",
+								children: "Save Admission"
+							})
+						]
+					})]
+				});
+			})() : null,
 			members.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "mt-5 text-[15px] text-[#6b6256]",
 				children: "No students admitted yet. Fill out the form above and click Save Admission."
@@ -4194,15 +4239,110 @@ function Renewals({ expiring, expired, former, onRemind, onRenew }) {
 		})]
 	});
 }
-function Notifications({ expiring, expired, pending, onRemind, onVerify }) {
+var NOTICE_PRESETS = [
+	{
+		label: "Admission Open",
+		text: "Admission Open · AC & Non-AC Seats Available · Free 10-Min Trial Visit Daily"
+	},
+	{
+		label: "Sunday Test",
+		text: "Sunday Special Exam Study Session · Library hall open 6:00 AM – 11:00 PM"
+	},
+	{
+		label: "Holiday Notice",
+		text: "Important Notice: Library will remain closed tomorrow. Regular timing resumes next day."
+	}
+];
+function PublicNoticeCard({ onSaveNotice }) {
+	const desk = useDesk();
+	const [text, setText] = (0, import_react.useState)(desk.noticeText ?? "");
+	const [active, setActive] = (0, import_react.useState)(Boolean(desk.noticeActive));
+	(0, import_react.useEffect)(() => {
+		setText(desk.noticeText ?? "");
+		setActive(Boolean(desk.noticeActive));
+	}, [desk.noticeText, desk.noticeActive]);
+	function handleSave(event) {
+		event.preventDefault();
+		onSaveNotice(text, active);
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		onSubmit: handleSave,
+		className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "grid size-9 shrink-0 place-items-center rounded-xl bg-[#edf4ec] text-[#1d321b]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, { className: "size-4.5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-[15.5px] font-bold text-[#14120e]",
+						children: "Live Website Notice Board"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-[#645b4f]",
+						children: "Public homepage par upar yeh notice patti dikhegi."
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#dfd7c9] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#14120e]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "checkbox",
+						checked: active,
+						onChange: (event) => {
+							const next = event.target.checked;
+							setActive(next);
+							onSaveNotice(text, next);
+						},
+						className: "size-4 accent-[#1d321b]"
+					}), active ? "Live on Website (ON)" : "Hidden (OFF)"]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mt-3 flex flex-wrap gap-1.5",
+				children: NOTICE_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setText(preset.text);
+						setActive(true);
+					},
+					className: "rounded-lg border border-[#dfd7c9] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#2c261f] hover:border-[#1d321b] hover:bg-[#edf4ec]",
+					children: ["+ ", preset.label]
+				}, preset.label))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					rows: 2,
+					maxLength: 220,
+					value: text,
+					onChange: (event) => setText(event.target.value),
+					placeholder: "Holiday notice, new AC batch offer, ya exam update likhein...",
+					className: "w-full rounded-xl border border-[#d8cfc0] bg-white px-3.5 py-2.5 text-[16px] text-[#14120e] placeholder:text-[#92887a] focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15 sm:text-sm"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-2 flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs text-[#6b6256] tabular-nums",
+						children: [text.trim().length, "/220 characters"]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "submit",
+						className: "rounded-xl bg-[#1d321b] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427] sm:text-sm",
+						children: "Publish Notice"
+					})]
+				})]
+			})
+		]
+	});
+}
+function Notifications({ expiring, expired, pending, onRemind, onVerify, onSaveNotice }) {
 	const empty = expiring.length + expired.length + pending.length === 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-3",
+		className: "space-y-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 				className: "text-lg font-semibold",
-				children: "Notifications"
+				children: "Notifications & Live Website Notice"
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PublicNoticeCard, { onSaveNotice }),
 			empty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500",
 				children: "No alerts right now. Upcoming renewals (within 3 days), expired memberships, and pending payments will appear here."
@@ -4933,6 +5073,36 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 									place: event.target.value
 								}),
 								className: field
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-3 border-t border-[#e8e1d5] pt-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-sm font-medium text-slate-700",
+									children: "Live Website Notice Banner"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1d321b]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "checkbox",
+										checked: Boolean(form.noticeActive),
+										onChange: (event) => setForm({
+											...form,
+											noticeActive: event.target.checked
+										}),
+										className: "size-4 accent-[#1d321b]"
+									}), form.noticeActive ? "Visible on Homepage" : "Hidden"]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								maxLength: 220,
+								value: form.noticeText ?? "",
+								onChange: (event) => setForm({
+									...form,
+									noticeText: event.target.value
+								}),
+								placeholder: "Holiday, Sunday test, ya new batch notice likhein...",
+								className: `mt-1.5 ${field}`
 							})]
 						})
 					]

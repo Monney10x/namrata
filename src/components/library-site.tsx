@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   AirVent,
   Armchair,
@@ -13,10 +12,12 @@ import {
   Languages,
   Lightbulb,
   MapPin,
+  Megaphone,
   Menu,
   Minus,
   Phone,
   Plus,
+  Scale,
   Send,
   ShieldCheck,
   Sparkles,
@@ -41,7 +42,7 @@ import {
 const DEFAULT_PLACE = "Near MBS Mall Jhajha Bus Stand Jamui Bihar";
 const DEFAULT_PHONE = "9341377075";
 const DEFAULT_PHONE_PRETTY = "93413 77075";
-const MAP_URL = "https://www.google.com/maps/search/?api=1&query=MBS%20Mall%20Jhajha%20Bus%20Stand%20Jamui";
+const MAP_URL = "https://maps.app.goo.gl/PGb2fobTKrXJexem6?g_st=iw";
 const INSTAGRAM_URL = "https://www.instagram.com/namratalibrary/";
 
 const FACILITY_ICONS = [Wifi, Cctv, AirVent] as const;
@@ -102,8 +103,18 @@ export function LibrarySite() {
   const [phone, setPhone] = useState(DEFAULT_PHONE);
   const [phonePretty, setPhonePretty] = useState(DEFAULT_PHONE_PRETTY);
   const [place, setPlace] = useState(DEFAULT_PLACE);
+  const [year, setYear] = useState(2026);
+  const [noticeInfo, setNoticeInfo] = useState<{ text: string; active: boolean } | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
 
   const t = SITE_COPY[lang];
+  const liveNoticeText = noticeDismissed
+    ? ""
+    : noticeInfo !== null
+      ? noticeInfo.active
+        ? noticeInfo.text
+        : ""
+      : t.notice.defaultText;
 
   const allGalleryPhotos = [
     ...SPACE_IMAGES.map((img, i) => ({
@@ -117,6 +128,7 @@ export function LibrarySite() {
   ];
 
   useEffect(() => {
+    setYear(new Date().getFullYear());
     try {
       const savedLang = localStorage.getItem("namrata-lang");
       if (savedLang === "hi" || savedLang === "en") {
@@ -182,6 +194,12 @@ export function LibrarySite() {
         }
         if (info.place?.trim()) {
           setPlace(info.place.trim());
+        }
+        if (typeof info.noticeActive === "boolean") {
+          setNoticeInfo({
+            active: info.noticeActive,
+            text: (info.noticeText ?? "").trim(),
+          });
         }
       })
       .catch(() => undefined);
@@ -340,12 +358,6 @@ export function LibrarySite() {
               >
                 {soundOn ? <Volume2 className="size-4 text-amber" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
               </button>
-              <Link
-                to="/admin"
-                className="hidden rounded-full border border-white/20 px-3.5 py-2 text-xs font-semibold tracking-wide text-white/90 transition-colors hover:border-amber hover:text-amber sm:inline-flex"
-              >
-                {t.topbar.admin}
-              </Link>
               <a
                 href={`tel:+91${phone}`}
                 onClick={() => playTapSound()}
@@ -384,17 +396,25 @@ export function LibrarySite() {
                   </a>
                 ))}
                 <div className="flex items-center gap-2 pt-2">
-                  <Link
-                    to="/admin"
-                    className="flex-1 rounded-full border border-white/25 px-4 py-2 text-center text-xs font-semibold text-white"
-                    onClick={() => setMenuOpen(false)}
+                  <a
+                    href={whatsappDirectUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 rounded-full border border-white/25 px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-white"
+                    onClick={() => {
+                      playTapSound();
+                      setMenuOpen(false);
+                    }}
                   >
-                    {t.topbar.adminDesk}
-                  </Link>
+                    {t.topbar.whatsapp}
+                  </a>
                   <a
                     href={`tel:+91${phone}`}
-                    className="flex-1 rounded-full bg-amber px-4 py-2 text-center text-xs font-bold text-forest-deep"
-                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-full bg-amber px-4 py-2.5 text-center text-xs font-bold whitespace-nowrap text-forest-deep"
+                    onClick={() => {
+                      playTapSound();
+                      setMenuOpen(false);
+                    }}
                   >
                     {t.topbar.call} {phonePretty}
                   </a>
@@ -407,7 +427,30 @@ export function LibrarySite() {
 
       <main>
         {/* HERO SECTION */}
-        <section id="home" className="bg-white pt-10 pb-14 sm:pt-14 sm:pb-20">
+        <section id="home" className="bg-white pt-6 pb-14 sm:pt-10 sm:pb-20">
+          {liveNoticeText ? (
+            <div className="mx-auto mb-6 max-w-6xl px-4 sm:mb-8 sm:px-6">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber/60 bg-soft px-3.5 py-2.5 sm:px-4 sm:py-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-forest text-amber">
+                    <Megaphone className="size-4" aria-hidden />
+                  </span>
+                  <p className="min-w-0 text-xs leading-snug font-medium text-[#1b241b] sm:text-sm">
+                    <span className="font-bold text-forest-deep">{t.notice.label} · </span>
+                    {liveNoticeText}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNoticeDismissed(true)}
+                  aria-label={t.notice.dismissLabel}
+                  className="grid size-8 shrink-0 place-items-center rounded-lg text-[#5c635b] transition-colors hover:bg-white hover:text-[#1b241b]"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+          ) : null}
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
               {/* Reference Corner-Bracket Eyebrow Badge */}
@@ -553,6 +596,48 @@ export function LibrarySite() {
                   </article>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* OUR LEADERSHIP / DIRECTOR SECTION */}
+        <section id="director" className="border-t border-[#e7e4db] bg-soft py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div>
+              <p className="text-xs font-bold tracking-widest text-forest uppercase">{t.director.eyebrow}</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl">
+                {t.director.titlePrefix}{" "}
+                <span className="font-accent-italic text-amber">{t.director.titleItalic}</span>
+              </h2>
+            </div>
+
+            <div className="mt-8 grid items-center gap-8 rounded-3xl border border-[#e3dfd4] bg-white p-6 shadow-sm sm:grid-cols-12 sm:gap-10 sm:p-8">
+              <div className="mx-auto w-full max-w-[240px] sm:col-span-5 sm:max-w-[300px] lg:col-span-4">
+                <div className="aspect-[1067/1474] overflow-hidden rounded-2xl border-2 border-amber/70 bg-[#0b1f3a] shadow-md">
+                  <img
+                    src="/assets/aistudio/image_177da7f7.png"
+                    alt="Niraj Kumar — Director, Namrata Study Library"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+
+              <div className="sm:col-span-7 lg:col-span-8">
+                <p className="text-xs font-bold tracking-widest text-amber-deep uppercase">{t.director.role}</p>
+                <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1b241b] sm:text-3xl">
+                  {t.director.name}
+                </h3>
+                <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-forest sm:text-base">
+                  <Scale className="size-4 shrink-0 text-amber-deep" aria-hidden />
+                  <span>{t.director.subtitle}</span>
+                </p>
+                <div className="my-5 h-px w-full bg-[#e7e4db]" />
+                <p className="max-w-2xl text-[15px] leading-relaxed text-[#475047] sm:text-base">
+                  {t.director.bio}
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -1145,15 +1230,16 @@ export function LibrarySite() {
               {t.footer.headingStart} <span className="font-accent-italic text-amber">{t.footer.headingItalic}</span>{" "}
               {t.footer.headingEnd}
             </h2>
-            <Link
-              to="/admin"
-              className="press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold text-white hover:bg-forest-deep"
+            <a
+              href={`tel:+91${phone}`}
+              onClick={() => playTapSound()}
+              className="press inline-flex shrink-0 items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold whitespace-nowrap text-white hover:bg-forest-deep"
             >
-              <span>{t.footer.adminBtn}</span>
+              <span>{t.footer.callBtn}</span>
               <span className="grid size-8 place-items-center rounded-full bg-amber text-forest-deep">
-                <ArrowUpRight className="size-3.5" aria-hidden />
+                <Phone className="size-3.5" aria-hidden />
               </span>
-            </Link>
+            </a>
           </div>
 
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -1188,7 +1274,17 @@ export function LibrarySite() {
                     +91 {phonePretty}
                   </a>
                 </li>
-                <li>{place}</li>
+                <li>
+                  <a
+                    href={MAP_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-start gap-1.5 hover:text-forest hover:underline"
+                  >
+                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-forest" aria-hidden />
+                    <span>{place}</span>
+                  </a>
+                </li>
                 <li>{t.footer.hoursDaily}</li>
               </ul>
             </div>
@@ -1211,7 +1307,7 @@ export function LibrarySite() {
 
         <div className="bg-forest px-4 pt-4 pb-20 text-xs text-white/85 sm:pb-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2">
-            <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+            <p>© {year} {t.footer.rights}</p>
             <p className="text-amber">{t.footer.motto}</p>
           </div>
         </div>

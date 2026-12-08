@@ -53,17 +53,17 @@
     font-weight: 560;
   }
 
-  @media (max-width: 640px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px;
-    }
-  }
-
   :focus-visible {
     outline: 2px solid var(--color-amber);
     outline-offset: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
