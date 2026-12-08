@@ -2,8 +2,8 @@ import { o as __toESM, r as __exportAll } from "../_runtime.mjs";
 import { Ht as require_react, _ as createRootRoute, b as require_jsx_runtime, d as HeadContent, g as createFileRoute, h as lazyRouteComponent, m as Outlet, p as createRouter, u as Scripts, y as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
 import { c as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/router-BA52u9aQ.js
-var router_BA52u9aQ_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
+// node_modules/.nitro/vite/services/ssr/assets/router-BOYufL1f.js
+var router_BOYufL1f_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
 var import_jsx_runtime = require_jsx_runtime();
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -331,7 +331,7 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-Df5ydQbi.css";
+var styles_default = "/assets/styles-ChDFa1Il.css";
 var APP_NAME = "Namrata Study Library";
 var Route$2 = createRootRoute({
 	head: () => ({
@@ -397,7 +397,7 @@ var Route$2 = createRootRoute({
 		})]
 	})
 });
-var $$splitComponentImporter$1 = () => import("./routes-C-N7qHcS.mjs");
+var $$splitComponentImporter$1 = () => import("./routes-CoMkEJVm.mjs");
 var Route$1 = createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter$1, "component") });
 var $$splitComponentImporter = () => import("./admin-Cmj7fwS1.mjs");
 var Route = createFileRoute("/admin")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
@@ -421,4 +421,4 @@ function getRouter() {
 		defaultErrorComponent: AppErrorComponent
 	});
 }
-export { getRouter, router_BA52u9aQ_exports as t };
+export { getRouter, router_BOYufL1f_exports as t };

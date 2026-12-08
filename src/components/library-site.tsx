@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { LiveTranslator, type UiLang } from "@/components/live-translator";
+import { LiquidText } from "@/components/liquid-text";
 import { OrbitLoader } from "@/components/orbit-loader";
 import { readPublicLibraryInfo } from "@/lib/library-desk-firebase";
 import { SITE_COPY } from "@/lib/site-copy";
@@ -462,13 +463,23 @@ export function LibrarySite() {
                 {t.hero.badge}
               </div>
 
-              <h1 className="mt-6 text-4xl leading-[1.12] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]">
-                {t.hero.titleTop}{" "}
-                <span className="font-accent-italic relative inline-block text-amber underline decoration-amber/60 decoration-2 underline-offset-6">
-                  {t.hero.titleItalic}
+              <h1 className="mt-6 text-4xl leading-[1.1] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]">
+                <span className="block">{t.hero.titleTop}</span>
+                <span className="-my-2 block w-full max-w-[300px] sm:max-w-[380px]">
+                  <LiquidText
+                    text="Study Hall"
+                    tone="light"
+                    align="left"
+                    color="#d98400"
+                    highlight="#ffffff"
+                    accentColor="#1d321b"
+                    fontSize={60}
+                    viscosity={0.5}
+                    ariaLabel={t.hero.titleItalic}
+                    className="cursor-grab active:cursor-grabbing"
+                  />
                 </span>
-                <br />
-                {t.hero.titleBottom}
+                <span className="block">{t.hero.titleBottom}</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-[16.5px] leading-[1.72] font-normal text-[#475047]">

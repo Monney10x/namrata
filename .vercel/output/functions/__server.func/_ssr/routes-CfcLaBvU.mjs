@@ -2,7 +2,9 @@ import { o as __toESM } from "../_runtime.mjs";
 import { Ht as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { A as Droplets, B as ArrowRight, C as Megaphone, E as Lightbulb, F as Cctv, H as Armchair, M as Clock, O as Languages, P as Check, S as Menu, U as AirVent, V as ArrowLeftRight, _ as Phone, a as Volume2, b as MicOff, d as ShieldCheck, g as Plus, h as Scale, i as VolumeX, k as GraduationCap, n as Wifi, p as Send, t as X, u as Sparkles, v as Minus, w as MapPin, y as Mic, z as ArrowUpRight } from "../_libs/lucide-react.mjs";
 import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-BpH1ncsN.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/routes-C-N7qHcS.js
+import { t as clsx } from "../_libs/clsx.mjs";
+import { t as twMerge } from "../_libs/tailwind-merge.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/routes-CfcLaBvU.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function downsampleTo16k(input, inRate) {
@@ -530,6 +532,987 @@ function LiveTranslator({ open, onClose, uiLang }) {
 					})]
 				})
 			]
+		})
+	});
+}
+function cn(...inputs) {
+	return twMerge(clsx(inputs));
+}
+var MAX_TRAIL = 10;
+var TONE_PALETTE = {
+	dark: { text: "#f2efe7" },
+	light: { text: "#181a18" }
+};
+var webgl2Support = null;
+function getWebGL2Support() {
+	if (typeof document === "undefined") return true;
+	if (webgl2Support === null) try {
+		const ctx = document.createElement("canvas").getContext("webgl2");
+		webgl2Support = !!ctx;
+		ctx?.getExtension("WEBGL_lose_context")?.loseContext();
+	} catch {
+		webgl2Support = false;
+	}
+	return webgl2Support;
+}
+var pendingRelease = /* @__PURE__ */ new WeakMap();
+function claimCanvas(canvas) {
+	const t = pendingRelease.get(canvas);
+	if (t !== void 0) {
+		window.clearTimeout(t);
+		pendingRelease.delete(canvas);
+	}
+}
+function releaseCanvas(canvas, gl) {
+	pendingRelease.set(canvas, window.setTimeout(() => {
+		pendingRelease.delete(canvas);
+		if (!gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
+	}, 0));
+}
+function defaultMaxDpr() {
+	if (typeof window === "undefined") return 1;
+	return Math.min(window.devicePixelRatio || 1, 2);
+}
+function sizeCanvas(canvas, width, height, dpr) {
+	const scaledW = Math.max(1, Math.round(width * dpr));
+	const scaledH = Math.max(1, Math.round(height * dpr));
+	canvas.width = scaledW;
+	canvas.height = scaledH;
+	canvas.style.width = `${width}px`;
+	canvas.style.height = `${height}px`;
+	return dpr;
+}
+function useElementSize(ref) {
+	const [size, setSize] = (0, import_react.useState)({
+		width: 0,
+		height: 0
+	});
+	(0, import_react.useEffect)(() => {
+		const el = ref.current;
+		if (!el) return;
+		const measure = () => {
+			const rect = el.getBoundingClientRect();
+			setSize((prev) => Math.abs(prev.width - rect.width) < .5 && Math.abs(prev.height - rect.height) < .5 ? prev : {
+				width: rect.width,
+				height: rect.height
+			});
+		};
+		measure();
+		if (typeof ResizeObserver === "undefined") return;
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [ref]);
+	return size;
+}
+function useVisibleLoop(ref, frame, { enabled }) {
+	const frameRef = (0, import_react.useRef)(frame);
+	frameRef.current = frame;
+	(0, import_react.useEffect)(() => {
+		const el = ref.current;
+		if (!el || !enabled) return;
+		let visible = true;
+		let rafId = 0;
+		let lastTime = 0;
+		const tick = (now) => {
+			if (!visible) {
+				rafId = 0;
+				return;
+			}
+			if (lastTime === 0) lastTime = now;
+			const dt = Math.min(.05, Math.max(.001, (now - lastTime) / 1e3));
+			lastTime = now;
+			frameRef.current(dt);
+			rafId = window.requestAnimationFrame(tick);
+		};
+		const start = () => {
+			if (rafId !== 0) return;
+			lastTime = 0;
+			rafId = window.requestAnimationFrame(tick);
+		};
+		const stop = () => {
+			if (rafId !== 0) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+		};
+		let io = null;
+		if (typeof IntersectionObserver !== "undefined") {
+			io = new IntersectionObserver((entries) => {
+				const hit = entries.some((entry) => entry.isIntersecting);
+				visible = hit;
+				if (hit) start();
+				else stop();
+			}, { threshold: .01 });
+			io.observe(el);
+		} else start();
+		const onVisChange = () => {
+			if (document.hidden) {
+				visible = false;
+				stop();
+			} else {
+				visible = true;
+				start();
+			}
+		};
+		document.addEventListener("visibilitychange", onVisChange);
+		return () => {
+			stop();
+			io?.disconnect();
+			document.removeEventListener("visibilitychange", onVisChange);
+		};
+	}, [ref, enabled]);
+}
+var scratchCtx = null;
+function getScratch() {
+	if (typeof document === "undefined") return null;
+	if (!scratchCtx) scratchCtx = document.createElement("canvas").getContext("2d");
+	return scratchCtx;
+}
+function parseColor(input, fallback) {
+	const ctx = getScratch();
+	if (!ctx) return [...fallback, 1];
+	ctx.fillStyle = "#000";
+	ctx.fillStyle = input;
+	const v = String(ctx.fillStyle);
+	if (v.startsWith("#")) {
+		const n = parseInt(v.slice(1, 7), 16);
+		return [
+			(n >> 16 & 255) / 255,
+			(n >> 8 & 255) / 255,
+			(n & 255) / 255,
+			1
+		];
+	}
+	const m = v.match(/[\d.]+/g);
+	if (!m || m.length < 3) return [...fallback, 1];
+	return [
+		+m[0] / 255,
+		+m[1] / 255,
+		+m[2] / 255,
+		m[3] !== void 0 ? +m[3] : 1
+	];
+}
+function computeLayout(width, text, family, weight, maxFont) {
+	const ctx = getScratch();
+	if (!ctx || width < 8) return null;
+	const setFont = (px) => {
+		ctx.font = `${weight} ${px}px ${family}`;
+		if ("letterSpacing" in ctx) ctx.letterSpacing = `${-.025 * px}px`;
+	};
+	setFont(100);
+	const w100 = Math.max(1, ctx.measureText(text).width);
+	const fontSize = Math.max(14, Math.min(maxFont, width * .9 * 100 / w100));
+	setFont(fontSize);
+	const m = ctx.measureText(text);
+	const asc = m.actualBoundingBoxAscent || fontSize * .72;
+	const desc = m.actualBoundingBoxDescent || 0;
+	const height = Math.round(fontSize * 1.48);
+	const baseline = height * .53 + (asc - desc) / 2;
+	return {
+		width,
+		height,
+		fontSize,
+		font: `${weight} ${fontSize}px ${family}`,
+		tracking: -.025 * fontSize,
+		baseline,
+		textWidth: m.width,
+		inkTop: baseline - asc,
+		inkBottom: baseline + desc
+	};
+}
+var INF = 1e20;
+function edt1d(grid, offset, stride, length, f, v, z) {
+	v[0] = 0;
+	z[0] = -1e20;
+	z[1] = INF;
+	f[0] = grid[offset];
+	for (let q = 1, k = 0, s = 0; q < length; q++) {
+		f[q] = grid[offset + q * stride];
+		const q2 = q * q;
+		do {
+			const r = v[k];
+			s = (f[q] - f[r] + q2 - r * r) / (q - r) / 2;
+		} while (s <= z[k] && --k > -1);
+		k++;
+		v[k] = q;
+		z[k] = s;
+		z[k + 1] = INF;
+	}
+	for (let q = 0, k = 0; q < length; q++) {
+		while (z[k + 1] < q) k++;
+		const r = v[k];
+		const qr = q - r;
+		grid[offset + q * stride] = f[r] + qr * qr;
+	}
+}
+function edt(grid, w, h, f, v, z) {
+	for (let x = 0; x < w; x++) edt1d(grid, x, w, h, f, v, z);
+	for (let y = 0; y < h; y++) edt1d(grid, y * w, 1, w, f, v, z);
+}
+function boxBlur(src, dst, len, lines, r, step, stride) {
+	const span = 2 * r + 1;
+	for (let line = 0; line < lines; line++) {
+		const base = line * stride;
+		let acc = 0;
+		for (let k = -r; k <= r; k++) acc += src[base + Math.min(len - 1, Math.max(0, k)) * step];
+		for (let i = 0; i < len; i++) {
+			dst[base + i * step] = acc / span;
+			const out = Math.max(0, i - r);
+			const inn = Math.min(len - 1, i + r + 1);
+			acc += src[base + inn * step] - src[base + out * step];
+		}
+	}
+}
+function buildField(layout, text, align) {
+	const scale = Math.min(1.25, 1800 / layout.width);
+	const w = Math.max(2, Math.round(layout.width * scale));
+	const h = Math.max(2, Math.round(layout.height * scale));
+	const c = document.createElement("canvas");
+	c.width = w;
+	c.height = h;
+	const ctx = c.getContext("2d", { willReadFrequently: true });
+	if (!ctx) return null;
+	ctx.scale(scale, scale);
+	ctx.font = layout.font;
+	if ("letterSpacing" in ctx) ctx.letterSpacing = `${layout.tracking}px`;
+	ctx.textAlign = align;
+	ctx.textBaseline = "alphabetic";
+	ctx.fillStyle = "#fff";
+	ctx.fillText(text, align === "left" ? 4 : layout.width / 2, layout.baseline);
+	const img = ctx.getImageData(0, 0, w, h).data;
+	const n = w * h;
+	const outer = new Float64Array(n);
+	const inner = new Float64Array(n);
+	for (let i = 0; i < n; i++) {
+		const a = img[i * 4 + 3] / 255;
+		if (a >= 1) {
+			outer[i] = 0;
+			inner[i] = INF;
+		} else if (a <= 0) {
+			outer[i] = INF;
+			inner[i] = 0;
+		} else {
+			const d = .5 - a;
+			outer[i] = d > 0 ? d * d : 0;
+			inner[i] = d < 0 ? d * d : 0;
+		}
+	}
+	const len = Math.max(w, h);
+	const f = new Float64Array(len);
+	const v = new Uint32Array(len);
+	const z = new Float64Array(len + 1);
+	edt(outer, w, h, f, v, z);
+	edt(inner, w, h, f, v, z);
+	const data = new Float32Array(n);
+	for (let i = 0; i < n; i++) data[i] = (Math.sqrt(outer[i]) - Math.sqrt(inner[i])) / scale;
+	const soft = Float32Array.from(data);
+	const tmp = new Float32Array(n);
+	const radius = Math.max(1, Math.round(layout.fontSize * .035 * scale));
+	for (let pass = 0; pass < 3; pass++) {
+		boxBlur(soft, tmp, w, h, radius, 1, w);
+		boxBlur(tmp, soft, h, w, radius, w, 1);
+	}
+	const packed = new Float32Array(n * 2);
+	for (let i = 0; i < n; i++) {
+		packed[i * 2] = data[i];
+		packed[i * 2 + 1] = soft[i];
+	}
+	return {
+		data,
+		packed,
+		w,
+		h,
+		scale
+	};
+}
+function sampleField(field, x, y) {
+	const fx = Math.min(field.w - 1, Math.max(0, Math.round(x * field.scale)));
+	const fy = Math.min(field.h - 1, Math.max(0, Math.round(y * field.scale)));
+	return field.data[fy * field.w + fx];
+}
+function nearestInside(field, x, y, inset) {
+	let px = x;
+	let py = y;
+	for (let i = 0; i < 10; i++) {
+		const d = sampleField(field, px, py) + inset;
+		if (Math.abs(d) < .5) break;
+		const e = 1.5;
+		const gx = (sampleField(field, px + e, py) - sampleField(field, px - e, py)) / (2 * e);
+		const gy = (sampleField(field, px, py + e) - sampleField(field, px, py - e)) / (2 * e);
+		const gl = Math.hypot(gx, gy) || 1;
+		px -= gx / gl * d;
+		py -= gy / gl * d;
+	}
+	return [px, py];
+}
+var VERT = `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+var FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uSdf;
+uniform vec2 uSize;
+uniform float uDpr;
+uniform float uCanvasH;
+uniform vec4 uBlob[${MAX_TRAIL}];
+uniform vec2 uWarp[${MAX_TRAIL}];
+uniform int uCount;
+uniform float uSigma;
+uniform float uBevel;
+uniform vec3 uInk;
+uniform vec3 uHi;
+uniform vec4 uAccent;
+uniform float uSpec;
+uniform float uShade;
+out vec4 outColor;
+
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
+}
+
+float glyph(vec2 p, float soft) {
+  vec2 t = texture(uSdf, p / uSize).rg;
+  return mix(t.r, t.g, soft);
+}
+
+float field(vec2 p, float soft, out float g0) {
+  vec2 warp = vec2(0.0);
+  float wsum = 0.0;
+  for (int i = 0; i < ${MAX_TRAIL}; i++) {
+    if (i >= uCount) break;
+    vec2 d = p - uBlob[i].xy;
+    float g = exp(-dot(d, d) / (uSigma * uSigma));
+    warp += uWarp[i] * g;
+    wsum += g;
+  }
+  warp /= max(1.0, wsum);
+  float f = glyph(p - warp, soft);
+  g0 = f;
+  for (int i = 0; i < ${MAX_TRAIL}; i++) {
+    if (i >= uCount) break;
+    float r = uBlob[i].z;
+    if (r < 0.05) continue;
+    float b = length(p - uBlob[i].xy) - r;
+    f = smin(f, b, r * 1.45);
+  }
+  return f;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uCanvasH - gl_FragCoord.y) / uDpr;
+  float g0;
+  float f = field(p, 0.0, g0);
+  float fw = max(fwidth(f), 1e-4);
+  float alpha = clamp(0.5 - f / fw, 0.0, 1.0);
+  if (alpha <= 0.0) { outColor = vec4(0.0); return; }
+
+  float e = 1.0;
+  float tmp;
+  vec2 grad = vec2(
+    field(p + vec2(e, 0.0), 1.0, tmp) - field(p - vec2(e, 0.0), 1.0, tmp),
+    field(p + vec2(0.0, e), 1.0, tmp) - field(p - vec2(0.0, e), 1.0, tmp)
+  ) / (2.0 * e);
+  float fs = field(p, 1.0, tmp);
+  float gl = length(grad);
+  vec2 n2 = gl > 1e-4 ? grad / gl : vec2(0.0);
+
+  float s = 1.0 - clamp(-min(fs, f + 0.5) / uBevel, 0.0, 1.0);
+  s = pow(s, 1.6);
+  vec3 N = normalize(vec3(n2 * s, sqrt(max(0.0, 1.0 - s * s))));
+  vec3 L = normalize(vec3(-0.45, -0.7, 0.62));
+  float diff = clamp(dot(N, L), 0.0, 1.0);
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float spec = pow(max(dot(N, H), 0.0), 48.0);
+
+  vec3 col = uInk * mix(1.0 - uShade, 1.0, diff);
+  float pulled = clamp((g0 - f) / (uBevel * 1.4), 0.0, 1.0);
+  col = mix(col, uAccent.rgb, pulled * uAccent.a);
+  col += uHi * spec * uSpec;
+  outColor = vec4(col * alpha, alpha);
+}`;
+function compile(gl, type, src) {
+	const sh = gl.createShader(type);
+	if (!sh) return null;
+	gl.shaderSource(sh, src);
+	gl.compileShader(sh);
+	if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+		gl.deleteShader(sh);
+		return null;
+	}
+	return sh;
+}
+function createSim() {
+	return {
+		n: 8,
+		x: new Float32Array(MAX_TRAIL),
+		y: new Float32Array(MAX_TRAIL),
+		vx: new Float32Array(MAX_TRAIL),
+		vy: new Float32Array(MAX_TRAIL),
+		mass: 0,
+		massV: 0,
+		load: .5,
+		mode: "idle",
+		tx: 0,
+		ty: 0,
+		homeX: 0,
+		homeY: 0,
+		releaseT: 0,
+		idleBlend: 1,
+		clock: 0,
+		seeded: false,
+		anchorX: 0,
+		anchorY: 0,
+		tether: 0
+	};
+}
+function idlePoint(layout, t) {
+	const cx = layout.width / 2;
+	const capH = layout.inkBottom - layout.inkTop;
+	const ax = layout.textWidth * .44;
+	const y = layout.inkTop + capH * (.04 + .2 * Math.sin(t * .53 + 1.1) + .08 * Math.sin(t * 1.27));
+	return [cx + ax * Math.sin(t * .21), y];
+}
+function stepSim(sim, dt, layout, field, params) {
+	const n = Math.max(2, Math.min(MAX_TRAIL, Math.round(params.trail)));
+	sim.n = n;
+	const visc = Math.min(1, Math.max(0, params.viscosity));
+	if (!sim.seeded) {
+		const [ix, iy] = idlePoint(layout, sim.clock);
+		for (let i = 0; i < MAX_TRAIL; i++) {
+			sim.x[i] = ix;
+			sim.y[i] = iy;
+		}
+		sim.seeded = true;
+	}
+	let massTarget = 0;
+	let gx = sim.tx;
+	let gy = sim.ty;
+	if (sim.mode === "pointer") massTarget = 1;
+	else if (sim.mode === "release") {
+		sim.releaseT += dt;
+		gx = sim.homeX;
+		gy = sim.homeY;
+		if (sim.releaseT > 2.2 && params.autoplay) {
+			sim.mode = "idle";
+			sim.idleBlend = 0;
+		}
+	}
+	if (sim.mode === "idle") {
+		if (!params.autoplay) {
+			gx = sim.homeX;
+			gy = sim.homeY;
+		} else {
+			sim.clock += dt;
+			sim.idleBlend = Math.min(1, sim.idleBlend + dt / 2.4);
+			const b = sim.idleBlend * sim.idleBlend * (3 - 2 * sim.idleBlend);
+			const [ix, iy] = idlePoint(layout, sim.clock);
+			gx = sim.homeX + (ix - sim.homeX) * b;
+			gy = sim.homeY + (iy - sim.homeY) * b;
+			massTarget = .55 * b;
+		}
+	}
+	const k = 330 - 270 * visc;
+	const c = 1.24 * Math.sqrt(k);
+	const kf = k * 1.25;
+	const cf = .96 * Math.sqrt(kf);
+	const km = 70;
+	const cm = .6 * Math.sqrt(km);
+	const headD = sampleField(field, sim.x[0], sim.y[0]);
+	if (sim.mode === "pointer" || sim.mode === "idle" && params.autoplay) {
+		if (headD < 0) {
+			sim.tether = Math.min(1, sim.tether + dt * 8);
+			const [ax, ay] = nearestInside(field, sim.x[0], sim.y[0], layout.fontSize * .04);
+			sim.anchorX = ax;
+			sim.anchorY = ay;
+		} else if (sim.tether > 0) {
+			if (Math.hypot(sim.x[0] - sim.anchorX, sim.y[0] - sim.anchorY) > layout.fontSize * (.42 + .4 * visc)) sim.tether = 0;
+		}
+	} else sim.tether = Math.max(0, sim.tether - dt * 3);
+	const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+	const h = dt / steps;
+	for (let s = 0; s < steps; s++) {
+		for (let i = 0; i < n; i++) {
+			const tx = i === 0 ? gx : sim.x[i - 1];
+			const ty = i === 0 ? gy : sim.y[i - 1];
+			const kk = i === 0 ? k : kf;
+			const cc = i === 0 ? c : cf;
+			let fx = (tx - sim.x[i]) * kk;
+			let fy = (ty - sim.y[i]) * kk;
+			if (i > 0 && sim.tether > 0) {
+				const w = sim.tether * Math.pow(i / (n - 1), 1.3) * 1.6;
+				fx += (sim.anchorX - sim.x[i]) * kk * w;
+				fy += (sim.anchorY - sim.y[i]) * kk * w;
+			}
+			sim.vx[i] += (fx - sim.vx[i] * cc) * h;
+			sim.vy[i] += (fy - sim.vy[i] * cc) * h;
+			sim.x[i] += sim.vx[i] * h;
+			sim.y[i] += sim.vy[i] * h;
+		}
+		sim.massV += ((massTarget - sim.mass) * km - sim.massV * cm) * h;
+		sim.mass += sim.massV * h;
+	}
+	for (let i = n; i < MAX_TRAIL; i++) {
+		sim.x[i] = sim.x[n - 1];
+		sim.y[i] = sim.y[n - 1];
+		sim.vx[i] = 0;
+		sim.vy[i] = 0;
+	}
+	sim.load = sampleField(field, sim.x[0], sim.y[0]) < layout.fontSize * .02 ? Math.min(1, sim.load + dt * 5) : Math.max(.4, sim.load - dt * .35);
+}
+var UNIFORMS = [
+	"uSdf",
+	"uSize",
+	"uDpr",
+	"uCanvasH",
+	"uBlob",
+	"uWarp",
+	"uCount",
+	"uSigma",
+	"uBevel",
+	"uInk",
+	"uHi",
+	"uAccent",
+	"uSpec",
+	"uShade"
+];
+function primeFrozen(sim, lay, field, L) {
+	const cx = lay.width / 2;
+	const capH = lay.inkBottom - lay.inkTop;
+	const R = L.blobRadius ?? lay.fontSize * .13;
+	const [sx, sy] = nearestInside(field, cx + lay.textWidth * .43, lay.inkTop + capH * .06, lay.fontSize * .04);
+	const ex = sx + lay.fontSize * .12;
+	const ey = Math.max(R * 1.4, lay.inkTop - R * 2.2);
+	sim.mode = "pointer";
+	sim.mass = 1;
+	sim.massV = 0;
+	sim.load = 1;
+	sim.clock = 0;
+	for (let i = 0; i < MAX_TRAIL; i++) {
+		sim.x[i] = sx;
+		sim.y[i] = sy;
+		sim.vx[i] = 0;
+		sim.vy[i] = 0;
+	}
+	sim.seeded = true;
+	const params = {
+		viscosity: L.viscosity,
+		trail: L.trail,
+		autoplay: false
+	};
+	const dt = 1 / 120;
+	for (let t = 0; t < FROZEN_AT; t += dt) {
+		const k = Math.min(1, t / FROZEN_PULL);
+		const e = 1 - Math.pow(1 - k, 3);
+		sim.tx = sx + (ex - sx) * e;
+		sim.ty = sy + (ey - sy) * e;
+		stepSim(sim, dt, lay, field, params);
+		sim.load = 1;
+	}
+}
+var FROZEN_PULL = .32;
+var FROZEN_AT = .3;
+function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity = .55, blobRadius, trailLength = 8, tone = "dark", align = "center", fontSize = 180, fontWeight = 700, fontFamily, autoplay = true, frozen = false, ariaLabel, className }) {
+	const [supported, setSupported] = (0, import_react.useState)(true);
+	const [reducedMotion, setReducedMotion] = (0, import_react.useState)(false);
+	const wrapRef = (0, import_react.useRef)(null);
+	const canvasRef = (0, import_react.useRef)(null);
+	const { width } = useElementSize(wrapRef);
+	const [fontsReady, setFontsReady] = (0, import_react.useState)(false);
+	const [epoch, setEpoch] = (0, import_react.useState)(0);
+	const [layout, setLayout] = (0, import_react.useState)(null);
+	const glRef = (0, import_react.useRef)(null);
+	const fieldRef = (0, import_react.useRef)(null);
+	const layoutRef = (0, import_react.useRef)(null);
+	const dprRef = (0, import_react.useRef)(1);
+	const simRef = (0, import_react.useRef)(createSim());
+	const blobBuf = (0, import_react.useRef)(/* @__PURE__ */ new Float32Array(40));
+	const warpBuf = (0, import_react.useRef)(/* @__PURE__ */ new Float32Array(20));
+	const palette = TONE_PALETTE[tone];
+	const look = (0, import_react.useRef)({
+		ink: [
+			.95,
+			.94,
+			.9,
+			1
+		],
+		hi: [
+			1,
+			1,
+			1,
+			1
+		],
+		accent: [
+			.95,
+			.66,
+			.12,
+			.35
+		],
+		spec: .6,
+		shade: .3,
+		blobRadius: void 0,
+		viscosity,
+		trail: trailLength,
+		autoplay
+	});
+	(0, import_react.useEffect)(() => {
+		setSupported(getWebGL2Support());
+		const mql = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+		if (mql) {
+			setReducedMotion(mql.matches);
+			const onChange = (e) => setReducedMotion(e.matches);
+			mql.addEventListener?.("change", onChange);
+			return () => mql.removeEventListener?.("change", onChange);
+		}
+	}, []);
+	const still = frozen || reducedMotion;
+	(0, import_react.useEffect)(() => {
+		let cancelled = false;
+		const fonts = typeof document !== "undefined" ? document.fonts : void 0;
+		if (!fonts) {
+			setFontsReady(true);
+			return;
+		}
+		fonts.ready.then(() => {
+			if (!cancelled) setFontsReady(true);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+	const draw = (0, import_react.useCallback)(() => {
+		const g = glRef.current;
+		const lay = layoutRef.current;
+		const canvas = canvasRef.current;
+		if (!g || !lay || !canvas || g.gl.isContextLost()) return;
+		const { gl, u } = g;
+		const sim = simRef.current;
+		const L = look.current;
+		const R = L.blobRadius ?? lay.fontSize * .13;
+		const n = sim.n;
+		const visc = Math.min(1, Math.max(0, L.viscosity));
+		const blob = blobBuf.current;
+		const warp = warpBuf.current;
+		const maxWarp = lay.fontSize * .05;
+		const warpTime = .028 - visc * .01;
+		const mass = Math.max(0, sim.mass);
+		for (let i = 0; i < MAX_TRAIL; i++) {
+			const taper = i === 0 ? 1 : .62 - .34 * (1 - .6 * sim.tether) * ((i - 1) / Math.max(1, n - 2));
+			blob[i * 4] = sim.x[i];
+			blob[i * 4 + 1] = sim.y[i];
+			blob[i * 4 + 2] = i < n ? R * mass * (.45 + .55 * sim.load) * taper : 0;
+			blob[i * 4 + 3] = 0;
+			let wx = sim.vx[i] * warpTime * Math.min(1, mass * 1.4);
+			let wy = sim.vy[i] * warpTime * Math.min(1, mass * 1.4);
+			const wl = Math.hypot(wx, wy);
+			if (wl > maxWarp) {
+				wx *= maxWarp / wl;
+				wy *= maxWarp / wl;
+			}
+			warp[i * 2] = wx;
+			warp[i * 2 + 1] = wy;
+		}
+		gl.viewport(0, 0, canvas.width, canvas.height);
+		gl.clearColor(0, 0, 0, 0);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+		gl.useProgram(g.prog);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, g.tex);
+		gl.uniform1i(u.uSdf, 0);
+		gl.uniform2f(u.uSize, lay.width, lay.height);
+		gl.uniform1f(u.uDpr, dprRef.current);
+		gl.uniform1f(u.uCanvasH, canvas.height);
+		gl.uniform4fv(u.uBlob, blob);
+		gl.uniform2fv(u.uWarp, warp);
+		gl.uniform1i(u.uCount, n);
+		gl.uniform1f(u.uSigma, R * 1.8);
+		gl.uniform1f(u.uBevel, Math.max(2, lay.fontSize * .085));
+		gl.uniform3f(u.uInk, L.ink[0], L.ink[1], L.ink[2]);
+		gl.uniform3f(u.uHi, L.hi[0], L.hi[1], L.hi[2]);
+		gl.uniform4f(u.uAccent, L.accent[0], L.accent[1], L.accent[2], L.accent[3]);
+		gl.uniform1f(u.uSpec, L.spec);
+		gl.uniform1f(u.uShade, L.shade);
+		gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		const dark = tone === "dark";
+		const ink = parseColor(color ?? palette.text, dark ? [
+			.95,
+			.94,
+			.9
+		] : [
+			.09,
+			.09,
+			.09
+		]);
+		const hi = parseColor(highlight ?? "#ffffff", [
+			1,
+			1,
+			1
+		]);
+		const acc = accentColor ? parseColor(accentColor, [
+			.95,
+			.66,
+			.12
+		]) : [
+			0,
+			0,
+			0,
+			0
+		];
+		const L = look.current;
+		L.ink = ink;
+		L.hi = hi;
+		L.accent = [
+			acc[0],
+			acc[1],
+			acc[2],
+			acc[3] * .35
+		];
+		L.spec = dark ? .58 : .85;
+		L.shade = dark ? .34 : .28;
+		L.blobRadius = blobRadius;
+		L.viscosity = viscosity;
+		L.trail = trailLength;
+		L.autoplay = autoplay;
+		simRef.current.n = Math.max(2, Math.min(MAX_TRAIL, Math.round(trailLength)));
+		draw();
+	}, [
+		tone,
+		color,
+		highlight,
+		accentColor,
+		palette,
+		blobRadius,
+		viscosity,
+		trailLength,
+		autoplay,
+		draw
+	]);
+	(0, import_react.useEffect)(() => {
+		const canvas = canvasRef.current;
+		if (!canvas || !supported) return;
+		claimCanvas(canvas);
+		const gl = canvas.getContext("webgl2", {
+			premultipliedAlpha: true,
+			antialias: false,
+			alpha: true
+		});
+		if (!gl) {
+			setSupported(false);
+			return;
+		}
+		const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+		const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+		const prog = gl.createProgram();
+		const buf = gl.createBuffer();
+		const tex = gl.createTexture();
+		if (!vs || !fs || !prog || !buf || !tex) return;
+		gl.attachShader(prog, vs);
+		gl.attachShader(prog, fs);
+		gl.bindAttribLocation(prog, 0, "aPos");
+		gl.linkProgram(prog);
+		gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+			-1,
+			-1,
+			3,
+			-1,
+			-1,
+			3
+		]), gl.STATIC_DRAW);
+		gl.enableVertexAttribArray(0);
+		gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+		gl.bindTexture(gl.TEXTURE_2D, tex);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		const u = {};
+		for (const name of UNIFORMS) u[name] = gl.getUniformLocation(prog, name);
+		glRef.current = {
+			gl,
+			prog,
+			buf,
+			tex,
+			u
+		};
+		const onLost = (e) => {
+			e.preventDefault();
+			glRef.current = null;
+		};
+		const onRestored = () => setEpoch((v) => v + 1);
+		canvas.addEventListener("webglcontextlost", onLost);
+		canvas.addEventListener("webglcontextrestored", onRestored);
+		return () => {
+			canvas.removeEventListener("webglcontextlost", onLost);
+			canvas.removeEventListener("webglcontextrestored", onRestored);
+			glRef.current = null;
+			if (!gl.isContextLost()) {
+				gl.deleteTexture(tex);
+				gl.deleteBuffer(buf);
+				gl.deleteProgram(prog);
+				gl.deleteShader(vs);
+				gl.deleteShader(fs);
+				releaseCanvas(canvas, gl);
+			}
+		};
+	}, [supported, epoch]);
+	(0, import_react.useEffect)(() => {
+		const wrap = wrapRef.current;
+		const canvas = canvasRef.current;
+		if (!wrap || !canvas || !fontsReady || width < 8 || !supported) return;
+		let cancelled = false;
+		const family = fontFamily ?? (getComputedStyle(wrap).fontFamily || "sans-serif");
+		const fontSpec = `${fontWeight} 100px ${family}`;
+		const run = () => {
+			if (cancelled) return;
+			const lay = computeLayout(width, text, family, fontWeight, fontSize);
+			if (!lay) return;
+			const field = buildField(lay, text, align);
+			if (!field) return;
+			layoutRef.current = lay;
+			fieldRef.current = field;
+			setLayout((prev) => prev && prev.width === lay.width && prev.height === lay.height && prev.fontSize === lay.fontSize ? prev : lay);
+			dprRef.current = sizeCanvas(canvas, lay.width, lay.height, defaultMaxDpr());
+			const g = glRef.current;
+			if (g && !g.gl.isContextLost()) {
+				const { gl } = g;
+				gl.bindTexture(gl.TEXTURE_2D, g.tex);
+				gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, field.w, field.h, 0, gl.RG, gl.FLOAT, field.packed);
+			}
+			const sim = simRef.current;
+			const [hx, hy] = nearestInside(field, align === "left" ? Math.min(lay.width - 8, 4 + lay.textWidth * .5) : lay.width / 2, (lay.inkTop + lay.inkBottom) / 2, lay.fontSize * .03);
+			sim.homeX = hx;
+			sim.homeY = hy;
+			if (frozen) primeFrozen(sim, lay, field, look.current);
+			else if (reducedMotion) {
+				sim.mass = 0;
+				sim.massV = 0;
+			}
+			draw();
+		};
+		document.fonts.load(fontSpec, text).then(run, run);
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		width,
+		text,
+		align,
+		fontWeight,
+		fontFamily,
+		fontSize,
+		fontsReady,
+		frozen,
+		reducedMotion,
+		supported,
+		epoch,
+		draw
+	]);
+	(0, import_react.useEffect)(() => {
+		const wrap = wrapRef.current;
+		if (!wrap || still || !supported) return;
+		const toLocal = (e) => {
+			const lay = layoutRef.current;
+			if (!lay) return null;
+			const rect = wrap.getBoundingClientRect();
+			const sx = rect.width > 0 ? lay.width / rect.width : 1;
+			const sy = rect.height > 0 ? lay.height / rect.height : 1;
+			return [(e.clientX - rect.left) * sx, (e.clientY - rect.top) * sy];
+		};
+		const onMove = (e) => {
+			const pt = toLocal(e);
+			const lay = layoutRef.current;
+			if (!pt || !lay) return;
+			const sim = simRef.current;
+			sim.mode = "pointer";
+			const m = lay.fontSize * .1;
+			sim.tx = Math.min(lay.width - m, Math.max(m, pt[0]));
+			sim.ty = Math.min(lay.height - m, Math.max(m, pt[1]));
+		};
+		const onDown = (e) => {
+			if (e.button === 0) try {
+				wrap.setPointerCapture(e.pointerId);
+			} catch {}
+			onMove(e);
+		};
+		const onLeave = () => {
+			const sim = simRef.current;
+			const field = fieldRef.current;
+			const lay = layoutRef.current;
+			if (sim.mode !== "pointer" || !field || !lay) return;
+			const [hx, hy] = nearestInside(field, sim.x[0], sim.y[0], lay.fontSize * .03);
+			sim.homeX = hx;
+			sim.homeY = hy;
+			sim.mode = "release";
+			sim.releaseT = 0;
+		};
+		const onUp = (e) => {
+			if (wrap.hasPointerCapture(e.pointerId)) wrap.releasePointerCapture(e.pointerId);
+			const rect = wrap.getBoundingClientRect();
+			const outside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+			if (e.pointerType !== "mouse" || outside) onLeave();
+		};
+		wrap.addEventListener("pointermove", onMove);
+		wrap.addEventListener("pointerdown", onDown);
+		wrap.addEventListener("pointerleave", onLeave);
+		wrap.addEventListener("pointercancel", onLeave);
+		wrap.addEventListener("pointerup", onUp);
+		return () => {
+			wrap.removeEventListener("pointermove", onMove);
+			wrap.removeEventListener("pointerdown", onDown);
+			wrap.removeEventListener("pointerleave", onLeave);
+			wrap.removeEventListener("pointercancel", onLeave);
+			wrap.removeEventListener("pointerup", onUp);
+		};
+	}, [still, supported]);
+	useVisibleLoop(wrapRef, (0, import_react.useCallback)((dt) => {
+		const lay = layoutRef.current;
+		const field = fieldRef.current;
+		if (!lay || !field || !glRef.current) return;
+		const L = look.current;
+		stepSim(simRef.current, dt, lay, field, {
+			viscosity: L.viscosity,
+			trail: L.trail,
+			autoplay: L.autoplay
+		});
+		draw();
+	}, [draw]), { enabled: supported && !still });
+	const label = ariaLabel ?? text;
+	const showFallback = !supported;
+	const style = {
+		height: layout ? layout.height : void 0,
+		minHeight: layout ? void 0 : "1.6em",
+		touchAction: "pan-y"
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		ref: wrapRef,
+		role: "img",
+		"aria-label": label,
+		"data-tone": tone,
+		className: cn("relative w-full select-none", className),
+		style: {
+			...style,
+			fontFamily: fontFamily ?? "\"Plus Jakarta Sans\", \"DM Sans\", ui-sans-serif, system-ui, sans-serif",
+			fontWeight
+		},
+		children: showFallback ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			"aria-hidden": "true",
+			className: cn("absolute inset-0 flex items-center whitespace-nowrap leading-none font-bold", align === "left" ? "justify-start" : "justify-center"),
+			style: {
+				color: color ?? palette.text,
+				fontSize: layout ? layout.fontSize : "clamp(40px, 12vw, 150px)",
+				letterSpacing: "-0.025em"
+			},
+			children: text
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+			ref: canvasRef,
+			"aria-hidden": "true",
+			className: "absolute top-0 left-0 block"
 		})
 	});
 }
@@ -1707,16 +2690,31 @@ function LibrarySite() {
 											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-											className: "mt-6 text-4xl leading-[1.12] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]",
+											className: "mt-6 text-4xl leading-[1.1] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]",
 											children: [
-												t.hero.titleTop,
-												" ",
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-accent-italic relative inline-block text-amber underline decoration-amber/60 decoration-2 underline-offset-6",
-													children: t.hero.titleItalic
+													className: "block",
+													children: t.hero.titleTop
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-												t.hero.titleBottom
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "-my-2 block w-full max-w-[300px] sm:max-w-[380px]",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LiquidText, {
+														text: "Study Hall",
+														tone: "light",
+														align: "left",
+														color: "#d98400",
+														highlight: "#ffffff",
+														accentColor: "#1d321b",
+														fontSize: 60,
+														viscosity: .5,
+														ariaLabel: t.hero.titleItalic,
+														className: "cursor-grab active:cursor-grabbing"
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "block",
+													children: t.hero.titleBottom
+												})
 											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
