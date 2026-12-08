@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   Armchair,
   Bell,
@@ -77,7 +78,9 @@ function applyPlan(planId: string, seat: string, plans: DeskConfig["plans"] = PL
 function planName(member: Member, plans: DeskConfig["plans"] = PLANS) {
   const ids = places(member).map((hold) => hold.shift);
   const hit = plans.find((plan) => plan.shifts.length === ids.length && plan.shifts.every((shift) => ids.includes(shift)));
-  return hit?.label ?? `${ids.length} shift`;
+  if (hit) return hit.label;
+  if (ids.length === 1) return `${ids[0]} shift`;
+  return ids.length > 0 ? ids.join(" + ") : "1 shift";
 }
 
 function defaultConfig(): DeskConfig {
@@ -1531,7 +1534,8 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           view: "members",
           lines: [
             "साइडबार में Student Admission खोलें और New Admission फॉर्म भरें।",
-            "पूरा नाम, 10 अंकों का मोबाइल नंबर, शिफ्ट/प्लान, खाली सीट (1–100), अवधि, जॉइनिंग/एक्सपायरी तारीख और फीस डालें।",
+            "पूरा नाम, 10 अंकों का मोबाइल नंबर, 1 या उससे ज़्यादा शिफ्ट (Night सहित कोई भी 2/3/4 शिफ्ट), खाली सीट (1–100), अवधि और फीस डालें।",
+            "2 या ज़्यादा शिफ्ट चुनने पर आप सबके लिए एक ही सीट या हर शिफ्ट के लिए अलग-अलग सीट भी चुन सकते हैं।",
             "Confirmed पेमेंट के साथ सेव करते ही रसीद (Receipt) अपने-आप खुल जाती है — WhatsApp से भेजें या PDF डाउनलोड करें।",
             "भरी हुई (Occupied) सीट पर दोबारा एडमिशन अपने-आप रोका जाता है।",
           ],
@@ -1633,7 +1637,8 @@ function Guide({ onOpen }: { onOpen: (view: View) => void }) {
           view: "members",
           lines: [
             "Open Student Admission from the sidebar and fill out the New Admission form.",
-            "Enter Full Name, 10-digit mobile number, shift/plan, available seat (1–100), duration, joining/expiry dates, and fee amount.",
+            "Enter Full Name, 10-digit mobile number, any 1 or more shifts (including Night or any 2-shift combo), seat (1–100), duration, and fee amount.",
+            "When booking 2+ shifts, keep the same seat across shifts or turn on Different seat per shift.",
             "A receipt opens automatically for confirmed payments so you can share on WhatsApp or download as PDF.",
             "Booking an already occupied seat in the same shift is blocked automatically.",
           ],
@@ -2360,6 +2365,7 @@ function Members({
     picks: { Morning: true, Afternoon: false, Evening: false, Night: false } as Record<Shift, boolean>,
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
   });
+  const [splitSeats, setSplitSeats] = useState(false);
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -2448,6 +2454,7 @@ function Members({
         : null,
     );
     setError("");
+    setSplitSeats(false);
     setForm({
       name: "",
       phone: "",
@@ -2517,46 +2524,188 @@ function Members({
                 className={`mt-1.5 tabular-nums ${field}`}
               />
             </label>
-            <label className={labelCls}>
-              Select Shift
-              <select
-                value={form.plan}
-                onChange={(event) => {
-                  const plan = event.target.value;
-                  const seat = form.seats.Morning;
-                  setForm({ ...form, plan, ...applyPlan(plan, seat, desk.plans) });
-                }}
-                className={`mt-1.5 ${field}`}
-              >
-                {desk.plans.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              <span className="mt-1.5 block text-[13px] font-medium text-[#6b6256]">
-                {desk.plans.find((item) => item.id === form.plan)?.time}
-              </span>
-            </label>
-            <label className={labelCls}>
-              Select Seat
-              <select
-                value={form.seats.Morning}
-                onChange={(event) => setForm({ ...form, ...applyPlan(form.plan, event.target.value, desk.plans) })}
-                className={`mt-1.5 tabular-nums ${field}`}
-              >
-                {Array.from({ length: SEATS }, (_, index) => {
-                  const seat = index + 1;
-                  const plan = desk.plans.find((item) => item.id === form.plan) ?? desk.plans[0];
-                  const taken = plan.shifts.some((shift) => seatTaken(members, shift, seat));
-                  return (
-                    <option key={seat} value={seat}>
-                      Seat {seat}{taken ? " (taken)" : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
+            {(() => {
+              const shiftTime = (id: Shift) => desk.shifts.find((s) => s.id === id)?.time ?? SHIFTS.find((s) => s.id === id)?.time ?? "";
+              const quickPlans: { id: string; label: string; time: string; shifts: Shift[] }[] = [
+                ...desk.plans.slice(0, 3),
+                { id: "Night", label: "Night shift", time: shiftTime("Night"), shifts: ["Night"] },
+                ...desk.plans.slice(3, 4),
+                { id: "AE", label: "Afternoon + Evening (10 hr)", time: "11:00 am – 9:00 pm", shifts: ["Afternoon", "Evening"] },
+                { id: "ME", label: "Morning + Evening (10 hr)", time: `${shiftTime("Morning")} & ${shiftTime("Evening")}`, shifts: ["Morning", "Evening"] },
+                { id: "EN", label: "Evening + Night", time: "4:00 pm – 6:00 am", shifts: ["Evening", "Night"] },
+                ...desk.plans.slice(4),
+              ];
+              const chosenShifts = SHIFTS.map((item) => item.id).filter((shift) => form.picks[shift]);
+              const matchedPreset = quickPlans.find(
+                (p) => p.shifts.length === chosenShifts.length && p.shifts.every((s) => chosenShifts.includes(s)),
+              );
+              const sharedSeat = form.seats[chosenShifts[0] ?? "Morning"] || "1";
+              const useSplit = splitSeats && chosenShifts.length > 1;
+
+              function pickQuickPlan(planId: string) {
+                if (planId === "Custom") return;
+                const hit = quickPlans.find((p) => p.id === planId);
+                if (!hit) return;
+                const picks: Record<Shift, boolean> = { Morning: false, Afternoon: false, Evening: false, Night: false };
+                for (const s of hit.shifts) picks[s] = true;
+                const seats: Record<Shift, string> = useSplit
+                  ? { ...form.seats }
+                  : { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat };
+                if (hit.shifts.length <= 1) setSplitSeats(false);
+                setForm({ ...form, plan: planId, picks, seats });
+              }
+
+              function toggleShift(shift: Shift) {
+                const nextPicks = { ...form.picks, [shift]: !form.picks[shift] };
+                const nextChosen = SHIFTS.map((item) => item.id).filter((id) => nextPicks[id]);
+                const nextSeats = !useSplit
+                  ? { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat }
+                  : { ...form.seats, [shift]: form.seats[shift] || sharedSeat };
+                const hit = quickPlans.find(
+                  (p) => p.shifts.length === nextChosen.length && p.shifts.every((s) => nextChosen.includes(s)),
+                );
+                if (nextChosen.length <= 1) setSplitSeats(false);
+                setForm({ ...form, plan: hit?.id ?? "Custom", picks: nextPicks, seats: nextSeats });
+              }
+
+              return (
+                <div className="space-y-4 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-4 sm:col-span-2 sm:p-5">
+                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                    <label className={labelCls}>
+                      Quick Plan / Shift Combo
+                      <select
+                        value={matchedPreset?.id ?? "Custom"}
+                        onChange={(event) => pickQuickPlan(event.target.value)}
+                        className={`mt-1.5 ${field}`}
+                      >
+                        {quickPlans.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.label}
+                          </option>
+                        ))}
+                        <option value="Custom">Custom ({chosenShifts.length ? chosenShifts.join(" + ") : "pick below"})</option>
+                      </select>
+                      <span className="mt-1.5 block text-[13px] font-medium text-[#6b6256]">
+                        {matchedPreset ? matchedPreset.time : chosenShifts.length ? `${chosenShifts.length} shifts selected` : "Select at least 1 shift below"}
+                      </span>
+                    </label>
+
+                    {!useSplit ? (
+                      <label className={labelCls}>
+                        {chosenShifts.length > 1 ? "Select Seat (Same for all shifts)" : "Select Seat"}
+                        <select
+                          value={sharedSeat}
+                          onChange={(event) => {
+                            const s = event.target.value;
+                            setForm({ ...form, seats: { Morning: s, Afternoon: s, Evening: s, Night: s } });
+                          }}
+                          className={`mt-1.5 tabular-nums ${field}`}
+                        >
+                          {Array.from({ length: SEATS }, (_, index) => {
+                            const seat = index + 1;
+                            const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
+                            const note =
+                              takenIn.length === 0
+                                ? ""
+                                : chosenShifts.length === 1
+                                  ? " (taken)"
+                                  : ` (taken: ${takenIn.join(", ")})`;
+                            return (
+                              <option key={seat} value={seat}>
+                                Seat {seat}{note}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </label>
+                    ) : (
+                      <div className="flex flex-col justify-center rounded-xl border border-[#e7dfd1] bg-[#faf7f1] px-4 py-3 text-[13.5px] font-medium text-[#5a5247]">
+                        Har selected shift ke card me niche alag seat number choose karo.
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13.5px] font-semibold text-[#3f382f]">
+                        Select Shifts ({chosenShifts.length} selected — koi bhi 1, 2, 3 ya 4 tick karo)
+                      </span>
+                      {chosenShifts.length > 1 ? (
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2.5 py-1 text-[12.5px] font-semibold text-[#1d321b]">
+                          <input
+                            type="checkbox"
+                            checked={splitSeats}
+                            onChange={(event) => {
+                              const next = event.target.checked;
+                              setSplitSeats(next);
+                              if (!next) {
+                                setForm({
+                                  ...form,
+                                  seats: { Morning: sharedSeat, Afternoon: sharedSeat, Evening: sharedSeat, Night: sharedSeat },
+                                });
+                              }
+                            }}
+                            className="size-4 accent-[#1d321b]"
+                          />
+                          Different seat per shift
+                        </label>
+                      ) : null}
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                      {SHIFTS.map((item) => {
+                        const checked = form.picks[item.id];
+                        const time = shiftTime(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={`rounded-xl border p-3 transition-colors ${
+                              checked
+                                ? "border-[#2a4427] bg-[#edf4ec]/80 shadow-[0_1px_4px_rgba(29,50,27,0.08)]"
+                                : "border-[#e3dbce] bg-[#faf7f1]/70 hover:border-[#cfc4b2]"
+                            }`}
+                          >
+                            <label className="flex cursor-pointer items-start gap-2.5">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleShift(item.id)}
+                                className="mt-0.5 size-4.5 shrink-0 accent-[#1d321b]"
+                              />
+                              <span className="min-w-0">
+                                <span className={`block text-[14.5px] font-bold leading-tight ${checked ? "text-[#142613]" : "text-[#2c261f]"}`}>
+                                  {item.id}
+                                </span>
+                                <span className="mt-0.5 block text-[12px] font-medium text-[#645b4f]">{time}</span>
+                              </span>
+                            </label>
+                            {useSplit && checked ? (
+                              <select
+                                aria-label={`${item.id} seat`}
+                                value={form.seats[item.id]}
+                                onChange={(event) =>
+                                  setForm({ ...form, seats: { ...form.seats, [item.id]: event.target.value } })
+                                }
+                                className="mt-2.5 w-full rounded-lg border border-[#c9d8c7] bg-white px-2.5 py-1.5 text-[13.5px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                              >
+                                {Array.from({ length: SEATS }, (_, index) => {
+                                  const seat = index + 1;
+                                  const taken = seatTaken(members, item.id, seat);
+                                  return (
+                                    <option key={seat} value={seat}>
+                                      Seat {seat}{taken ? " (taken)" : ""}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
             <label className={labelCls}>
               Plan Duration
               <select
@@ -2667,63 +2816,141 @@ function Members({
                     <button type="button" onClick={() => onRemove(member)} className="rounded-lg bg-[#b93848] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]">Delete</button>
                   </span>
                 </div>
-                {renewFor === member.id ? (
-                  <form
-                    className="mt-3 space-y-2 border-t border-[#e4ddd2] pt-3"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const holds = SHIFTS.filter((item) => plan.picks[item.id]).map((item) => ({ shift: item.id, seat: Number(plan.seats[item.id]) }));
-                      if (onRenew(member, { joined: plan.start, expiry: plan.expiry, holds })) setRenewFor(null);
-                    }}
-                  >
-                    <p className="text-xs text-slate-500">Defaults to today’s date. Adjust the start date, duration, or assigned seat if needed.</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="text-xs text-slate-600">Start Date
-                        <input
-                          type="date"
-                          value={plan.start}
-                          onChange={(event) => setPlan({ ...plan, start: event.target.value, expiry: addMonths(event.target.value, Number(plan.months) || 1) })}
-                          className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-2 py-1.5"
-                        />
-                      </label>
-                      <label className="text-xs text-slate-600">Duration (Months)
-                        <input
-                          type="number"
-                          min={1}
-                          max={12}
-                          value={plan.months}
-                          onChange={(event) => setPlan({ ...plan, months: event.target.value, expiry: addMonths(plan.start, Number(event.target.value) || 1) })}
-                          className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-2 py-1.5"
-                        />
-                      </label>
-                    </div>
-                    <label className="block text-xs text-slate-600">Expiry
-                      <input type="date" value={plan.expiry} onChange={(event) => setPlan({ ...plan, expiry: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-2 py-1.5" />
-                    </label>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {SHIFTS.map((item) => (
-                        <label key={item.id} className="rounded-xl border border-[#e4ddd2] p-2 text-xs">
-                          <span className="flex items-center gap-2 font-medium">
-                            <input type="checkbox" checked={plan.picks[item.id]} onChange={() => setPlan({ ...plan, picks: { ...plan.picks, [item.id]: !plan.picks[item.id] } })} />
-                            {item.id}
-                          </span>
-                          {plan.picks[item.id] ? (
-                            <select value={plan.seats[item.id]} onChange={(event) => setPlan({ ...plan, seats: { ...plan.seats, [item.id]: event.target.value } })} className="mt-1 w-full rounded-lg border border-[#e4ddd2] px-2 py-1">
-                              {Array.from({ length: SEATS }, (_, index) => (
-                                <option key={index + 1} value={index + 1}>Seat {index + 1}</option>
-                              ))}
-                            </select>
-                          ) : null}
-                        </label>
-                      ))}
-                    </div>
-                    <button type="submit" className="rounded-xl bg-[#1d321b] px-3 py-2 text-xs font-semibold text-[#f6f3ec] hover:bg-[#2a4427]">Save</button>
-                  </form>
-                ) : null}
               </li>
             );
           })}
       </ul>
+      {(() => {
+        const editingMember = renewFor == null ? null : members.find((item) => item.id === renewFor) ?? null;
+        if (!editingMember || typeof document === "undefined") return null;
+        return createPortal(
+          <div
+            className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+            onClick={() => setRenewFor(null)}
+          >
+            <div className="flex min-h-full items-center justify-center py-4">
+              <form
+                onClick={(event) => event.stopPropagation()}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const holds = SHIFTS.filter((item) => plan.picks[item.id]).map((item) => ({ shift: item.id, seat: Number(plan.seats[item.id]) }));
+                  if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds })) setRenewFor(null);
+                }}
+                className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
+              >
+                <header className="flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold tracking-[0.14em] text-[#e5c779]">EDIT / RENEW PLAN</p>
+                    <p className="mt-0.5 truncate text-[18px] font-bold capitalize tracking-tight">{editingMember.name}</p>
+                    <p className="text-xs text-[#b9cab5] tabular-nums">{editingMember.phone}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRenewFor(null)}
+                    className="shrink-0 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-white/20"
+                  >
+                    Close
+                  </button>
+                </header>
+                <div className="space-y-4 p-5">
+                  <p className="text-[12.5px] text-[#6b6256]">
+                    Defaults to today’s date. Adjust the start date, duration, shifts, or assigned seats below.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-[13px] font-semibold text-[#3f382f]">
+                      Start Date
+                      <input
+                        type="date"
+                        value={plan.start}
+                        onChange={(event) => setPlan({ ...plan, start: event.target.value, expiry: addMonths(event.target.value, Number(plan.months) || 1) })}
+                        className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                      />
+                    </label>
+                    <label className="text-[13px] font-semibold text-[#3f382f]">
+                      Duration (Months)
+                      <input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={plan.months}
+                        onChange={(event) => setPlan({ ...plan, months: event.target.value, expiry: addMonths(plan.start, Number(event.target.value) || 1) })}
+                        className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                  <label className="block text-[13px] font-semibold text-[#3f382f]">
+                    Expiry Date
+                    <input
+                      type="date"
+                      value={plan.expiry}
+                      onChange={(event) => setPlan({ ...plan, expiry: event.target.value })}
+                      className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                    />
+                  </label>
+                  <div>
+                    <p className="mb-2 text-[13px] font-semibold text-[#3f382f]">Shifts &amp; Seats</p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {SHIFTS.map((item) => {
+                        const checked = plan.picks[item.id];
+                        const time = desk.shifts.find((s) => s.id === item.id)?.time ?? item.time;
+                        return (
+                          <div
+                            key={item.id}
+                            className={`rounded-xl border p-2.5 transition-colors ${
+                              checked ? "border-[#2a4427] bg-[#edf4ec]/80" : "border-[#e3dbce] bg-[#faf7f1]"
+                            }`}
+                          >
+                            <label className="flex cursor-pointer items-start gap-2">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => setPlan({ ...plan, picks: { ...plan.picks, [item.id]: !plan.picks[item.id] } })}
+                                className="mt-0.5 size-4 shrink-0 accent-[#1d321b]"
+                              />
+                              <span className="min-w-0">
+                                <span className="block text-[13.5px] font-bold leading-tight text-[#1c1915]">{item.id}</span>
+                                <span className="mt-0.5 block text-[11px] font-medium text-[#645b4f]">{time}</span>
+                              </span>
+                            </label>
+                            {checked ? (
+                              <select
+                                aria-label={`${item.id} seat`}
+                                value={plan.seats[item.id]}
+                                onChange={(event) => setPlan({ ...plan, seats: { ...plan.seats, [item.id]: event.target.value } })}
+                                className="mt-2 w-full rounded-lg border border-[#c9d8c7] bg-white px-2 py-1.5 text-[13px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                              >
+                                {Array.from({ length: SEATS }, (_, index) => (
+                                  <option key={index + 1} value={index + 1}>Seat {index + 1}</option>
+                                ))}
+                              </select>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setRenewFor(null)}
+                      className="flex-1 rounded-xl border border-[#d8cfc0] bg-[#faf7f1] py-2.5 text-[14px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 rounded-xl bg-[#1d321b] py-2.5 text-[14px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+                    >
+                      Save Changes
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        );
+      })()}
       <div className="mt-7 border-t border-[#ece4d7] pt-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -2968,9 +3195,14 @@ function Seats({
         </div>
 
         <div className="p-4 sm:p-6">
-      {picked && chosen ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]">
-          <div className="mx-auto w-full max-w-lg py-6">
+      {picked && chosen && typeof document !== "undefined"
+        ? createPortal(
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+          onClick={() => { setPicked(null); setEditing(false); }}
+        >
+          <div className="flex min-h-full items-center justify-center py-4">
+          <div className="w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
             <button
               type="button"
               onClick={() => { setPicked(null); setEditing(false); }}
@@ -3096,47 +3328,71 @@ function Seats({
         </form>
             )}
           </div>
-        </div>
-      ) : null}
-      {picked && !chosen ? (
-        <form onSubmit={save} className="mb-4 rounded-xl border border-[#e4ddd2] bg-[#faf7f1] p-4 text-sm">
-          <p className="font-semibold text-[#1c1915]">Seat {picked} is available</p>
-          <label className="mt-3 block text-slate-600">
-            Assign Member
-            <select value={who} onChange={(event) => setWho(event.target.value)} className="mt-1 w-full rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
-              <option value="">Select member</option>
-              {people.map((member) => (
-                <option key={member.id} value={member.id}>{member.name} · {placeText(member)}</option>
-              ))}
-            </select>
-          </label>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <label className="text-slate-600">
-              Seat
-              <select value={nextSeat} onChange={(event) => setNextSeat(event.target.value)} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2">
-                {Array.from({ length: SEATS }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>
-                    Seat {index + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-slate-600">
-              Shift
-              <select value={nextShift} onChange={(event) => setNextShift(event.target.value as Shift)} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2">
-                {SHIFTS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.id}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
-          {error ? <p className="mt-2 text-rose-600">{error}</p> : null}
-          <button type="submit" className="mt-3 rounded-xl bg-[#1d321b] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]">
-            Save seat
-          </button>
-        </form>
+        </div>,
+        document.body,
+      ) : null}
+      {picked && !chosen && typeof document !== "undefined"
+        ? createPortal(
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+          onClick={() => setPicked(null)}
+        >
+          <div className="flex min-h-full items-center justify-center py-4">
+            <form
+              onSubmit={save}
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[17px] font-bold text-[#1c1915]">Seat {picked} is available</p>
+                <button
+                  type="button"
+                  onClick={() => setPicked(null)}
+                  className="rounded-lg border border-[#e0d8cb] bg-[#faf7f1] px-3 py-1 text-xs font-semibold text-[#1c1915] hover:bg-[#f2ece1]"
+                >
+                  Close
+                </button>
+              </div>
+              <label className="mt-3.5 block font-medium text-[#474037]">
+                Assign Member
+                <select value={who} onChange={(event) => setWho(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]">
+                  <option value="">Select member</option>
+                  {people.map((member) => (
+                    <option key={member.id} value={member.id}>{member.name} · {placeText(member)}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="font-medium text-[#474037]">
+                  Seat
+                  <select value={nextSeat} onChange={(event) => setNextSeat(event.target.value)} className="mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px] tabular-nums">
+                    {Array.from({ length: SEATS }, (_, index) => (
+                      <option key={index + 1} value={index + 1}>
+                        Seat {index + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="font-medium text-[#474037]">
+                  Shift
+                  <select value={nextShift} onChange={(event) => setNextShift(event.target.value as Shift)} className="mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]">
+                    {SHIFTS.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.id}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {error ? <p className="mt-2.5 text-rose-600">{error}</p> : null}
+              <button type="submit" className="mt-4 w-full rounded-xl bg-[#1d321b] px-4 py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]">
+                Save seat
+              </button>
+            </form>
+          </div>
+        </div>,
+        document.body,
       ) : null}
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10">
         {Array.from({ length: SEATS }, (_, index) => {

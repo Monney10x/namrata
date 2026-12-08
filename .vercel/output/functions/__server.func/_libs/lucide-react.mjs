@@ -1,5 +1,5 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { Vt as require_react } from "./@tanstack/react-router+[...].mjs";
+import { Kt as require_react } from "./@tanstack/react-router+[...].mjs";
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 /**

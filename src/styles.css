@@ -350,8 +350,7 @@ html {
 }
 
 .admin-view-enter {
-  animation: adminViewEnter 190ms cubic-bezier(0.2, 0, 0, 1) both;
-  will-change: opacity, transform;
+  animation: adminViewEnter 190ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .admin-shell button:active:not(:disabled) {
