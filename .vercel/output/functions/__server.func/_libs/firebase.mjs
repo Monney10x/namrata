@@ -18,5 +18,5 @@ import "./@firebase/firestore+[...].mjs";
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-registerVersion("firebase", "13.4.0", "app");
+registerVersion("firebase", "13.5.0", "app");
 export {};

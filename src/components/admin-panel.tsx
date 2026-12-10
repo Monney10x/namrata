@@ -3273,7 +3273,7 @@ function Seats({
   onAddMember?: () => void;
 }) {
   const setShift = onShiftChange;
-  const [onlyAllFree, setOnlyAllFree] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "available" | "occupied" | "expired">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [seatQuery, setSeatQuery] = useState("");
   const [picked, setPicked] = useState<number | null>(null);
@@ -3298,22 +3298,15 @@ function Seats({
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
   });
 
-  useEffect(() => {
-    if (shift !== "All" && onlyAllFree) {
-      setOnlyAllFree(false);
-    }
-  }, [shift, onlyAllFree]);
-
   function showAllShifts() {
     setShift("All");
-    setOnlyAllFree(false);
+    setStatusFilter("all");
     setPicked(null);
     setInspectShift(null);
   }
 
-  function showOnlyAllFree() {
-    setShift("All");
-    setOnlyAllFree(true);
+  function applyStatusFilter(next: "all" | "available" | "occupied" | "expired") {
+    setStatusFilter((prev) => (next !== "all" && prev === next ? "all" : next));
     setPicked(null);
     setInspectShift(null);
     seatGridRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3512,7 +3505,21 @@ function Seats({
   const trimmedQuery = seatQuery.trim().toLowerCase();
   const visibleRows = useMemo(() => {
     return seatRows.filter((row) => {
-      if (onlyAllFree && !row.allVacant) return false;
+      if (statusFilter !== "all") {
+        if (shift === "All") {
+          if (statusFilter === "available" && !row.allVacant) return false;
+          if (statusFilter === "occupied" && !row.anyActive) return false;
+          if (statusFilter === "expired" && !row.heldOnly) return false;
+        } else {
+          const slot = row.slots.find((item) => item.shift === shift);
+          const isOccupied = Boolean(slot?.member) && !slot?.isHeld;
+          const isExpired = Boolean(slot?.member) && Boolean(slot?.isHeld);
+          const isAvailable = !slot?.member;
+          if (statusFilter === "available" && !isAvailable) return false;
+          if (statusFilter === "occupied" && !isOccupied) return false;
+          if (statusFilter === "expired" && !isExpired) return false;
+        }
+      }
       if (!trimmedQuery) return true;
       if (String(row.seat) === trimmedQuery || `seat ${row.seat}`.includes(trimmedQuery)) return true;
       return row.occupiedSlots.some(
@@ -3522,7 +3529,7 @@ function Seats({
             slot.member.phone.toLowerCase().includes(trimmedQuery)),
       );
     });
-  }, [onlyAllFree, seatRows, trimmedQuery]);
+  }, [seatRows, shift, statusFilter, trimmedQuery]);
 
   return (
     <section className="space-y-5">
@@ -3576,9 +3583,9 @@ function Seats({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <button
           type="button"
-          onClick={showAllShifts}
+          onClick={() => applyStatusFilter("all")}
           className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
-            shift === "All" && !onlyAllFree
+            statusFilter === "all"
               ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]"
               : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"
           }`}
@@ -3591,22 +3598,28 @@ function Seats({
             <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{SEATS}</p>
           </div>
         </button>
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+        <button
+          type="button"
+          onClick={() => applyStatusFilter("occupied")}
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
+            statusFilter === "occupied"
+              ? "border-[#b93848] bg-[#fdf5f6] ring-1 ring-[#b93848]"
+              : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#e6bcc2]"
+          }`}
+        >
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#f0cdd2] bg-[#fbecee] text-[#b93848]">
             <Armchair className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Any Shift Occupied" : `${shift} Occupied`}</p>
+            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Full (Any Shift)" : `${shift} Full`}</p>
             <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{full}</p>
           </div>
-        </div>
+        </button>
         <button
           type="button"
-          onClick={() => {
-            if (shift === "All") showOnlyAllFree();
-          }}
+          onClick={() => applyStatusFilter("available")}
           className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
-            onlyAllFree
+            statusFilter === "available"
               ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]"
               : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"
           }`}
@@ -3615,11 +3628,23 @@ function Seats({
             <Armchair className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Sab Shift Khali" : "Vacant Seats"}</p>
+            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Sab Shift Khali" : "Khali Seats"}</p>
             <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#1a361b] tabular-nums">{shift === "All" ? allFreeCount : empty}</p>
           </div>
         </button>
-        <div className="flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+        <button
+          type="button"
+          onClick={() => {
+            if (parked > 0 || statusFilter === "expired") applyStatusFilter("expired");
+          }}
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
+            statusFilter === "expired"
+              ? "border-[#8a6624] bg-[#fbf4e4] ring-1 ring-[#8a6624]"
+              : parked > 0
+                ? "border-[#e3dbce] bg-[#fffdf8] hover:border-[#d9be83]"
+                : "border-[#e3dbce] bg-[#fffdf8]"
+          }`}
+        >
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]">
             <Users className="size-5" />
           </span>
@@ -3627,36 +3652,82 @@ function Seats({
             <p className="text-xs font-medium text-[#6b6257]">{parked > 0 ? "Expired (Held)" : "Today's Admissions"}</p>
             <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{parked > 0 ? parked : todayAdmissionsCount}</p>
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Filter by Shift Bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
-        <span className="mr-1 text-xs font-semibold tracking-wide text-[#5a5247] uppercase">View Mode:</span>
-        <button
-          type="button"
-          onClick={showAllShifts}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-            shift === "All" && !onlyAllFree
-              ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
-              : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"
-          }`}
-        >
-          {shift === "All" && !onlyAllFree ? <Check className="size-3.5" /> : null}
-          <span>All Shifts ({SEATS})</span>
-        </button>
-        <button
-          type="button"
-          onClick={showOnlyAllFree}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-            onlyAllFree
-              ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
-              : "border-[#c7ddc5] bg-[#fffdf8] text-[#1a361b] hover:bg-[#edf5ec]"
-          }`}
-        >
-          {onlyAllFree ? <Check className="size-3.5" /> : null}
-          <span>Sab Shift Me Khali ({allFreeCount})</span>
-        </button>
+      {/* Filter Bar: Shift Mode + Seat Status Filter (All / Khali / Full / Expired) */}
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-0.5 text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase">Filter:</span>
+          <button
+            type="button"
+            onClick={() => applyStatusFilter("all")}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              statusFilter === "all"
+                ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
+                : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"
+            }`}
+          >
+            {statusFilter === "all" ? <Check className="size-3.5" /> : null}
+            <span>All ({SEATS})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStatusFilter("available")}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              statusFilter === "available"
+                ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
+                : "border-[#c7ddc5] bg-[#edf5ec]/70 text-[#1a361b] hover:bg-[#e1ede0]"
+            }`}
+          >
+            <span className={`size-2 rounded-full ${statusFilter === "available" ? "bg-[#a7dca3]" : "bg-[#2a4427]"}`} />
+            <span>Khali ({empty})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStatusFilter("occupied")}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              statusFilter === "occupied"
+                ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs"
+                : "border-[#f0cdd2] bg-[#fbecee]/70 text-[#8e2230] hover:bg-[#f7dfe3]"
+            }`}
+          >
+            <span className={`size-2 rounded-full ${statusFilter === "occupied" ? "bg-[#ffd8dc]" : "bg-[#b93848]"}`} />
+            <span>Full ({full})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStatusFilter("expired")}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+              statusFilter === "expired"
+                ? "border-[#8a6624] bg-[#8a6624] text-[#fffdf8] shadow-xs"
+                : "border-[#ebdcb8] bg-[#fbf4e4]/80 text-[#6e5018] hover:bg-[#f5e7c4]"
+            }`}
+          >
+            <span className={`size-2 rounded-full ${statusFilter === "expired" ? "bg-[#f8e1a6]" : "bg-[#b5872f]"}`} />
+            <span>Expired ({parked})</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#efe9de] pt-2 sm:border-t-0 sm:pt-0">
+          <button
+            type="button"
+            onClick={showAllShifts}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              shift === "All"
+                ? "border-[#1d321b] bg-[#f4f7f3] text-[#1d321b] ring-1 ring-[#1d321b]/40"
+                : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"
+            }`}
+          >
+            {shift === "All" ? <Check className="size-3.5" /> : null}
+            <span>All Shifts</span>
+          </button>
+          {shift !== "All" ? (
+            <span className="rounded-lg bg-[#f2ece1] px-2.5 py-1 text-[11px] font-semibold text-[#474037]">
+              Shift: {shift}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {/* Shift-wise Seat Status (Full-width 4-card bar above the 10-column grid) */}
@@ -3670,7 +3741,6 @@ function Seats({
               type="button"
               onClick={() => {
                 setShift(item.id);
-                setOnlyAllFree(false);
                 setPicked(null);
                 setInspectShift(null);
               }}
@@ -3713,15 +3783,37 @@ function Seats({
       <div ref={seatGridRef} className="overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]">
         {/* Legend & Grid/List View Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4d7] bg-[#faf7f1]/70 px-4 py-3.5 sm:px-5">
-          {onlyAllFree ? (
+          {statusFilter !== "all" ? (
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-1 font-bold text-[#1a361b] tabular-nums">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-bold tabular-nums ${
+                  statusFilter === "available"
+                    ? "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b]"
+                    : statusFilter === "occupied"
+                      ? "border-[#f0cdd2] bg-[#fbecee] text-[#8e2230]"
+                      : "border-[#ebdcb8] bg-[#fbf4e4] text-[#6e5018]"
+                }`}
+              >
                 <Check className="size-3.5" />
-                <span>Sab Shift Me Khali · {visibleRows.length} Seats</span>
+                <span>
+                  {statusFilter === "available"
+                    ? shift === "All"
+                      ? "Sab Shift Me Khali"
+                      : `${shift} · Khali Seats`
+                    : statusFilter === "occupied"
+                      ? shift === "All"
+                        ? "Full / Occupied Seats"
+                        : `${shift} · Full Seats`
+                      : shift === "All"
+                        ? "Expired (Held) Seats"
+                        : `${shift} · Expired Seats`}
+                  {" · "}
+                  {visibleRows.length} Seats
+                </span>
               </span>
               <button
                 type="button"
-                onClick={showAllShifts}
+                onClick={() => setStatusFilter("all")}
                 className="rounded-lg border border-[#dcd3c4] bg-[#fffdf8] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
               >
                 Show All {SEATS} Seats
@@ -3776,9 +3868,26 @@ function Seats({
           {visibleRows.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#dcd3c4] bg-[#faf7f1] px-5 py-10 text-center">
               <p className="text-sm font-semibold text-[#1c1915]">
-                {onlyAllFree ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : "Search se koi seat match nahi hui."}
+                {trimmedQuery
+                  ? "Search se koi seat match nahi hui."
+                  : statusFilter === "available"
+                    ? shift === "All"
+                      ? "Abhi koi seat sabhi 4 shift me khali nahi hai."
+                      : `${shift} shift me abhi koi seat khali nahi hai.`
+                    : statusFilter === "occupied"
+                      ? `${shift === "All" ? "Abhi" : `${shift} shift me`} koi seat full (occupied) nahi hai.`
+                      : `${shift === "All" ? "Abhi" : `${shift} shift me`} koi expired (held) seat nahi hai.`}
               </p>
-              <p className="mt-1 text-xs text-[#6b6257]">Filter reset karke sabhi 100 seats dekhein.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("all");
+                  setSeatQuery("");
+                }}
+                className="mt-3 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3.5 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+              >
+                Reset Filter · Show All {SEATS} Seats
+              </button>
             </div>
           ) : viewMode === "grid" ? (
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10">

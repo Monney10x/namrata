@@ -1,4 +1,4 @@
-import { a as __toCommonJS, n as __esmMin, o as __toESM, r as __exportAll, t as __commonJSMin } from "../../_runtime.mjs";
+import { a as __requireESM, n as __esmMin, o as __toCommonJS, r as __exportAll, s as __toESM, t as __commonJSMin } from "../../_runtime.mjs";
 import { A as isSafari, C as getModularInstance, E as isCloudWorkstation, S as getDefaultEmulatorHostnameAndPort, _ as createMockUserToken, d as Logger, f as Component, h as FirebaseError, i as _registerComponent, j as pingServer, l as registerVersion, n as _getProvider, o as getApp, r as _isFirebaseServerApp, t as SDK_VERSION$1, u as LogLevel, w as getUA, y as deepEqual } from "./app+[...].mjs";
 import { TextEncoder as TextEncoder$1, inspect } from "util";
 import { randomBytes as randomBytes$1 } from "crypto";
@@ -514,28 +514,30 @@ var package_exports = /* @__PURE__ */ __exportAll({
 var name$2, version$1, description, homepage, repository, main, engines, keywords, author, types, license, devDependencies, contributors, scripts, dependencies, files, package_default;
 var init_package = __esmMin((() => {
 	name$2 = "@grpc/grpc-js";
-	version$1 = "1.9.16";
+	version$1 = "1.14.7";
 	description = "gRPC Library for Node - pure JS implementation";
 	homepage = "https://grpc.io/";
 	repository = "https://github.com/grpc/grpc-node/tree/master/packages/grpc-js";
 	main = "build/src/index.js";
-	engines = { "node": "^8.13.0 || >=10.10.0" };
+	engines = { "node": ">=12.10.0" };
 	keywords = [];
 	author = { "name": "Google Inc." };
 	types = "build/src/index.d.ts";
 	license = "Apache-2.0";
 	devDependencies = {
-		"@types/gulp": "^4.0.6",
-		"@types/gulp-mocha": "0.0.32",
-		"@types/lodash": "^4.14.186",
-		"@types/mocha": "^5.2.6",
-		"@types/ncp": "^2.0.1",
-		"@types/pify": "^3.0.2",
-		"@types/semver": "^7.3.9",
-		"@typescript-eslint/eslint-plugin": "^5.59.11",
-		"@typescript-eslint/parser": "^5.59.11",
-		"@typescript-eslint/typescript-estree": "^5.59.11",
-		"clang-format": "^1.0.55",
+		"@grpc/proto-loader": "file:../proto-loader",
+		"@types/gulp": "^4.0.17",
+		"@types/gulp-mocha": "0.0.37",
+		"@types/lodash": "^4.14.202",
+		"@types/mocha": "^10.0.6",
+		"@types/ncp": "^2.0.8",
+		"@types/node": ">=20.11.20",
+		"@types/pify": "^5.0.4",
+		"@types/semver": "^7.5.8",
+		"@typescript-eslint/eslint-plugin": "^7.1.0",
+		"@typescript-eslint/parser": "^7.1.0",
+		"@typescript-eslint/typescript-estree": "^7.1.0",
+		"clang-format": "^1.8.0",
 		"eslint": "^8.42.0",
 		"eslint-config-prettier": "^8.8.0",
 		"eslint-plugin-node": "^11.1.0",
@@ -543,16 +545,16 @@ var init_package = __esmMin((() => {
 		"execa": "^2.0.3",
 		"gulp": "^4.0.2",
 		"gulp-mocha": "^6.0.0",
-		"lodash": "^4.17.4",
+		"lodash": "^4.17.21",
 		"madge": "^5.0.1",
 		"mocha-jenkins-reporter": "^0.4.1",
 		"ncp": "^2.0.0",
 		"pify": "^4.0.1",
 		"prettier": "^2.8.8",
 		"rimraf": "^3.0.2",
-		"semver": "^7.3.5",
-		"ts-node": "^10.9.1",
-		"typescript": "^5.1.3"
+		"semver": "^7.6.0",
+		"ts-node": "^10.9.2",
+		"typescript": "^5.3.3"
 	};
 	contributors = [{ "name": "Google Inc." }];
 	scripts = {
@@ -561,23 +563,25 @@ var init_package = __esmMin((() => {
 		"compile": "tsc -p .",
 		"format": "clang-format -i -style=\"{Language: JavaScript, BasedOnStyle: Google, ColumnLimit: 80}\" src/*.ts test/*.ts",
 		"lint": "eslint src/*.ts test/*.ts",
-		"prepare": "npm run generate-types && npm run compile",
+		"prepare": "npm run copy-protos && npm run generate-types && npm run generate-test-types && npm run compile",
 		"test": "gulp test",
 		"check": "npm run lint",
 		"fix": "eslint --fix src/*.ts test/*.ts",
 		"pretest": "npm run generate-types && npm run generate-test-types && npm run compile",
 		"posttest": "npm run check && madge -c ./build/src",
-		"generate-types": "proto-loader-gen-types --keepCase --longs String --enums String --defaults --oneofs --includeComments --includeDirs proto/ --include-dirs test/fixtures/ -O src/generated/ --grpcLib ../index channelz.proto",
-		"generate-test-types": "proto-loader-gen-types --keepCase --longs String --enums String --defaults --oneofs --includeComments --include-dirs test/fixtures/ -O test/generated/ --grpcLib ../../src/index test_service.proto"
+		"generate-types": "proto-loader-gen-types --keepCase --longs String --enums String --defaults --oneofs --includeComments --includeDirs proto/ --include-dirs proto/ proto/xds/ proto/protoc-gen-validate/ -O src/generated/ --grpcLib ../index channelz.proto xds/service/orca/v3/orca.proto",
+		"generate-test-types": "proto-loader-gen-types --keepCase --longs String --enums String --defaults --oneofs --includeComments --include-dirs test/fixtures/ -O test/generated/ --grpcLib ../../src/index test_service.proto echo_service.proto",
+		"copy-protos": "node ./copy-protos"
 	};
 	dependencies = {
-		"@grpc/proto-loader": "^0.7.8",
-		"@types/node": ">=12.12.47"
+		"@grpc/proto-loader": "^0.8.0",
+		"@js-sdsl/ordered-map": "^4.4.2"
 	};
 	files = [
 		"src/**/*.ts",
 		"build/src/**/*.{js,d.ts,js.map}",
-		"proto/*.proto",
+		"proto/**/*.proto",
+		"proto/**/LICENSE",
 		"LICENSE",
 		"deps/envoy-api/envoy/api/v2/**/*.proto",
 		"deps/envoy-api/envoy/config/**/*.proto",
@@ -676,13 +680,18 @@ var require_logging = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var tracersString = (_d = (_c = process.env.GRPC_NODE_TRACE) !== null && _c !== void 0 ? _c : process.env.GRPC_TRACE) !== null && _d !== void 0 ? _d : "";
 	var enabledTracers = /* @__PURE__ */ new Set();
 	var disabledTracers = /* @__PURE__ */ new Set();
-	for (const tracerName of tracersString.split(",")) if (tracerName.startsWith("-")) disabledTracers.add(tracerName.substring(1));
-	else enabledTracers.add(tracerName);
+	for (const tracerName of tracersString.split(",")) {
+		if (tracerName.length === 0) continue;
+		if (tracerName.startsWith("-")) disabledTracers.add(tracerName.substring(1));
+		else enabledTracers.add(tracerName);
+	}
 	var allEnabled = enabledTracers.has("all");
+	var anyTracerEnabled = allEnabled || enabledTracers.size > 0;
 	function trace(severity, tracer, text) {
 		if (isTracerEnabled(tracer)) (0, exports.log)(severity, (/* @__PURE__ */ new Date()).toISOString() + " | v" + clientVersion + " " + process_1.pid + " | " + tracer + " | " + text);
 	}
 	function isTracerEnabled(tracer) {
+		if (!anyTracerEnabled) return false;
 		return !disabledTracers.has(tracer) && (allEnabled || enabledTracers.has(tracer));
 	}
 }));
@@ -707,7 +716,7 @@ var require_metadata = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var logging_1 = require_logging();
 	var constants_1 = require_constants();
 	var error_1 = require_error();
-	var LEGAL_KEY_REGEX = /^[0-9a-z_.-]+$/;
+	var LEGAL_KEY_REGEX = /^[:0-9a-z_.-]+$/;
 	var LEGAL_NON_BINARY_VALUE_REGEX = /^[ -~]*$/;
 	function isLegalKey(key) {
 		return LEGAL_KEY_REGEX.test(key);
@@ -836,7 +845,11 @@ var require_metadata = /* @__PURE__ */ __commonJSMin(((exports) => {
 		*/
 		toHttp2Headers() {
 			const result = {};
-			for (const [key, values] of this.internalRepr) result[key] = values.map(bufToString);
+			for (const [key, values] of this.internalRepr) {
+				if (key.startsWith(":")) continue;
+				if (values.length === 1) result[key] = bufToString(values[0]);
+				else result[key] = values.map(bufToString);
+			}
 			return result;
 		}
 		/**
@@ -847,6 +860,27 @@ var require_metadata = /* @__PURE__ */ __commonJSMin(((exports) => {
 			const result = {};
 			for (const [key, values] of this.internalRepr) result[key] = values;
 			return result;
+		}
+		/**
+		* Attach additional data of any type to the metadata object, which will not
+		* be included when sending headers. The data can later be retrieved with
+		* `getOpaque`. Keys with the prefix `grpc` are reserved for use by this
+		* library.
+		* @param key
+		* @param value
+		*/
+		setOpaque(key, value) {
+			if (!this.opaqueData) this.opaqueData = /* @__PURE__ */ new Map();
+			this.opaqueData.set(key, value);
+		}
+		/**
+		* Retrieve data previously added with `setOpaque`.
+		* @param key
+		* @returns
+		*/
+		getOpaque(key) {
+			var _a;
+			return (_a = this.opaqueData) === null || _a === void 0 ? void 0 : _a.get(key);
 		}
 		/**
 		* Returns a new Metadata object based fields in a given IncomingHttpHeaders
@@ -889,6 +923,7 @@ var require_metadata = /* @__PURE__ */ __commonJSMin(((exports) => {
 var require_call_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.CallCredentials = void 0;
+	exports.isEmptyCallCredentials = isEmptyCallCredentials;
 	var metadata_1 = require_metadata();
 	function isCurrentOauth2Client(client) {
 		return "getRequestHeaders" in client && typeof client.getRequestHeaders === "function";
@@ -956,6 +991,7 @@ var require_call_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return base;
 		}
 		compose(other) {
+			if (other instanceof EmptyCallCredentials) return this;
 			return new ComposedCallCredentials(this.creds.concat([other]));
 		}
 		_equals(other) {
@@ -978,6 +1014,7 @@ var require_call_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 			});
 		}
 		compose(other) {
+			if (other instanceof EmptyCallCredentials) return this;
 			return new ComposedCallCredentials([this, other]);
 		}
 		_equals(other) {
@@ -997,6 +1034,9 @@ var require_call_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return other instanceof EmptyCallCredentials;
 		}
 	};
+	function isEmptyCallCredentials(callCredentials) {
+		return callCredentials instanceof EmptyCallCredentials;
+	}
 }));
 // node_modules/@grpc/grpc-js/build/src/tls-helpers.js
 var require_tls_helpers = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -1015,13 +1055,160 @@ var require_tls_helpers = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return null;
 	}
 }));
+// node_modules/@grpc/grpc-js/build/src/uri-parser.js
+var require_uri_parser = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.parseUri = parseUri;
+	exports.splitHostPort = splitHostPort;
+	exports.combineHostPort = combineHostPort;
+	exports.uriToString = uriToString;
+	exports.extractServiceName = extractServiceName;
+	exports.computeServiceUrl = computeServiceUrl;
+	var URI_REGEX = /^(?:([A-Za-z0-9+.-]+):)?(?:\/\/([^/]*)\/)?(.+)$/;
+	function parseUri(uriString) {
+		const parsedUri = URI_REGEX.exec(uriString);
+		if (parsedUri === null) return null;
+		return {
+			scheme: parsedUri[1],
+			authority: parsedUri[2],
+			path: parsedUri[3]
+		};
+	}
+	var NUMBER_REGEX = /^\d+$/;
+	function splitHostPort(path) {
+		if (path.startsWith("[")) {
+			const hostEnd = path.indexOf("]");
+			if (hostEnd === -1) return null;
+			const host = path.substring(1, hostEnd);
+			if (host.indexOf(":") === -1) return null;
+			if (path.length > hostEnd + 1) {
+				if (path[hostEnd + 1] === ":") {
+					const portString = path.substring(hostEnd + 2);
+					if (NUMBER_REGEX.test(portString)) return {
+						host,
+						port: +portString
+					};
+					else return null;
+				} else return null;
+			} else return { host };
+		} else {
+			const splitPath = path.split(":");
+			if (splitPath.length === 2) {
+				if (NUMBER_REGEX.test(splitPath[1])) return {
+					host: splitPath[0],
+					port: +splitPath[1]
+				};
+				else return null;
+			} else return { host: path };
+		}
+	}
+	function combineHostPort(hostPort) {
+		if (hostPort.port === void 0) return hostPort.host;
+		else if (hostPort.host.includes(":")) return `[${hostPort.host}]:${hostPort.port}`;
+		else return `${hostPort.host}:${hostPort.port}`;
+	}
+	function uriToString(uri) {
+		let result = "";
+		if (uri.scheme !== void 0) result += uri.scheme + ":";
+		if (uri.authority !== void 0) result += "//" + uri.authority + "/";
+		result += uri.path;
+		return result;
+	}
+	/**
+	* Extracts the service name from a gRPC method path (e.g.
+	* "/package.Service/Method" -> "package.Service").
+	*/
+	function extractServiceName(methodName) {
+		const firstSlashIndex = methodName.indexOf("/");
+		if (firstSlashIndex === -1) return "";
+		const secondSlashIndex = methodName.indexOf("/", firstSlashIndex + 1);
+		if (secondSlashIndex === -1) return methodName.substring(firstSlashIndex + 1);
+		return methodName.substring(firstSlashIndex + 1, secondSlashIndex);
+	}
+	/**
+	* Computes the service URL used by call credentials (e.g.
+	* "https://hostname/serviceName").
+	*/
+	function computeServiceUrl(host, methodName) {
+		var _a, _b;
+		const serviceName = extractServiceName(methodName);
+		return `https://${(_b = (_a = splitHostPort(host)) === null || _a === void 0 ? void 0 : _a.host) !== null && _b !== void 0 ? _b : "localhost"}/${serviceName}`;
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/resolver.js
+var require_resolver = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.CHANNEL_ARGS_CONFIG_SELECTOR_KEY = void 0;
+	exports.registerResolver = registerResolver;
+	exports.registerDefaultScheme = registerDefaultScheme;
+	exports.createResolver = createResolver;
+	exports.getDefaultAuthority = getDefaultAuthority;
+	exports.mapUriDefaultScheme = mapUriDefaultScheme;
+	var uri_parser_1 = require_uri_parser();
+	exports.CHANNEL_ARGS_CONFIG_SELECTOR_KEY = "grpc.internal.config_selector";
+	var registeredResolvers = {};
+	var defaultScheme = null;
+	/**
+	* Register a resolver class to handle target names prefixed with the `prefix`
+	* string. This prefix should correspond to a URI scheme name listed in the
+	* [gRPC Name Resolution document](https://github.com/grpc/grpc/blob/master/doc/naming.md)
+	* @param prefix
+	* @param resolverClass
+	*/
+	function registerResolver(scheme, resolverClass) {
+		registeredResolvers[scheme] = resolverClass;
+	}
+	/**
+	* Register a default resolver to handle target names that do not start with
+	* any registered prefix.
+	* @param resolverClass
+	*/
+	function registerDefaultScheme(scheme) {
+		defaultScheme = scheme;
+	}
+	/**
+	* Create a name resolver for the specified target, if possible. Throws an
+	* error if no such name resolver can be created.
+	* @param target
+	* @param listener
+	*/
+	function createResolver(target, listener, options) {
+		if (target.scheme !== void 0 && target.scheme in registeredResolvers) return new registeredResolvers[target.scheme](target, listener, options);
+		else throw new Error(`No resolver could be created for target ${(0, uri_parser_1.uriToString)(target)}`);
+	}
+	/**
+	* Get the default authority for the specified target, if possible. Throws an
+	* error if no registered name resolver can parse that target string.
+	* @param target
+	*/
+	function getDefaultAuthority(target) {
+		if (target.scheme !== void 0 && target.scheme in registeredResolvers) return registeredResolvers[target.scheme].getDefaultAuthority(target);
+		else throw new Error(`Invalid target ${(0, uri_parser_1.uriToString)(target)}`);
+	}
+	function mapUriDefaultScheme(target) {
+		if (target.scheme === void 0 || !(target.scheme in registeredResolvers)) {
+			if (defaultScheme !== null) return {
+				scheme: defaultScheme,
+				authority: void 0,
+				path: (0, uri_parser_1.uriToString)(target)
+			};
+			else return null;
+		}
+		return target;
+	}
+}));
 // node_modules/@grpc/grpc-js/build/src/channel-credentials.js
 var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.ChannelCredentials = void 0;
+	exports.createCertificateProviderChannelCredentials = createCertificateProviderChannelCredentials;
 	var tls_1 = (/* @__PURE__ */ __require())("tls");
 	var call_credentials_1 = require_call_credentials();
 	var tls_helpers_1 = require_tls_helpers();
+	var uri_parser_1 = require_uri_parser();
+	var resolver_1 = require_resolver();
+	var logging_1 = require_logging();
+	var constants_1 = require_constants();
 	function verifyIsBufferOrNull(obj, friendlyName) {
 		if (obj && !(obj instanceof Buffer)) throw new TypeError(`${friendlyName}, if provided, must be a Buffer.`);
 	}
@@ -1031,14 +1218,14 @@ var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 	* over a channel initialized with an instance of this class.
 	*/
 	var ChannelCredentials = class {
-		constructor(callCredentials) {
-			this.callCredentials = callCredentials || call_credentials_1.CallCredentials.createEmpty();
-		}
 		/**
-		* Gets the set of per-call credentials associated with this instance.
+		* Returns a copy of this object with the included set of per-call credentials
+		* expanded to include callCredentials.
+		* @param callCredentials A CallCredentials object to associate with this
+		* instance.
 		*/
-		_getCallCredentials() {
-			return this.callCredentials;
+		compose(callCredentials) {
+			return new ComposedChannelCredentialsImpl(this, callCredentials);
 		}
 		/**
 		* Return a new ChannelCredentials instance with a given set of credentials.
@@ -1085,14 +1272,11 @@ var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.ChannelCredentials = ChannelCredentials;
 	var InsecureChannelCredentialsImpl = class InsecureChannelCredentialsImpl extends ChannelCredentials {
-		constructor(callCredentials) {
-			super(callCredentials);
+		constructor() {
+			super();
 		}
 		compose(callCredentials) {
 			throw new Error("Cannot compose insecure credentials");
-		}
-		_getConnectionOptions() {
-			return null;
 		}
 		_isSecure() {
 			return false;
@@ -1100,21 +1284,88 @@ var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 		_equals(other) {
 			return other instanceof InsecureChannelCredentialsImpl;
 		}
+		_createSecureConnector(channelTarget, options, callCredentials) {
+			const credentials = callCredentials !== null && callCredentials !== void 0 ? callCredentials : call_credentials_1.CallCredentials.createEmpty();
+			return {
+				connect(socket) {
+					return Promise.resolve({
+						socket,
+						secure: false
+					});
+				},
+				waitForReady: () => {
+					return Promise.resolve();
+				},
+				getCallCredentials: () => {
+					return credentials;
+				},
+				destroy() {}
+			};
+		}
+	};
+	function getConnectionOptions(secureContext, verifyOptions, channelTarget, options) {
+		var _a, _b;
+		const connectionOptions = { secureContext };
+		let realTarget = channelTarget;
+		if ("grpc.http_connect_target" in options) {
+			const parsedTarget = (0, uri_parser_1.parseUri)(options["grpc.http_connect_target"]);
+			if (parsedTarget) realTarget = parsedTarget;
+		}
+		const targetPath = (0, resolver_1.getDefaultAuthority)(realTarget);
+		const hostPort = (0, uri_parser_1.splitHostPort)(targetPath);
+		const remoteHost = (_a = hostPort === null || hostPort === void 0 ? void 0 : hostPort.host) !== null && _a !== void 0 ? _a : targetPath;
+		connectionOptions.host = remoteHost;
+		if (verifyOptions.checkServerIdentity) connectionOptions.checkServerIdentity = verifyOptions.checkServerIdentity;
+		if (verifyOptions.rejectUnauthorized !== void 0) connectionOptions.rejectUnauthorized = verifyOptions.rejectUnauthorized;
+		connectionOptions.ALPNProtocols = ["h2"];
+		if (options["grpc.ssl_target_name_override"]) {
+			const sslTargetNameOverride = options["grpc.ssl_target_name_override"];
+			const originalCheckServerIdentity = (_b = connectionOptions.checkServerIdentity) !== null && _b !== void 0 ? _b : tls_1.checkServerIdentity;
+			connectionOptions.checkServerIdentity = (host, cert) => {
+				return originalCheckServerIdentity(sslTargetNameOverride, cert);
+			};
+			connectionOptions.servername = sslTargetNameOverride;
+		} else connectionOptions.servername = remoteHost;
+		if (options["grpc-node.tls_enable_trace"]) connectionOptions.enableTrace = true;
+		return connectionOptions;
+	}
+	var SecureConnectorImpl = class {
+		constructor(connectionOptions, callCredentials) {
+			this.connectionOptions = connectionOptions;
+			this.callCredentials = callCredentials;
+		}
+		connect(socket) {
+			const tlsConnectOptions = Object.assign({ socket }, this.connectionOptions);
+			return new Promise((resolve, reject) => {
+				const tlsSocket = (0, tls_1.connect)(tlsConnectOptions, () => {
+					var _a;
+					if (((_a = this.connectionOptions.rejectUnauthorized) !== null && _a !== void 0 ? _a : true) && !tlsSocket.authorized) {
+						reject(tlsSocket.authorizationError);
+						return;
+					}
+					resolve({
+						socket: tlsSocket,
+						secure: true
+					});
+				});
+				tlsSocket.on("error", (error) => {
+					reject(error);
+				});
+			});
+		}
+		waitForReady() {
+			return Promise.resolve();
+		}
+		getCallCredentials() {
+			return this.callCredentials;
+		}
+		destroy() {}
 	};
 	var SecureChannelCredentialsImpl = class SecureChannelCredentialsImpl extends ChannelCredentials {
 		constructor(secureContext, verifyOptions) {
 			super();
 			this.secureContext = secureContext;
 			this.verifyOptions = verifyOptions;
-			this.connectionOptions = { secureContext };
-			if (verifyOptions === null || verifyOptions === void 0 ? void 0 : verifyOptions.checkServerIdentity) this.connectionOptions.checkServerIdentity = verifyOptions.checkServerIdentity;
-		}
-		compose(callCredentials) {
-			const combinedCallCredentials = this.callCredentials.compose(callCredentials);
-			return new ComposedChannelCredentialsImpl(this, combinedCallCredentials);
-		}
-		_getConnectionOptions() {
-			return Object.assign({}, this.connectionOptions);
 		}
 		_isSecure() {
 			return true;
@@ -1124,18 +1375,165 @@ var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (other instanceof SecureChannelCredentialsImpl) return this.secureContext === other.secureContext && this.verifyOptions.checkServerIdentity === other.verifyOptions.checkServerIdentity;
 			else return false;
 		}
+		_createSecureConnector(channelTarget, options, callCredentials) {
+			return new SecureConnectorImpl(getConnectionOptions(this.secureContext, this.verifyOptions, channelTarget, options), callCredentials !== null && callCredentials !== void 0 ? callCredentials : call_credentials_1.CallCredentials.createEmpty());
+		}
 	};
+	var CertificateProviderChannelCredentialsImpl = class CertificateProviderChannelCredentialsImpl extends ChannelCredentials {
+		constructor(caCertificateProvider, identityCertificateProvider, verifyOptions) {
+			super();
+			this.caCertificateProvider = caCertificateProvider;
+			this.identityCertificateProvider = identityCertificateProvider;
+			this.verifyOptions = verifyOptions;
+			this.refcount = 0;
+			/**
+			* `undefined` means that the certificates have not yet been loaded. `null`
+			* means that an attempt to load them has completed, and has failed.
+			*/
+			this.latestCaUpdate = void 0;
+			/**
+			* `undefined` means that the certificates have not yet been loaded. `null`
+			* means that an attempt to load them has completed, and has failed.
+			*/
+			this.latestIdentityUpdate = void 0;
+			this.caCertificateUpdateListener = this.handleCaCertificateUpdate.bind(this);
+			this.identityCertificateUpdateListener = this.handleIdentityCertitificateUpdate.bind(this);
+			this.secureContextWatchers = [];
+		}
+		_isSecure() {
+			return true;
+		}
+		_equals(other) {
+			var _a, _b;
+			if (this === other) return true;
+			if (other instanceof CertificateProviderChannelCredentialsImpl) return this.caCertificateProvider === other.caCertificateProvider && this.identityCertificateProvider === other.identityCertificateProvider && ((_a = this.verifyOptions) === null || _a === void 0 ? void 0 : _a.checkServerIdentity) === ((_b = other.verifyOptions) === null || _b === void 0 ? void 0 : _b.checkServerIdentity);
+			else return false;
+		}
+		ref() {
+			var _a;
+			if (this.refcount === 0) {
+				this.caCertificateProvider.addCaCertificateListener(this.caCertificateUpdateListener);
+				(_a = this.identityCertificateProvider) === null || _a === void 0 || _a.addIdentityCertificateListener(this.identityCertificateUpdateListener);
+			}
+			this.refcount += 1;
+		}
+		unref() {
+			var _a;
+			this.refcount -= 1;
+			if (this.refcount === 0) {
+				this.caCertificateProvider.removeCaCertificateListener(this.caCertificateUpdateListener);
+				(_a = this.identityCertificateProvider) === null || _a === void 0 || _a.removeIdentityCertificateListener(this.identityCertificateUpdateListener);
+			}
+		}
+		_createSecureConnector(channelTarget, options, callCredentials) {
+			this.ref();
+			return new CertificateProviderChannelCredentialsImpl.SecureConnectorImpl(this, channelTarget, options, callCredentials !== null && callCredentials !== void 0 ? callCredentials : call_credentials_1.CallCredentials.createEmpty());
+		}
+		maybeUpdateWatchers() {
+			if (this.hasReceivedUpdates()) {
+				for (const watcher of this.secureContextWatchers) watcher(this.getLatestSecureContext());
+				this.secureContextWatchers = [];
+			}
+		}
+		handleCaCertificateUpdate(update) {
+			this.latestCaUpdate = update;
+			this.maybeUpdateWatchers();
+		}
+		handleIdentityCertitificateUpdate(update) {
+			this.latestIdentityUpdate = update;
+			this.maybeUpdateWatchers();
+		}
+		hasReceivedUpdates() {
+			if (this.latestCaUpdate === void 0) return false;
+			if (this.identityCertificateProvider && this.latestIdentityUpdate === void 0) return false;
+			return true;
+		}
+		getSecureContext() {
+			if (this.hasReceivedUpdates()) return Promise.resolve(this.getLatestSecureContext());
+			else return new Promise((resolve) => {
+				this.secureContextWatchers.push(resolve);
+			});
+		}
+		getLatestSecureContext() {
+			var _a, _b;
+			if (!this.latestCaUpdate) return null;
+			if (this.identityCertificateProvider !== null && !this.latestIdentityUpdate) return null;
+			try {
+				return (0, tls_1.createSecureContext)({
+					ca: this.latestCaUpdate.caCertificate,
+					key: (_a = this.latestIdentityUpdate) === null || _a === void 0 ? void 0 : _a.privateKey,
+					cert: (_b = this.latestIdentityUpdate) === null || _b === void 0 ? void 0 : _b.certificate,
+					ciphers: tls_helpers_1.CIPHER_SUITES
+				});
+			} catch (e) {
+				(0, logging_1.log)(constants_1.LogVerbosity.ERROR, "Failed to createSecureContext with error " + e.message);
+				return null;
+			}
+		}
+	};
+	CertificateProviderChannelCredentialsImpl.SecureConnectorImpl = class {
+		constructor(parent, channelTarget, options, callCredentials) {
+			this.parent = parent;
+			this.channelTarget = channelTarget;
+			this.options = options;
+			this.callCredentials = callCredentials;
+		}
+		connect(socket) {
+			return new Promise((resolve, reject) => {
+				const secureContext = this.parent.getLatestSecureContext();
+				if (!secureContext) {
+					reject(/* @__PURE__ */ new Error("Failed to load credentials"));
+					return;
+				}
+				if (socket.closed) reject(/* @__PURE__ */ new Error("Socket closed while loading credentials"));
+				const connnectionOptions = getConnectionOptions(secureContext, this.parent.verifyOptions, this.channelTarget, this.options);
+				const tlsConnectOptions = Object.assign({ socket }, connnectionOptions);
+				const closeCallback = () => {
+					reject(/* @__PURE__ */ new Error("Socket closed"));
+				};
+				const errorCallback = (error) => {
+					reject(error);
+				};
+				const tlsSocket = (0, tls_1.connect)(tlsConnectOptions, () => {
+					var _a;
+					tlsSocket.removeListener("close", closeCallback);
+					tlsSocket.removeListener("error", errorCallback);
+					if (((_a = this.parent.verifyOptions.rejectUnauthorized) !== null && _a !== void 0 ? _a : true) && !tlsSocket.authorized) {
+						reject(tlsSocket.authorizationError);
+						return;
+					}
+					resolve({
+						socket: tlsSocket,
+						secure: true
+					});
+				});
+				tlsSocket.once("close", closeCallback);
+				tlsSocket.once("error", errorCallback);
+			});
+		}
+		async waitForReady() {
+			await this.parent.getSecureContext();
+		}
+		getCallCredentials() {
+			return this.callCredentials;
+		}
+		destroy() {
+			this.parent.unref();
+		}
+	};
+	function createCertificateProviderChannelCredentials(caCertificateProvider, identityCertificateProvider, verifyOptions) {
+		return new CertificateProviderChannelCredentialsImpl(caCertificateProvider, identityCertificateProvider, verifyOptions !== null && verifyOptions !== void 0 ? verifyOptions : {});
+	}
 	var ComposedChannelCredentialsImpl = class ComposedChannelCredentialsImpl extends ChannelCredentials {
-		constructor(channelCredentials, callCreds) {
-			super(callCreds);
+		constructor(channelCredentials, callCredentials) {
+			super();
 			this.channelCredentials = channelCredentials;
+			this.callCredentials = callCredentials;
+			if (!channelCredentials._isSecure()) throw new Error("Cannot compose insecure credentials");
 		}
 		compose(callCredentials) {
 			const combinedCallCredentials = this.callCredentials.compose(callCredentials);
 			return new ComposedChannelCredentialsImpl(this.channelCredentials, combinedCallCredentials);
-		}
-		_getConnectionOptions() {
-			return this.channelCredentials._getConnectionOptions();
 		}
 		_isSecure() {
 			return true;
@@ -1144,6 +1542,10 @@ var require_channel_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (this === other) return true;
 			if (other instanceof ComposedChannelCredentialsImpl) return this.channelCredentials._equals(other.channelCredentials) && this.callCredentials._equals(other.callCredentials);
 			else return false;
+		}
+		_createSecureConnector(channelTarget, options, callCredentials) {
+			const combinedCallCredentials = this.callCredentials.compose(callCredentials !== null && callCredentials !== void 0 ? callCredentials : call_credentials_1.CallCredentials.createEmpty());
+			return this.channelCredentials._createSecureConnector(channelTarget, options, combinedCallCredentials);
 		}
 	};
 }));
@@ -1155,8 +1557,11 @@ var require_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.registerDefaultLoadBalancerType = registerDefaultLoadBalancerType;
 	exports.createLoadBalancer = createLoadBalancer;
 	exports.isLoadBalancerNameRegistered = isLoadBalancerNameRegistered;
-	exports.getFirstUsableConfig = getFirstUsableConfig;
-	exports.validateLoadBalancingConfig = validateLoadBalancingConfig;
+	exports.parseLoadBalancingConfig = parseLoadBalancingConfig;
+	exports.getDefaultConfig = getDefaultConfig;
+	exports.selectLbConfigFromList = selectLbConfigFromList;
+	var logging_1 = require_logging();
+	var constants_1 = require_constants();
 	/**
 	* Create a child ChannelControlHelper that overrides some methods of the
 	* parent while letting others pass through to the parent unmodified. This
@@ -1194,20 +1599,32 @@ var require_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) => {
 	function isLoadBalancerNameRegistered(typeName) {
 		return typeName in registeredLoadBalancerTypes;
 	}
-	function getFirstUsableConfig(configs, fallbackTodefault = false) {
-		for (const config of configs) if (config.getLoadBalancerName() in registeredLoadBalancerTypes) return config;
+	function parseLoadBalancingConfig(rawConfig) {
+		const keys = Object.keys(rawConfig);
+		if (keys.length !== 1) throw new Error("Provided load balancing config has multiple conflicting entries");
+		const typeName = keys[0];
+		if (typeName in registeredLoadBalancerTypes) try {
+			return registeredLoadBalancerTypes[typeName].LoadBalancingConfig.createFromJson(rawConfig[typeName]);
+		} catch (e) {
+			throw new Error(`${typeName}: ${e.message}`);
+		}
+		else throw new Error(`Unrecognized load balancing config name ${typeName}`);
+	}
+	function getDefaultConfig() {
+		if (!defaultLoadBalancerType) throw new Error("No default load balancer type registered");
+		return new registeredLoadBalancerTypes[defaultLoadBalancerType].LoadBalancingConfig();
+	}
+	function selectLbConfigFromList(configs, fallbackTodefault = false) {
+		for (const config of configs) try {
+			return parseLoadBalancingConfig(config);
+		} catch (e) {
+			(0, logging_1.log)(constants_1.LogVerbosity.DEBUG, "Config parsing failed with error", e.message);
+			continue;
+		}
 		if (fallbackTodefault) {
 			if (defaultLoadBalancerType) return new registeredLoadBalancerTypes[defaultLoadBalancerType].LoadBalancingConfig();
 			else return null;
 		} else return null;
-	}
-	function validateLoadBalancingConfig(obj) {
-		if (!(obj !== null && typeof obj === "object")) throw new Error("Load balancing config must be an object");
-		const keys = Object.keys(obj);
-		if (keys.length !== 1) throw new Error("Provided load balancing config has multiple conflicting entries");
-		const typeName = keys[0];
-		if (typeName in registeredLoadBalancerTypes) return registeredLoadBalancerTypes[typeName].LoadBalancingConfig.createFromJson(obj[typeName]);
-		else throw new Error(`Unrecognized load balancing config name ${typeName}`);
 	}
 }));
 // node_modules/@grpc/grpc-js/build/src/service-config.js
@@ -1218,7 +1635,6 @@ var require_service_config = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.extractAndSelectServiceConfig = extractAndSelectServiceConfig;
 	var os = (/* @__PURE__ */ __require())("os");
 	var constants_1 = require_constants();
-	var load_balancer_1 = require_load_balancer();
 	/**
 	* Recognizes a number with up to 9 digits after the decimal point, followed by
 	* an "s", representing a number of seconds.
@@ -1246,8 +1662,8 @@ var require_service_config = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	function validateRetryPolicy(obj) {
 		if (!("maxAttempts" in obj) || !Number.isInteger(obj.maxAttempts) || obj.maxAttempts < 2) throw new Error("Invalid method config retry policy: maxAttempts must be an integer at least 2");
-		if (!("initialBackoff" in obj) || typeof obj.initialBackoff !== "string" || !DURATION_REGEX.test(obj.initialBackoff)) throw new Error("Invalid method config retry policy: initialBackoff must be a string consisting of a positive integer followed by s");
-		if (!("maxBackoff" in obj) || typeof obj.maxBackoff !== "string" || !DURATION_REGEX.test(obj.maxBackoff)) throw new Error("Invalid method config retry policy: maxBackoff must be a string consisting of a positive integer followed by s");
+		if (!("initialBackoff" in obj) || typeof obj.initialBackoff !== "string" || !DURATION_REGEX.test(obj.initialBackoff)) throw new Error("Invalid method config retry policy: initialBackoff must be a string consisting of a positive integer or decimal followed by s");
+		if (!("maxBackoff" in obj) || typeof obj.maxBackoff !== "string" || !DURATION_REGEX.test(obj.maxBackoff)) throw new Error("Invalid method config retry policy: maxBackoff must be a string consisting of a positive integer or decimal followed by s");
 		if (!("backoffMultiplier" in obj) || typeof obj.backoffMultiplier !== "number" || obj.backoffMultiplier <= 0) throw new Error("Invalid method config retry policy: backoffMultiplier must be a number greater than 0");
 		if (!("retryableStatusCodes" in obj && Array.isArray(obj.retryableStatusCodes))) throw new Error("Invalid method config retry policy: retryableStatusCodes is required");
 		if (obj.retryableStatusCodes.length === 0) throw new Error("Invalid method config retry policy: retryableStatusCodes must be non-empty");
@@ -1268,10 +1684,10 @@ var require_service_config = /* @__PURE__ */ __commonJSMin(((exports) => {
 		if (!("maxAttempts" in obj) || !Number.isInteger(obj.maxAttempts) || obj.maxAttempts < 2) throw new Error("Invalid method config hedging policy: maxAttempts must be an integer at least 2");
 		if ("hedgingDelay" in obj && (typeof obj.hedgingDelay !== "string" || !DURATION_REGEX.test(obj.hedgingDelay))) throw new Error("Invalid method config hedging policy: hedgingDelay must be a string consisting of a positive integer followed by s");
 		if ("nonFatalStatusCodes" in obj && Array.isArray(obj.nonFatalStatusCodes)) for (const value of obj.nonFatalStatusCodes) if (typeof value === "number") {
-			if (!Object.values(constants_1.Status).includes(value)) throw new Error("Invlid method config hedging policy: nonFatalStatusCodes value not in status code range");
+			if (!Object.values(constants_1.Status).includes(value)) throw new Error("Invalid method config hedging policy: nonFatalStatusCodes value not in status code range");
 		} else if (typeof value === "string") {
-			if (!Object.values(constants_1.Status).includes(value.toUpperCase())) throw new Error("Invlid method config hedging policy: nonFatalStatusCodes value not a status code name");
-		} else throw new Error("Invlid method config hedging policy: nonFatalStatusCodes value must be a string or number");
+			if (!Object.values(constants_1.Status).includes(value.toUpperCase())) throw new Error("Invalid method config hedging policy: nonFatalStatusCodes value not a status code name");
+		} else throw new Error("Invalid method config hedging policy: nonFatalStatusCodes value must be a string or number");
 		const result = { maxAttempts: obj.maxAttempts };
 		if (obj.hedgingDelay) result.hedgingDelay = obj.hedgingDelay;
 		if (obj.nonFatalStatusCodes) result.nonFatalStatusCodes = obj.nonFatalStatusCodes;
@@ -1321,6 +1737,13 @@ var require_service_config = /* @__PURE__ */ __commonJSMin(((exports) => {
 			tokenRatio: +obj.tokenRatio.toFixed(3)
 		};
 	}
+	function validateLoadBalancingConfig(obj) {
+		if (!(typeof obj === "object" && obj !== null)) throw new Error(`Invalid loadBalancingConfig: unexpected type ${typeof obj}`);
+		const keys = Object.keys(obj);
+		if (keys.length > 1) throw new Error(`Invalid loadBalancingConfig: unexpected multiple keys ${keys}`);
+		if (keys.length === 0) throw new Error("Invalid loadBalancingConfig: load balancing policy name required");
+		return { [keys[0]]: obj[keys[0]] };
+	}
 	function validateServiceConfig(obj) {
 		const result = {
 			loadBalancingConfig: [],
@@ -1331,7 +1754,7 @@ var require_service_config = /* @__PURE__ */ __commonJSMin(((exports) => {
 			else throw new Error("Invalid service config: invalid loadBalancingPolicy");
 		}
 		if ("loadBalancingConfig" in obj) {
-			if (Array.isArray(obj.loadBalancingConfig)) for (const config of obj.loadBalancingConfig) result.loadBalancingConfig.push((0, load_balancer_1.validateLoadBalancingConfig)(config));
+			if (Array.isArray(obj.loadBalancingConfig)) for (const config of obj.loadBalancingConfig) result.loadBalancingConfig.push(validateLoadBalancingConfig(config));
 			else throw new Error("Invalid service config: invalid loadBalancingConfig");
 		}
 		if ("methodConfig" in obj) {
@@ -1424,118 +1847,6 @@ var require_connectivity_state = /* @__PURE__ */ __commonJSMin(((exports) => {
 		ConnectivityState[ConnectivityState["SHUTDOWN"] = 4] = "SHUTDOWN";
 	})(ConnectivityState || (exports.ConnectivityState = ConnectivityState = {}));
 }));
-// node_modules/@grpc/grpc-js/build/src/uri-parser.js
-var require_uri_parser = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.parseUri = parseUri;
-	exports.splitHostPort = splitHostPort;
-	exports.uriToString = uriToString;
-	var URI_REGEX = /^(?:([A-Za-z0-9+.-]+):)?(?:\/\/([^/]*)\/)?(.+)$/;
-	function parseUri(uriString) {
-		const parsedUri = URI_REGEX.exec(uriString);
-		if (parsedUri === null) return null;
-		return {
-			scheme: parsedUri[1],
-			authority: parsedUri[2],
-			path: parsedUri[3]
-		};
-	}
-	var NUMBER_REGEX = /^\d+$/;
-	function splitHostPort(path) {
-		if (path.startsWith("[")) {
-			const hostEnd = path.indexOf("]");
-			if (hostEnd === -1) return null;
-			const host = path.substring(1, hostEnd);
-			if (host.indexOf(":") === -1) return null;
-			if (path.length > hostEnd + 1) {
-				if (path[hostEnd + 1] === ":") {
-					const portString = path.substring(hostEnd + 2);
-					if (NUMBER_REGEX.test(portString)) return {
-						host,
-						port: +portString
-					};
-					else return null;
-				} else return null;
-			} else return { host };
-		} else {
-			const splitPath = path.split(":");
-			if (splitPath.length === 2) {
-				if (NUMBER_REGEX.test(splitPath[1])) return {
-					host: splitPath[0],
-					port: +splitPath[1]
-				};
-				else return null;
-			} else return { host: path };
-		}
-	}
-	function uriToString(uri) {
-		let result = "";
-		if (uri.scheme !== void 0) result += uri.scheme + ":";
-		if (uri.authority !== void 0) result += "//" + uri.authority + "/";
-		result += uri.path;
-		return result;
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/resolver.js
-var require_resolver = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.registerResolver = registerResolver;
-	exports.registerDefaultScheme = registerDefaultScheme;
-	exports.createResolver = createResolver;
-	exports.getDefaultAuthority = getDefaultAuthority;
-	exports.mapUriDefaultScheme = mapUriDefaultScheme;
-	var uri_parser_1 = require_uri_parser();
-	var registeredResolvers = {};
-	var defaultScheme = null;
-	/**
-	* Register a resolver class to handle target names prefixed with the `prefix`
-	* string. This prefix should correspond to a URI scheme name listed in the
-	* [gRPC Name Resolution document](https://github.com/grpc/grpc/blob/master/doc/naming.md)
-	* @param prefix
-	* @param resolverClass
-	*/
-	function registerResolver(scheme, resolverClass) {
-		registeredResolvers[scheme] = resolverClass;
-	}
-	/**
-	* Register a default resolver to handle target names that do not start with
-	* any registered prefix.
-	* @param resolverClass
-	*/
-	function registerDefaultScheme(scheme) {
-		defaultScheme = scheme;
-	}
-	/**
-	* Create a name resolver for the specified target, if possible. Throws an
-	* error if no such name resolver can be created.
-	* @param target
-	* @param listener
-	*/
-	function createResolver(target, listener, options) {
-		if (target.scheme !== void 0 && target.scheme in registeredResolvers) return new registeredResolvers[target.scheme](target, listener, options);
-		else throw new Error(`No resolver could be created for target ${(0, uri_parser_1.uriToString)(target)}`);
-	}
-	/**
-	* Get the default authority for the specified target, if possible. Throws an
-	* error if no registered name resolver can parse that target string.
-	* @param target
-	*/
-	function getDefaultAuthority(target) {
-		if (target.scheme !== void 0 && target.scheme in registeredResolvers) return registeredResolvers[target.scheme].getDefaultAuthority(target);
-		else throw new Error(`Invalid target ${(0, uri_parser_1.uriToString)(target)}`);
-	}
-	function mapUriDefaultScheme(target) {
-		if (target.scheme === void 0 || !(target.scheme in registeredResolvers)) {
-			if (defaultScheme !== null) return {
-				scheme: defaultScheme,
-				authority: void 0,
-				path: (0, uri_parser_1.uriToString)(target)
-			};
-			else return null;
-		}
-		return target;
-	}
-}));
 // node_modules/@grpc/grpc-js/build/src/picker.js
 var require_picker = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
@@ -1578,10 +1889,13 @@ var require_picker = /* @__PURE__ */ __commonJSMin(((exports) => {
 	* indicating that the pick should be tried again with the next `Picker`. Also
 	* reports back to the load balancer that a connection should be established
 	* once any pick is attempted.
+	* If the childPicker is provided, delegate to it instead of returning the
+	* hardcoded QUEUE pick result, but still calls exitIdle.
 	*/
 	var QueuePicker = class {
-		constructor(loadBalancer) {
+		constructor(loadBalancer, childPicker) {
 			this.loadBalancer = loadBalancer;
+			this.childPicker = childPicker;
 			this.calledExitIdle = false;
 		}
 		pick(pickArgs) {
@@ -1591,7 +1905,8 @@ var require_picker = /* @__PURE__ */ __commonJSMin(((exports) => {
 				});
 				this.calledExitIdle = true;
 			}
-			return {
+			if (this.childPicker) return this.childPicker.pick(pickArgs);
+			else return {
 				pickResultType: PickResultType.QUEUE,
 				subchannel: null,
 				status: null,
@@ -1606,6 +1921,9 @@ var require_picker = /* @__PURE__ */ __commonJSMin(((exports) => {
 var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.BackoffTimeout = void 0;
+	var constants_1 = require_constants();
+	var logging = require_logging();
+	var TRACER_NAME = "backoff";
 	var INITIAL_BACKOFF_MS = 1e3;
 	var BACKOFF_MULTIPLIER = 1.6;
 	var MAX_BACKOFF_MS = 12e4;
@@ -1618,7 +1936,7 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 	function uniformRandom(min, max) {
 		return Math.random() * (max - min) + min;
 	}
-	var BackoffTimeout = class {
+	var BackoffTimeout = class BackoffTimeout {
 		constructor(callback, options) {
 			this.callback = callback;
 			/**
@@ -1657,24 +1975,37 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 			* if running is true.
 			*/
 			this.endTime = /* @__PURE__ */ new Date();
+			this.id = BackoffTimeout.getNextId();
 			if (options) {
 				if (options.initialDelay) this.initialDelay = options.initialDelay;
 				if (options.multiplier) this.multiplier = options.multiplier;
 				if (options.jitter) this.jitter = options.jitter;
 				if (options.maxDelay) this.maxDelay = options.maxDelay;
 			}
+			if (this.traceEnabled) this.trace("constructed initialDelay=" + this.initialDelay + " multiplier=" + this.multiplier + " jitter=" + this.jitter + " maxDelay=" + this.maxDelay);
 			this.nextDelay = this.initialDelay;
 			this.timerId = setTimeout(() => {}, 0);
 			clearTimeout(this.timerId);
 		}
+		static getNextId() {
+			return this.nextId++;
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
+		trace(text) {
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "{" + this.id + "} " + text);
+		}
 		runTimer(delay) {
 			var _a, _b;
+			if (this.traceEnabled) this.trace("runTimer(delay=" + delay + ")");
 			this.endTime = this.startTime;
-			this.endTime.setMilliseconds(this.endTime.getMilliseconds() + this.nextDelay);
+			this.endTime.setMilliseconds(this.endTime.getMilliseconds() + delay);
 			clearTimeout(this.timerId);
 			this.timerId = setTimeout(() => {
-				this.callback();
+				this.trace("timer fired");
 				this.running = false;
+				this.callback();
 			}, delay);
 			if (!this.hasRef) (_b = (_a = this.timerId).unref) === null || _b === void 0 || _b.call(_a);
 		}
@@ -1682,6 +2013,7 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 		* Call the callback after the current amount of delay time
 		*/
 		runOnce() {
+			this.trace("runOnce()");
 			this.running = true;
 			this.startTime = /* @__PURE__ */ new Date();
 			this.runTimer(this.nextDelay);
@@ -1694,6 +2026,7 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 		* again.
 		*/
 		stop() {
+			this.trace("stop()");
 			clearTimeout(this.timerId);
 			this.running = false;
 		}
@@ -1702,6 +2035,7 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 		* retroactively apply that reset to the current timer.
 		*/
 		reset() {
+			if (this.traceEnabled) this.trace("reset() running=" + this.running);
 			this.nextDelay = this.initialDelay;
 			if (this.running) {
 				const now = /* @__PURE__ */ new Date();
@@ -1745,6 +2079,7 @@ var require_backoff_timeout = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	};
 	exports.BackoffTimeout = BackoffTimeout;
+	BackoffTimeout.nextId = 0;
 }));
 // node_modules/@grpc/grpc-js/build/src/load-balancer-child-handler.js
 var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -1767,7 +2102,7 @@ var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((export
 				createSubchannel(subchannelAddress, subchannelArgs) {
 					return this.parent.channelControlHelper.createSubchannel(subchannelAddress, subchannelArgs);
 				}
-				updateState(connectivityState, picker) {
+				updateState(connectivityState, picker, errorMessage) {
 					var _a;
 					if (this.calledByPendingChild()) {
 						if (connectivityState === connectivity_state_1.ConnectivityState.CONNECTING) return;
@@ -1775,7 +2110,7 @@ var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((export
 						this.parent.currentChild = this.parent.pendingChild;
 						this.parent.pendingChild = null;
 					} else if (!this.calledByCurrentChild()) return;
-					this.parent.channelControlHelper.updateState(connectivityState, picker);
+					this.parent.channelControlHelper.updateState(connectivityState, picker, errorMessage);
 				}
 				requestReresolution() {
 					var _a;
@@ -1804,11 +2139,11 @@ var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((export
 		}
 		/**
 		* Prerequisites: lbConfig !== null and lbConfig.name is registered
-		* @param addressList
+		* @param endpointList
 		* @param lbConfig
 		* @param attributes
 		*/
-		updateAddressList(addressList, lbConfig, attributes) {
+		updateAddressList(endpointList, lbConfig, options, resolutionNote) {
 			let childToUpdate;
 			if (this.currentChild === null || this.latestConfig === null || this.configUpdateRequiresNewPolicyInstance(this.latestConfig, lbConfig)) {
 				const newHelper = new this.ChildPolicyHelper(this);
@@ -1825,7 +2160,7 @@ var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((export
 			} else if (this.pendingChild === null) childToUpdate = this.currentChild;
 			else childToUpdate = this.pendingChild;
 			this.latestConfig = lbConfig;
-			childToUpdate.updateAddressList(addressList, lbConfig, attributes);
+			return childToUpdate.updateAddressList(endpointList, lbConfig, options, resolutionNote);
 		}
 		exitIdle() {
 			if (this.currentChild) {
@@ -1859,6 +2194,7 @@ var require_load_balancer_child_handler = /* @__PURE__ */ __commonJSMin(((export
 var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.ResolvingLoadBalancer = void 0;
+	exports.getDefaultConfigSelector = getDefaultConfigSelector;
 	var load_balancer_1 = require_load_balancer();
 	var service_config_1 = require_service_config();
 	var connectivity_state_1 = require_connectivity_state();
@@ -1900,27 +2236,37 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 		for (const config of methodConfigs) if (hasMatchingName(service, method, config, matchLevel)) return config;
 		return null;
 	}
+	var MAX_CACHED_METHOD_CONFIGS = 100;
 	function getDefaultConfigSelector(serviceConfig) {
-		return function defaultConfigSelector(methodName, metadata) {
-			var _a, _b;
-			const splitName = methodName.split("/").filter((x) => x.length > 0);
-			const service = (_a = splitName[0]) !== null && _a !== void 0 ? _a : "";
-			const method = (_b = splitName[1]) !== null && _b !== void 0 ? _b : "";
-			if (serviceConfig && serviceConfig.methodConfig) for (const matchLevel of NAME_MATCH_LEVEL_ORDER) {
-				const matchingConfig = findMatchingConfig(service, method, serviceConfig.methodConfig, matchLevel);
-				if (matchingConfig) return {
+		const methodConfigCache = /* @__PURE__ */ new Map();
+		return {
+			invoke(methodName, metadata, channelId) {
+				var _a, _b;
+				let matchingConfig = methodConfigCache.get(methodName);
+				if (matchingConfig === void 0) {
+					const splitName = methodName.split("/").filter((x) => x.length > 0);
+					const service = (_a = splitName[0]) !== null && _a !== void 0 ? _a : "";
+					const method = (_b = splitName[1]) !== null && _b !== void 0 ? _b : "";
+					matchingConfig = { name: [] };
+					if (serviceConfig && serviceConfig.methodConfig) for (const matchLevel of NAME_MATCH_LEVEL_ORDER) {
+						const foundConfig = findMatchingConfig(service, method, serviceConfig.methodConfig, matchLevel);
+						if (foundConfig) {
+							matchingConfig = foundConfig;
+							break;
+						}
+					}
+					if (methodConfigCache.size < MAX_CACHED_METHOD_CONFIGS) methodConfigCache.set(methodName, matchingConfig);
+				}
+				return {
 					methodConfig: matchingConfig,
 					pickInformation: {},
 					status: constants_1.Status.OK,
 					dynamicFilterFactories: []
 				};
+			},
+			unref() {
+				methodConfigCache.clear();
 			}
-			return {
-				methodConfig: { name: [] },
-				pickInformation: {},
-				status: constants_1.Status.OK,
-				dynamicFilterFactories: []
-			};
 		};
 	}
 	var ResolvingLoadBalancer = class {
@@ -1939,10 +2285,12 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 		constructor(target, channelControlHelper, channelOptions, onSuccessfulResolution, onFailedResolution) {
 			this.target = target;
 			this.channelControlHelper = channelControlHelper;
+			this.channelOptions = channelOptions;
 			this.onSuccessfulResolution = onSuccessfulResolution;
 			this.onFailedResolution = onFailedResolution;
 			this.latestChildState = connectivity_state_1.ConnectivityState.IDLE;
 			this.latestChildPicker = new picker_1.QueuePicker(this);
+			this.latestChildErrorMessage = null;
 			/**
 			* This resolving load balancer's current connectivity state.
 			*/
@@ -1963,7 +2311,7 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 				loadBalancingConfig: [],
 				methodConfig: []
 			};
-			this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this));
+			this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this), null);
 			this.childLoadBalancer = new load_balancer_child_handler_1.ChildLoadBalancerHandler({
 				createSubchannel: channelControlHelper.createSubchannel.bind(channelControlHelper),
 				requestReresolution: () => {
@@ -1972,48 +2320,16 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 						this.continueResolving = true;
 					} else this.updateResolution();
 				},
-				updateState: (newState, picker) => {
+				updateState: (newState, picker, errorMessage) => {
 					this.latestChildState = newState;
 					this.latestChildPicker = picker;
-					this.updateState(newState, picker);
+					this.latestChildErrorMessage = errorMessage;
+					this.updateState(newState, picker, errorMessage);
 				},
 				addChannelzChild: channelControlHelper.addChannelzChild.bind(channelControlHelper),
 				removeChannelzChild: channelControlHelper.removeChannelzChild.bind(channelControlHelper)
 			});
-			this.innerResolver = (0, resolver_1.createResolver)(target, {
-				onSuccessfulResolution: (addressList, serviceConfig, serviceConfigError, configSelector, attributes) => {
-					var _a;
-					this.backoffTimeout.stop();
-					this.backoffTimeout.reset();
-					let workingServiceConfig = null;
-					if (serviceConfig === null) {
-						if (serviceConfigError === null) {
-							this.previousServiceConfig = null;
-							workingServiceConfig = this.defaultServiceConfig;
-						} else if (this.previousServiceConfig === null) this.handleResolutionFailure(serviceConfigError);
-						else workingServiceConfig = this.previousServiceConfig;
-					} else {
-						workingServiceConfig = serviceConfig;
-						this.previousServiceConfig = serviceConfig;
-					}
-					const workingConfigList = (_a = workingServiceConfig === null || workingServiceConfig === void 0 ? void 0 : workingServiceConfig.loadBalancingConfig) !== null && _a !== void 0 ? _a : [];
-					const loadBalancingConfig = (0, load_balancer_1.getFirstUsableConfig)(workingConfigList, true);
-					if (loadBalancingConfig === null) {
-						this.handleResolutionFailure({
-							code: constants_1.Status.UNAVAILABLE,
-							details: "All load balancer options in service config are not compatible",
-							metadata: new metadata_1.Metadata()
-						});
-						return;
-					}
-					this.childLoadBalancer.updateAddressList(addressList, loadBalancingConfig, attributes);
-					const finalServiceConfig = workingServiceConfig !== null && workingServiceConfig !== void 0 ? workingServiceConfig : this.defaultServiceConfig;
-					this.onSuccessfulResolution(finalServiceConfig, configSelector !== null && configSelector !== void 0 ? configSelector : getDefaultConfigSelector(finalServiceConfig));
-				},
-				onError: (error) => {
-					this.handleResolutionFailure(error);
-				}
-			}, channelOptions);
+			this.innerResolver = (0, resolver_1.createResolver)(target, this.handleResolverResult.bind(this), channelOptions);
 			const backoffOptions = {
 				initialDelay: channelOptions["grpc.initial_reconnect_backoff_ms"],
 				maxDelay: channelOptions["grpc.max_reconnect_backoff_ms"]
@@ -2022,24 +2338,52 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 				if (this.continueResolving) {
 					this.updateResolution();
 					this.continueResolving = false;
-				} else this.updateState(this.latestChildState, this.latestChildPicker);
+				} else this.updateState(this.latestChildState, this.latestChildPicker, this.latestChildErrorMessage);
 			}, backoffOptions);
 			this.backoffTimeout.unref();
 		}
+		handleResolverResult(endpointList, attributes, serviceConfig, resolutionNote) {
+			var _a, _b;
+			this.backoffTimeout.stop();
+			this.backoffTimeout.reset();
+			let resultAccepted = true;
+			let workingServiceConfig = null;
+			if (serviceConfig === null) workingServiceConfig = this.defaultServiceConfig;
+			else if (serviceConfig.ok) workingServiceConfig = serviceConfig.value;
+			else if (this.previousServiceConfig !== null) workingServiceConfig = this.previousServiceConfig;
+			else {
+				resultAccepted = false;
+				this.handleResolutionFailure(serviceConfig.error);
+			}
+			if (workingServiceConfig !== null) {
+				const workingConfigList = (_a = workingServiceConfig === null || workingServiceConfig === void 0 ? void 0 : workingServiceConfig.loadBalancingConfig) !== null && _a !== void 0 ? _a : [];
+				const loadBalancingConfig = (0, load_balancer_1.selectLbConfigFromList)(workingConfigList, true);
+				if (loadBalancingConfig === null) {
+					resultAccepted = false;
+					this.handleResolutionFailure({
+						code: constants_1.Status.UNAVAILABLE,
+						details: "All load balancer options in service config are not compatible",
+						metadata: new metadata_1.Metadata()
+					});
+				} else resultAccepted = this.childLoadBalancer.updateAddressList(endpointList, loadBalancingConfig, Object.assign(Object.assign({}, this.channelOptions), attributes), resolutionNote);
+			}
+			if (resultAccepted) this.onSuccessfulResolution(workingServiceConfig, (_b = attributes[resolver_1.CHANNEL_ARGS_CONFIG_SELECTOR_KEY]) !== null && _b !== void 0 ? _b : getDefaultConfigSelector(workingServiceConfig));
+			return resultAccepted;
+		}
 		updateResolution() {
 			this.innerResolver.updateResolution();
-			if (this.currentState === connectivity_state_1.ConnectivityState.IDLE) this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this));
+			if (this.currentState === connectivity_state_1.ConnectivityState.IDLE) this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, this.latestChildPicker, this.latestChildErrorMessage);
 			this.backoffTimeout.runOnce();
 		}
-		updateState(connectivityState, picker) {
+		updateState(connectivityState, picker, errorMessage) {
 			trace((0, uri_parser_1.uriToString)(this.target) + " " + connectivity_state_1.ConnectivityState[this.currentState] + " -> " + connectivity_state_1.ConnectivityState[connectivityState]);
-			if (connectivityState === connectivity_state_1.ConnectivityState.IDLE) picker = new picker_1.QueuePicker(this);
+			if (connectivityState === connectivity_state_1.ConnectivityState.IDLE) picker = new picker_1.QueuePicker(this, picker);
 			this.currentState = connectivityState;
-			this.channelControlHelper.updateState(connectivityState, picker);
+			this.channelControlHelper.updateState(connectivityState, picker, errorMessage);
 		}
 		handleResolutionFailure(error) {
 			if (this.latestChildState === connectivity_state_1.ConnectivityState.IDLE) {
-				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker(error));
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker(error), error.details);
 				this.onFailedResolution(error);
 			}
 		}
@@ -2050,7 +2394,7 @@ var require_resolving_load_balancer = /* @__PURE__ */ __commonJSMin(((exports) =
 			}
 			this.childLoadBalancer.exitIdle();
 		}
-		updateAddressList(addressList, lbConfig) {
+		updateAddressList(endpointList, lbConfig) {
 			throw new Error("updateAddressList not supported on ResolvingLoadBalancer");
 		}
 		resetBackoff() {
@@ -2109,7 +2453,11 @@ var require_channel_options = /* @__PURE__ */ __commonJSMin(((exports) => {
 		"grpc-node.max_session_memory": true,
 		"grpc.service_config_disable_resolution": true,
 		"grpc.client_idle_timeout_ms": true,
-		"grpc-node.tls_enable_trace": true
+		"grpc-node.tls_enable_trace": true,
+		"grpc.lb.ring_hash.ring_size_cap": true,
+		"grpc-node.retry_max_attempts_limit": true,
+		"grpc-node.flow_control_window": true,
+		"grpc.server_call_metric_recording": true
 	};
 	function channelOptionsEqual(options1, options2) {
 		const keys1 = Object.keys(options1).sort();
@@ -2125,10 +2473,14 @@ var require_channel_options = /* @__PURE__ */ __commonJSMin(((exports) => {
 // node_modules/@grpc/grpc-js/build/src/subchannel-address.js
 var require_subchannel_address = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.EndpointMap = void 0;
 	exports.isTcpSubchannelAddress = isTcpSubchannelAddress;
 	exports.subchannelAddressEqual = subchannelAddressEqual;
 	exports.subchannelAddressToString = subchannelAddressToString;
 	exports.stringToSubchannelAddress = stringToSubchannelAddress;
+	exports.endpointEqual = endpointEqual;
+	exports.endpointToString = endpointToString;
+	exports.endpointHasAddress = endpointHasAddress;
 	var net_1 = (/* @__PURE__ */ __require())("net");
 	function isTcpSubchannelAddress(address) {
 		return "port" in address;
@@ -2140,8 +2492,10 @@ var require_subchannel_address = /* @__PURE__ */ __commonJSMin(((exports) => {
 		else return !isTcpSubchannelAddress(address2) && address1.path === address2.path;
 	}
 	function subchannelAddressToString(address) {
-		if (isTcpSubchannelAddress(address)) return address.host + ":" + address.port;
-		else return address.path;
+		if (isTcpSubchannelAddress(address)) {
+			if ((0, net_1.isIPv6)(address.host)) return "[" + address.host + "]:" + address.port;
+			else return address.host + ":" + address.port;
+		} else return address.path;
 	}
 	var DEFAULT_PORT = 443;
 	function stringToSubchannelAddress(addressString, port) {
@@ -2151,6 +2505,944 @@ var require_subchannel_address = /* @__PURE__ */ __commonJSMin(((exports) => {
 		};
 		else return { path: addressString };
 	}
+	function endpointEqual(endpoint1, endpoint2) {
+		if (endpoint1.addresses.length !== endpoint2.addresses.length) return false;
+		for (let i = 0; i < endpoint1.addresses.length; i++) if (!subchannelAddressEqual(endpoint1.addresses[i], endpoint2.addresses[i])) return false;
+		return true;
+	}
+	function endpointToString(endpoint) {
+		return "[" + endpoint.addresses.map(subchannelAddressToString).join(", ") + "]";
+	}
+	function endpointHasAddress(endpoint, expectedAddress) {
+		for (const address of endpoint.addresses) if (subchannelAddressEqual(address, expectedAddress)) return true;
+		return false;
+	}
+	function endpointEqualUnordered(endpoint1, endpoint2) {
+		if (endpoint1.addresses.length !== endpoint2.addresses.length) return false;
+		for (const address1 of endpoint1.addresses) {
+			let matchFound = false;
+			for (const address2 of endpoint2.addresses) if (subchannelAddressEqual(address1, address2)) {
+				matchFound = true;
+				break;
+			}
+			if (!matchFound) return false;
+		}
+		return true;
+	}
+	var EndpointMap = class {
+		constructor() {
+			this.map = /* @__PURE__ */ new Set();
+		}
+		get size() {
+			return this.map.size;
+		}
+		getForSubchannelAddress(address) {
+			for (const entry of this.map) if (endpointHasAddress(entry.key, address)) return entry.value;
+		}
+		/**
+		* Delete any entries in this map with keys that are not in endpoints
+		* @param endpoints
+		*/
+		deleteMissing(endpoints) {
+			const removedValues = [];
+			for (const entry of this.map) {
+				let foundEntry = false;
+				for (const endpoint of endpoints) if (endpointEqualUnordered(endpoint, entry.key)) foundEntry = true;
+				if (!foundEntry) {
+					removedValues.push(entry.value);
+					this.map.delete(entry);
+				}
+			}
+			return removedValues;
+		}
+		get(endpoint) {
+			for (const entry of this.map) if (endpointEqualUnordered(endpoint, entry.key)) return entry.value;
+		}
+		set(endpoint, mapEntry) {
+			for (const entry of this.map) if (endpointEqualUnordered(endpoint, entry.key)) {
+				entry.value = mapEntry;
+				return;
+			}
+			this.map.add({
+				key: endpoint,
+				value: mapEntry
+			});
+		}
+		delete(endpoint) {
+			for (const entry of this.map) if (endpointEqualUnordered(endpoint, entry.key)) {
+				this.map.delete(entry);
+				return;
+			}
+		}
+		has(endpoint) {
+			for (const entry of this.map) if (endpointEqualUnordered(endpoint, entry.key)) return true;
+			return false;
+		}
+		clear() {
+			this.map.clear();
+		}
+		*keys() {
+			for (const entry of this.map) yield entry.key;
+		}
+		*values() {
+			for (const entry of this.map) yield entry.value;
+		}
+		*entries() {
+			for (const entry of this.map) yield [entry.key, entry.value];
+		}
+	};
+	exports.EndpointMap = EndpointMap;
+}));
+// node_modules/@js-sdsl/ordered-map/dist/esm/index.js
+var esm_exports = /* @__PURE__ */ __exportAll({ OrderedMap: () => OrderedMap });
+function __extends(e, r) {
+	if (typeof r !== "function" && r !== null) throw new TypeError("Class extends value " + String(r) + " is not a constructor or null");
+	extendStatics(e, r);
+	function __() {
+		this.constructor = e;
+	}
+	e.prototype = r === null ? Object.create(r) : (__.prototype = r.prototype, new __());
+}
+function __generator(e, r) {
+	var t = {
+		label: 0,
+		sent: function() {
+			if (s[0] & 1) throw s[1];
+			return s[1];
+		},
+		trys: [],
+		ops: []
+	}, i, n, s, h = {
+		next: verb(0),
+		throw: verb(1),
+		return: verb(2)
+	};
+	return typeof Symbol === "function" && (h[Symbol.iterator] = function() {
+		return this;
+	}), h;
+	function verb(e) {
+		return function(r) {
+			return step([e, r]);
+		};
+	}
+	function step(a) {
+		if (i) throw new TypeError("Generator is already executing.");
+		while (h && (h = 0, a[0] && (t = 0)), t) try {
+			if (i = 1, n && (s = a[0] & 2 ? n["return"] : a[0] ? n["throw"] || ((s = n["return"]) && s.call(n), 0) : n.next) && !(s = s.call(n, a[1])).done) return s;
+			if (n = 0, s) a = [a[0] & 2, s.value];
+			switch (a[0]) {
+				case 0:
+				case 1:
+					s = a;
+					break;
+				case 4:
+					t.label++;
+					return {
+						value: a[1],
+						done: false
+					};
+				case 5:
+					t.label++;
+					n = a[1];
+					a = [0];
+					continue;
+				case 7:
+					a = t.ops.pop();
+					t.trys.pop();
+					continue;
+				default:
+					if (!(s = t.trys, s = s.length > 0 && s[s.length - 1]) && (a[0] === 6 || a[0] === 2)) {
+						t = 0;
+						continue;
+					}
+					if (a[0] === 3 && (!s || a[1] > s[0] && a[1] < s[3])) {
+						t.label = a[1];
+						break;
+					}
+					if (a[0] === 6 && t.label < s[1]) {
+						t.label = s[1];
+						s = a;
+						break;
+					}
+					if (s && t.label < s[2]) {
+						t.label = s[2];
+						t.ops.push(a);
+						break;
+					}
+					if (s[2]) t.ops.pop();
+					t.trys.pop();
+					continue;
+			}
+			a = r.call(e, t);
+		} catch (e) {
+			a = [6, e];
+			n = 0;
+		} finally {
+			i = s = 0;
+		}
+		if (a[0] & 5) throw a[1];
+		return {
+			value: a[0] ? a[1] : void 0,
+			done: true
+		};
+	}
+}
+function throwIteratorAccessError() {
+	throw new RangeError("Iterator access denied!");
+}
+var extendStatics, TreeNode, TreeNodeEnableIndex, ContainerIterator, Container, TreeContainer, OrderedMapIterator, OrderedMap;
+var init_esm = __esmMin((() => {
+	extendStatics = function(e, r) {
+		extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(e, r) {
+			e.__proto__ = r;
+		} || function(e, r) {
+			for (var t in r) if (Object.prototype.hasOwnProperty.call(r, t)) e[t] = r[t];
+		};
+		return extendStatics(e, r);
+	};
+	TreeNode = function() {
+		function TreeNode(e, r, t) {
+			if (t === void 0) t = 1;
+			this.t = void 0;
+			this.i = void 0;
+			this.h = void 0;
+			this.u = e;
+			this.o = r;
+			this.l = t;
+		}
+		TreeNode.prototype.v = function() {
+			var e = this;
+			var r = e.h.h === e;
+			if (r && e.l === 1) e = e.i;
+			else if (e.t) {
+				e = e.t;
+				while (e.i) e = e.i;
+			} else {
+				if (r) return e.h;
+				var t = e.h;
+				while (t.t === e) {
+					e = t;
+					t = e.h;
+				}
+				e = t;
+			}
+			return e;
+		};
+		TreeNode.prototype.p = function() {
+			var e = this;
+			if (e.i) {
+				e = e.i;
+				while (e.t) e = e.t;
+				return e;
+			} else {
+				var r = e.h;
+				while (r.i === e) {
+					e = r;
+					r = e.h;
+				}
+				if (e.i !== r) return r;
+				else return e;
+			}
+		};
+		TreeNode.prototype.T = function() {
+			var e = this.h;
+			var r = this.i;
+			var t = r.t;
+			if (e.h === this) e.h = r;
+			else if (e.t === this) e.t = r;
+			else e.i = r;
+			r.h = e;
+			r.t = this;
+			this.h = r;
+			this.i = t;
+			if (t) t.h = this;
+			return r;
+		};
+		TreeNode.prototype.I = function() {
+			var e = this.h;
+			var r = this.t;
+			var t = r.i;
+			if (e.h === this) e.h = r;
+			else if (e.t === this) e.t = r;
+			else e.i = r;
+			r.h = e;
+			r.i = this;
+			this.h = r;
+			this.t = t;
+			if (t) t.h = this;
+			return r;
+		};
+		return TreeNode;
+	}();
+	TreeNodeEnableIndex = function(e) {
+		__extends(TreeNodeEnableIndex, e);
+		function TreeNodeEnableIndex() {
+			var r = e !== null && e.apply(this, arguments) || this;
+			r.O = 1;
+			return r;
+		}
+		TreeNodeEnableIndex.prototype.T = function() {
+			var r = e.prototype.T.call(this);
+			this.M();
+			r.M();
+			return r;
+		};
+		TreeNodeEnableIndex.prototype.I = function() {
+			var r = e.prototype.I.call(this);
+			this.M();
+			r.M();
+			return r;
+		};
+		TreeNodeEnableIndex.prototype.M = function() {
+			this.O = 1;
+			if (this.t) this.O += this.t.O;
+			if (this.i) this.O += this.i.O;
+		};
+		return TreeNodeEnableIndex;
+	}(TreeNode);
+	ContainerIterator = function() {
+		function ContainerIterator(e) {
+			if (e === void 0) e = 0;
+			this.iteratorType = e;
+		}
+		ContainerIterator.prototype.equals = function(e) {
+			return this.C === e.C;
+		};
+		return ContainerIterator;
+	}();
+	Container = function(e) {
+		__extends(Container, e);
+		function Container() {
+			return e !== null && e.apply(this, arguments) || this;
+		}
+		return Container;
+	}(function() {
+		function Base() {
+			this._ = 0;
+		}
+		Object.defineProperty(Base.prototype, "length", {
+			get: function() {
+				return this._;
+			},
+			enumerable: false,
+			configurable: true
+		});
+		Base.prototype.size = function() {
+			return this._;
+		};
+		Base.prototype.empty = function() {
+			return this._ === 0;
+		};
+		return Base;
+	}());
+	TreeContainer = function(e) {
+		__extends(TreeContainer, e);
+		function TreeContainer(r, t) {
+			if (r === void 0) r = function(e, r) {
+				if (e < r) return -1;
+				if (e > r) return 1;
+				return 0;
+			};
+			if (t === void 0) t = false;
+			var i = e.call(this) || this;
+			i.N = void 0;
+			i.g = r;
+			i.enableIndex = t;
+			i.S = t ? TreeNodeEnableIndex : TreeNode;
+			i.A = new i.S();
+			return i;
+		}
+		TreeContainer.prototype.m = function(e, r) {
+			var t = this.A;
+			while (e) {
+				var i = this.g(e.u, r);
+				if (i < 0) e = e.i;
+				else if (i > 0) {
+					t = e;
+					e = e.t;
+				} else return e;
+			}
+			return t;
+		};
+		TreeContainer.prototype.B = function(e, r) {
+			var t = this.A;
+			while (e) if (this.g(e.u, r) <= 0) e = e.i;
+			else {
+				t = e;
+				e = e.t;
+			}
+			return t;
+		};
+		TreeContainer.prototype.j = function(e, r) {
+			var t = this.A;
+			while (e) {
+				var i = this.g(e.u, r);
+				if (i < 0) {
+					t = e;
+					e = e.i;
+				} else if (i > 0) e = e.t;
+				else return e;
+			}
+			return t;
+		};
+		TreeContainer.prototype.k = function(e, r) {
+			var t = this.A;
+			while (e) if (this.g(e.u, r) < 0) {
+				t = e;
+				e = e.i;
+			} else e = e.t;
+			return t;
+		};
+		TreeContainer.prototype.R = function(e) {
+			while (true) {
+				var r = e.h;
+				if (r === this.A) return;
+				if (e.l === 1) {
+					e.l = 0;
+					return;
+				}
+				if (e === r.t) {
+					var t = r.i;
+					if (t.l === 1) {
+						t.l = 0;
+						r.l = 1;
+						if (r === this.N) this.N = r.T();
+						else r.T();
+					} else if (t.i && t.i.l === 1) {
+						t.l = r.l;
+						r.l = 0;
+						t.i.l = 0;
+						if (r === this.N) this.N = r.T();
+						else r.T();
+						return;
+					} else if (t.t && t.t.l === 1) {
+						t.l = 1;
+						t.t.l = 0;
+						t.I();
+					} else {
+						t.l = 1;
+						e = r;
+					}
+				} else {
+					var t = r.t;
+					if (t.l === 1) {
+						t.l = 0;
+						r.l = 1;
+						if (r === this.N) this.N = r.I();
+						else r.I();
+					} else if (t.t && t.t.l === 1) {
+						t.l = r.l;
+						r.l = 0;
+						t.t.l = 0;
+						if (r === this.N) this.N = r.I();
+						else r.I();
+						return;
+					} else if (t.i && t.i.l === 1) {
+						t.l = 1;
+						t.i.l = 0;
+						t.T();
+					} else {
+						t.l = 1;
+						e = r;
+					}
+				}
+			}
+		};
+		TreeContainer.prototype.G = function(e) {
+			if (this._ === 1) {
+				this.clear();
+				return;
+			}
+			var r = e;
+			while (r.t || r.i) {
+				if (r.i) {
+					r = r.i;
+					while (r.t) r = r.t;
+				} else r = r.t;
+				var t = e.u;
+				e.u = r.u;
+				r.u = t;
+				var i = e.o;
+				e.o = r.o;
+				r.o = i;
+				e = r;
+			}
+			if (this.A.t === r) this.A.t = r.h;
+			else if (this.A.i === r) this.A.i = r.h;
+			this.R(r);
+			var n = r.h;
+			if (r === n.t) n.t = void 0;
+			else n.i = void 0;
+			this._ -= 1;
+			this.N.l = 0;
+			if (this.enableIndex) while (n !== this.A) {
+				n.O -= 1;
+				n = n.h;
+			}
+		};
+		TreeContainer.prototype.P = function(e) {
+			var r = typeof e === "number" ? e : void 0;
+			var t = typeof e === "function" ? e : void 0;
+			var i = typeof e === "undefined" ? [] : void 0;
+			var n = 0;
+			var s = this.N;
+			var h = [];
+			while (h.length || s) if (s) {
+				h.push(s);
+				s = s.t;
+			} else {
+				s = h.pop();
+				if (n === r) return s;
+				i && i.push(s);
+				t && t(s, n, this);
+				n += 1;
+				s = s.i;
+			}
+			return i;
+		};
+		TreeContainer.prototype.q = function(e) {
+			while (true) {
+				var r = e.h;
+				if (r.l === 0) return;
+				var t = r.h;
+				if (r === t.t) {
+					var i = t.i;
+					if (i && i.l === 1) {
+						i.l = r.l = 0;
+						if (t === this.N) return;
+						t.l = 1;
+						e = t;
+						continue;
+					} else if (e === r.i) {
+						e.l = 0;
+						if (e.t) e.t.h = r;
+						if (e.i) e.i.h = t;
+						r.i = e.t;
+						t.t = e.i;
+						e.t = r;
+						e.i = t;
+						if (t === this.N) {
+							this.N = e;
+							this.A.h = e;
+						} else {
+							var n = t.h;
+							if (n.t === t) n.t = e;
+							else n.i = e;
+						}
+						e.h = t.h;
+						r.h = e;
+						t.h = e;
+						t.l = 1;
+					} else {
+						r.l = 0;
+						if (t === this.N) this.N = t.I();
+						else t.I();
+						t.l = 1;
+						return;
+					}
+				} else {
+					var i = t.t;
+					if (i && i.l === 1) {
+						i.l = r.l = 0;
+						if (t === this.N) return;
+						t.l = 1;
+						e = t;
+						continue;
+					} else if (e === r.t) {
+						e.l = 0;
+						if (e.t) e.t.h = t;
+						if (e.i) e.i.h = r;
+						t.i = e.t;
+						r.t = e.i;
+						e.t = t;
+						e.i = r;
+						if (t === this.N) {
+							this.N = e;
+							this.A.h = e;
+						} else {
+							var n = t.h;
+							if (n.t === t) n.t = e;
+							else n.i = e;
+						}
+						e.h = t.h;
+						r.h = e;
+						t.h = e;
+						t.l = 1;
+					} else {
+						r.l = 0;
+						if (t === this.N) this.N = t.T();
+						else t.T();
+						t.l = 1;
+						return;
+					}
+				}
+				if (this.enableIndex) {
+					r.M();
+					t.M();
+					e.M();
+				}
+				return;
+			}
+		};
+		TreeContainer.prototype.D = function(e, r, t) {
+			if (this.N === void 0) {
+				this._ += 1;
+				this.N = new this.S(e, r, 0);
+				this.N.h = this.A;
+				this.A.h = this.A.t = this.A.i = this.N;
+				return this._;
+			}
+			var i;
+			var n = this.A.t;
+			var s = this.g(n.u, e);
+			if (s === 0) {
+				n.o = r;
+				return this._;
+			} else if (s > 0) {
+				n.t = new this.S(e, r);
+				n.t.h = n;
+				i = n.t;
+				this.A.t = i;
+			} else {
+				var h = this.A.i;
+				var a = this.g(h.u, e);
+				if (a === 0) {
+					h.o = r;
+					return this._;
+				} else if (a < 0) {
+					h.i = new this.S(e, r);
+					h.i.h = h;
+					i = h.i;
+					this.A.i = i;
+				} else {
+					if (t !== void 0) {
+						var u = t.C;
+						if (u !== this.A) {
+							var f = this.g(u.u, e);
+							if (f === 0) {
+								u.o = r;
+								return this._;
+							} else if (f > 0) {
+								var o = u.v();
+								var d = this.g(o.u, e);
+								if (d === 0) {
+									o.o = r;
+									return this._;
+								} else if (d < 0) {
+									i = new this.S(e, r);
+									if (o.i === void 0) {
+										o.i = i;
+										i.h = o;
+									} else {
+										u.t = i;
+										i.h = u;
+									}
+								}
+							}
+						}
+					}
+					if (i === void 0) {
+						i = this.N;
+						while (true) {
+							var c = this.g(i.u, e);
+							if (c > 0) {
+								if (i.t === void 0) {
+									i.t = new this.S(e, r);
+									i.t.h = i;
+									i = i.t;
+									break;
+								}
+								i = i.t;
+							} else if (c < 0) {
+								if (i.i === void 0) {
+									i.i = new this.S(e, r);
+									i.i.h = i;
+									i = i.i;
+									break;
+								}
+								i = i.i;
+							} else {
+								i.o = r;
+								return this._;
+							}
+						}
+					}
+				}
+			}
+			if (this.enableIndex) {
+				var l = i.h;
+				while (l !== this.A) {
+					l.O += 1;
+					l = l.h;
+				}
+			}
+			this.q(i);
+			this._ += 1;
+			return this._;
+		};
+		TreeContainer.prototype.F = function(e, r) {
+			while (e) {
+				var t = this.g(e.u, r);
+				if (t < 0) e = e.i;
+				else if (t > 0) e = e.t;
+				else return e;
+			}
+			return e || this.A;
+		};
+		TreeContainer.prototype.clear = function() {
+			this._ = 0;
+			this.N = void 0;
+			this.A.h = void 0;
+			this.A.t = this.A.i = void 0;
+		};
+		TreeContainer.prototype.updateKeyByIterator = function(e, r) {
+			var t = e.C;
+			if (t === this.A) throwIteratorAccessError();
+			if (this._ === 1) {
+				t.u = r;
+				return true;
+			}
+			var i = t.p().u;
+			if (t === this.A.t) {
+				if (this.g(i, r) > 0) {
+					t.u = r;
+					return true;
+				}
+				return false;
+			}
+			var n = t.v().u;
+			if (t === this.A.i) {
+				if (this.g(n, r) < 0) {
+					t.u = r;
+					return true;
+				}
+				return false;
+			}
+			if (this.g(n, r) >= 0 || this.g(i, r) <= 0) return false;
+			t.u = r;
+			return true;
+		};
+		TreeContainer.prototype.eraseElementByPos = function(e) {
+			if (e < 0 || e > this._ - 1) throw new RangeError();
+			var r = this.P(e);
+			this.G(r);
+			return this._;
+		};
+		TreeContainer.prototype.eraseElementByKey = function(e) {
+			if (this._ === 0) return false;
+			var r = this.F(this.N, e);
+			if (r === this.A) return false;
+			this.G(r);
+			return true;
+		};
+		TreeContainer.prototype.eraseElementByIterator = function(e) {
+			var r = e.C;
+			if (r === this.A) throwIteratorAccessError();
+			var t = r.i === void 0;
+			if (e.iteratorType === 0) {
+				if (t) e.next();
+			} else if (!t || r.t === void 0) e.next();
+			this.G(r);
+			return e;
+		};
+		TreeContainer.prototype.getHeight = function() {
+			if (this._ === 0) return 0;
+			function traversal(e) {
+				if (!e) return 0;
+				return Math.max(traversal(e.t), traversal(e.i)) + 1;
+			}
+			return traversal(this.N);
+		};
+		return TreeContainer;
+	}(Container);
+	OrderedMapIterator = function(e) {
+		__extends(OrderedMapIterator, e);
+		function OrderedMapIterator(r, t, i, n) {
+			var s = e.call(this, r, t, n) || this;
+			s.container = i;
+			return s;
+		}
+		Object.defineProperty(OrderedMapIterator.prototype, "pointer", {
+			get: function() {
+				if (this.C === this.A) throwIteratorAccessError();
+				var e = this;
+				return new Proxy([], {
+					get: function(r, t) {
+						if (t === "0") return e.C.u;
+						else if (t === "1") return e.C.o;
+						r[0] = e.C.u;
+						r[1] = e.C.o;
+						return r[t];
+					},
+					set: function(r, t, i) {
+						if (t !== "1") throw new TypeError("prop must be 1");
+						e.C.o = i;
+						return true;
+					}
+				});
+			},
+			enumerable: false,
+			configurable: true
+		});
+		OrderedMapIterator.prototype.copy = function() {
+			return new OrderedMapIterator(this.C, this.A, this.container, this.iteratorType);
+		};
+		return OrderedMapIterator;
+	}(function(e) {
+		__extends(TreeIterator, e);
+		function TreeIterator(r, t, i) {
+			var n = e.call(this, i) || this;
+			n.C = r;
+			n.A = t;
+			if (n.iteratorType === 0) {
+				n.pre = function() {
+					if (this.C === this.A.t) throwIteratorAccessError();
+					this.C = this.C.v();
+					return this;
+				};
+				n.next = function() {
+					if (this.C === this.A) throwIteratorAccessError();
+					this.C = this.C.p();
+					return this;
+				};
+			} else {
+				n.pre = function() {
+					if (this.C === this.A.i) throwIteratorAccessError();
+					this.C = this.C.p();
+					return this;
+				};
+				n.next = function() {
+					if (this.C === this.A) throwIteratorAccessError();
+					this.C = this.C.v();
+					return this;
+				};
+			}
+			return n;
+		}
+		Object.defineProperty(TreeIterator.prototype, "index", {
+			get: function() {
+				var e = this.C;
+				var r = this.A.h;
+				if (e === this.A) {
+					if (r) return r.O - 1;
+					return 0;
+				}
+				var t = 0;
+				if (e.t) t += e.t.O;
+				while (e !== r) {
+					var i = e.h;
+					if (e === i.i) {
+						t += 1;
+						if (i.t) t += i.t.O;
+					}
+					e = i;
+				}
+				return t;
+			},
+			enumerable: false,
+			configurable: true
+		});
+		TreeIterator.prototype.isAccessible = function() {
+			return this.C !== this.A;
+		};
+		return TreeIterator;
+	}(ContainerIterator));
+	OrderedMap = function(e) {
+		__extends(OrderedMap, e);
+		function OrderedMap(r, t, i) {
+			if (r === void 0) r = [];
+			var n = e.call(this, t, i) || this;
+			var s = n;
+			r.forEach((function(e) {
+				s.setElement(e[0], e[1]);
+			}));
+			return n;
+		}
+		OrderedMap.prototype.begin = function() {
+			return new OrderedMapIterator(this.A.t || this.A, this.A, this);
+		};
+		OrderedMap.prototype.end = function() {
+			return new OrderedMapIterator(this.A, this.A, this);
+		};
+		OrderedMap.prototype.rBegin = function() {
+			return new OrderedMapIterator(this.A.i || this.A, this.A, this, 1);
+		};
+		OrderedMap.prototype.rEnd = function() {
+			return new OrderedMapIterator(this.A, this.A, this, 1);
+		};
+		OrderedMap.prototype.front = function() {
+			if (this._ === 0) return;
+			var e = this.A.t;
+			return [e.u, e.o];
+		};
+		OrderedMap.prototype.back = function() {
+			if (this._ === 0) return;
+			var e = this.A.i;
+			return [e.u, e.o];
+		};
+		OrderedMap.prototype.lowerBound = function(e) {
+			return new OrderedMapIterator(this.m(this.N, e), this.A, this);
+		};
+		OrderedMap.prototype.upperBound = function(e) {
+			return new OrderedMapIterator(this.B(this.N, e), this.A, this);
+		};
+		OrderedMap.prototype.reverseLowerBound = function(e) {
+			return new OrderedMapIterator(this.j(this.N, e), this.A, this);
+		};
+		OrderedMap.prototype.reverseUpperBound = function(e) {
+			return new OrderedMapIterator(this.k(this.N, e), this.A, this);
+		};
+		OrderedMap.prototype.forEach = function(e) {
+			this.P((function(r, t, i) {
+				e([r.u, r.o], t, i);
+			}));
+		};
+		OrderedMap.prototype.setElement = function(e, r, t) {
+			return this.D(e, r, t);
+		};
+		OrderedMap.prototype.getElementByPos = function(e) {
+			if (e < 0 || e > this._ - 1) throw new RangeError();
+			var r = this.P(e);
+			return [r.u, r.o];
+		};
+		OrderedMap.prototype.find = function(e) {
+			return new OrderedMapIterator(this.F(this.N, e), this.A, this);
+		};
+		OrderedMap.prototype.getElementByKey = function(e) {
+			return this.F(this.N, e).o;
+		};
+		OrderedMap.prototype.union = function(e) {
+			var r = this;
+			e.forEach((function(e) {
+				r.setElement(e[0], e[1]);
+			}));
+			return this._;
+		};
+		OrderedMap.prototype[Symbol.iterator] = function() {
+			var e, r, t, i;
+			return __generator(this, (function(n) {
+				switch (n.label) {
+					case 0:
+						e = this._;
+						r = this.P();
+						t = 0;
+						n.label = 1;
+					case 1:
+						if (!(t < e)) return [3, 4];
+						i = r[t];
+						return [4, [i.u, i.o]];
+					case 2:
+						n.sent();
+						n.label = 3;
+					case 3:
+						++t;
+						return [3, 1];
+					case 4: return [2];
+				}
+			}));
+		};
+		return OrderedMap;
+	}(TreeContainer);
 }));
 // node_modules/@grpc/grpc-js/build/src/admin.js
 var require_admin = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -2199,6 +3491,10 @@ var require_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			var _a, _b;
 			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getPeer()) !== null && _b !== void 0 ? _b : "unknown";
 		}
+		getAuthContext() {
+			var _a, _b;
+			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getAuthContext()) !== null && _b !== void 0 ? _b : null;
+		}
 	};
 	exports.ClientUnaryCallImpl = ClientUnaryCallImpl;
 	var ClientReadableStreamImpl = class extends stream_1.Readable {
@@ -2213,6 +3509,10 @@ var require_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		getPeer() {
 			var _a, _b;
 			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getPeer()) !== null && _b !== void 0 ? _b : "unknown";
+		}
+		getAuthContext() {
+			var _a, _b;
+			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getAuthContext()) !== null && _b !== void 0 ? _b : null;
 		}
 		_read(_size) {
 			var _a;
@@ -2232,6 +3532,10 @@ var require_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		getPeer() {
 			var _a, _b;
 			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getPeer()) !== null && _b !== void 0 ? _b : "unknown";
+		}
+		getAuthContext() {
+			var _a, _b;
+			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getAuthContext()) !== null && _b !== void 0 ? _b : null;
 		}
 		_write(chunk, encoding, cb) {
 			var _a;
@@ -2261,6 +3565,10 @@ var require_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			var _a, _b;
 			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getPeer()) !== null && _b !== void 0 ? _b : "unknown";
 		}
+		getAuthContext() {
+			var _a, _b;
+			return (_b = (_a = this.call) === null || _a === void 0 ? void 0 : _a.getAuthContext()) !== null && _b !== void 0 ? _b : null;
+		}
 		_read(_size) {
 			var _a;
 			(_a = this.call) === null || _a === void 0 || _a.startRead();
@@ -2284,7 +3592,23 @@ var require_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 var require_call_interface = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.InterceptingListenerImpl = void 0;
+	exports.statusOrFromValue = statusOrFromValue;
+	exports.statusOrFromError = statusOrFromError;
 	exports.isInterceptingListener = isInterceptingListener;
+	var metadata_1 = require_metadata();
+	function statusOrFromValue(value) {
+		return {
+			ok: true,
+			value
+		};
+	}
+	function statusOrFromError(error) {
+		var _a;
+		return {
+			ok: false,
+			error: Object.assign(Object.assign({}, error), { metadata: (_a = error.metadata) !== null && _a !== void 0 ? _a : new metadata_1.Metadata() })
+		};
+	}
 	function isInterceptingListener(listener) {
 		return listener.onReceiveMetadata !== void 0 && listener.onReceiveMetadata.length === 1;
 	}
@@ -2552,6 +3876,9 @@ var require_client_interceptors = /* @__PURE__ */ __commonJSMin(((exports) => {
 				else this.nextCall.halfClose();
 			});
 		}
+		getAuthContext() {
+			return this.nextCall.getAuthContext();
+		}
 	};
 	exports.InterceptingCall = InterceptingCall;
 	function getCall(channel, path, options) {
@@ -2629,6 +3956,9 @@ var require_client_interceptors = /* @__PURE__ */ __commonJSMin(((exports) => {
 		halfClose() {
 			this.call.halfClose();
 		}
+		getAuthContext() {
+			return this.call.getAuthContext();
+		}
 	};
 	/**
 	* BaseInterceptingCall with special-cased behavior for methods with unary
@@ -2698,7 +4028,8 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 		return typeof arg === "function";
 	}
 	function getErrorStackString(error) {
-		return error.stack.split("\n").slice(1).join("\n");
+		var _a;
+		return ((_a = error.stack) === null || _a === void 0 ? void 0 : _a.split("\n").slice(1).join("\n")) || "no stack trace available";
 	}
 	/**
 	* A generic gRPC client. Primarily useful as a base class for all generated
@@ -2813,7 +4144,7 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 					emitter.emit("metadata", metadata);
 				},
 				onReceiveMessage(message) {
-					if (responseMessage !== null) call.cancelWithStatus(constants_1.Status.INTERNAL, "Too many responses received");
+					if (responseMessage !== null) call.cancelWithStatus(constants_1.Status.UNIMPLEMENTED, "Too many responses received");
 					responseMessage = message;
 				},
 				onReceiveStatus(status) {
@@ -2823,7 +4154,7 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 						if (responseMessage === null) {
 							const callerStack = getErrorStackString(callerStackError);
 							callProperties.callback((0, call_1.callErrorFromStatus)({
-								code: constants_1.Status.INTERNAL,
+								code: constants_1.Status.UNIMPLEMENTED,
 								details: "No message received",
 								metadata: status.metadata
 							}, callerStack));
@@ -2876,8 +4207,9 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 					emitter.emit("metadata", metadata);
 				},
 				onReceiveMessage(message) {
-					if (responseMessage !== null) call.cancelWithStatus(constants_1.Status.INTERNAL, "Too many responses received");
+					if (responseMessage !== null) call.cancelWithStatus(constants_1.Status.UNIMPLEMENTED, "Too many responses received");
 					responseMessage = message;
+					call.startRead();
 				},
 				onReceiveStatus(status) {
 					if (receivedStatus) return;
@@ -2886,7 +4218,7 @@ var require_client = /* @__PURE__ */ __commonJSMin(((exports) => {
 						if (responseMessage === null) {
 							const callerStack = getErrorStackString(callerStackError);
 							callProperties.callback((0, call_1.callErrorFromStatus)({
-								code: constants_1.Status.INTERNAL,
+								code: constants_1.Status.UNIMPLEMENTED,
 								details: "No message received",
 								metadata: status.metadata
 							}, callerStack));
@@ -4565,7 +5897,7 @@ var require_longbits = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	};
 }));
 // node_modules/long/umd/index.js
-var require_umd = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
+var require_umd = /* @__PURE__ */ __commonJSMin(((exports, module, this$3) => {
 	var define;
 	(function(global, factory) {
 		function preferDefault(exports) {
@@ -4584,7 +5916,7 @@ var require_umd = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
 			factory(exports);
 			global.Long = preferDefault(exports);
 		})();
-	})(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this$2, function(_exports) {
+	})(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this$3, function(_exports) {
 		"use strict";
 		Object.defineProperty(_exports, "__esModule", { value: true });
 		_exports.default = void 0;
@@ -6045,7 +7377,7 @@ var require_umd = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
 	});
 }));
 // node_modules/protobufjs/src/util/minimal.js
-var require_minimal = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
+var require_minimal = /* @__PURE__ */ __commonJSMin(((exports, module, this$2) => {
 	var util = exports;
 	util.asPromise = require_aspromise();
 	util.base64 = require_base64();
@@ -6075,7 +7407,7 @@ var require_minimal = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) =
 	* @memberof util
 	* @type {Object}
 	*/
-	util.global = util.isNode && global || typeof window !== "undefined" && window || typeof self !== "undefined" && self || this$1;
+	util.global = util.isNode && global || typeof window !== "undefined" && window || typeof self !== "undefined" && self || this$2;
 	/**
 	* An immuable empty array.
 	* @memberof util
@@ -14054,8 +15386,8 @@ var require_src$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 			responseSerialize: createSerializer(responseType),
 			responseDeserialize: createDeserializer(responseType, options),
 			originalName: camelCase(method.name),
-			requestType: createMessageDefinition(requestType, fileDescriptors),
-			responseType: createMessageDefinition(responseType, fileDescriptors),
+			requestType: createMessageDefinition(requestType, options, fileDescriptors),
+			responseType: createMessageDefinition(responseType, options, fileDescriptors),
 			options: mapMethodOptions(method.parsedOptions)
 		};
 	}
@@ -14064,12 +15396,14 @@ var require_src$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 		for (const method of service.methodsArray) def[method.name] = createMethodDefinition(method, name, options, fileDescriptors);
 		return def;
 	}
-	function createMessageDefinition(message, fileDescriptors) {
+	function createMessageDefinition(message, options, fileDescriptors) {
 		const messageDescriptor = message.toDescriptor("proto3");
 		return {
 			format: "Protocol Buffer 3 DescriptorProto",
 			type: messageDescriptor.$type.toObject(messageDescriptor, descriptorOptions),
-			fileDescriptorProtos: fileDescriptors
+			fileDescriptorProtos: fileDescriptors,
+			serialize: createSerializer(message),
+			deserialize: createDeserializer(message, options)
 		};
 	}
 	function createEnumDefinition(enumType, fileDescriptors) {
@@ -14089,7 +15423,7 @@ var require_src$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 	*/
 	function createDefinition(obj, name, options, fileDescriptors) {
 		if (obj instanceof Protobuf.Service) return createServiceDefinition(obj, name, options, fileDescriptors);
-		else if (obj instanceof Protobuf.Type) return createMessageDefinition(obj, fileDescriptors);
+		else if (obj instanceof Protobuf.Type) return createMessageDefinition(obj, options, fileDescriptors);
 		else if (obj instanceof Protobuf.Enum) return createEnumDefinition(obj, fileDescriptors);
 		else throw new Error("Type mismatch in reflection object handling");
 	}
@@ -14163,16 +15497,14 @@ var require_src$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
 var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var __dirname = import.meta.dirname;
 	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.ChannelzCallTracker = exports.ChannelzChildrenTracker = exports.ChannelzTrace = void 0;
-	exports.registerChannelzChannel = registerChannelzChannel;
-	exports.registerChannelzSubchannel = registerChannelzSubchannel;
-	exports.registerChannelzServer = registerChannelzServer;
-	exports.registerChannelzSocket = registerChannelzSocket;
+	exports.registerChannelzSocket = exports.registerChannelzServer = exports.registerChannelzSubchannel = exports.registerChannelzChannel = exports.ChannelzCallTrackerStub = exports.ChannelzCallTracker = exports.ChannelzChildrenTrackerStub = exports.ChannelzChildrenTracker = exports.ChannelzTrace = exports.ChannelzTraceStub = void 0;
 	exports.unregisterChannelzRef = unregisterChannelzRef;
+	exports.dateToProtoTimestamp = dateToProtoTimestamp;
 	exports.getChannelzHandlers = getChannelzHandlers;
 	exports.getChannelzServiceDefinition = getChannelzServiceDefinition;
 	exports.setup = setup;
 	var net_1 = (/* @__PURE__ */ __require())("net");
+	var ordered_map_1 = (init_esm(), __requireESM(esm_exports));
 	var connectivity_state_1 = require_connectivity_state();
 	var constants_1 = require_constants();
 	var subchannel_address_1 = require_subchannel_address();
@@ -14206,6 +15538,26 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 	* information, but small enough to not use excessive memory.
 	*/
 	var TARGET_RETAINED_TRACES = 32;
+	/**
+	* Default number of sockets/servers/channels/subchannels to return
+	*/
+	var DEFAULT_MAX_RESULTS = 100;
+	var ChannelzTraceStub = class {
+		constructor() {
+			this.events = [];
+			this.creationTimestamp = /* @__PURE__ */ new Date();
+			this.eventsLogged = 0;
+		}
+		addTrace() {}
+		getTraceMessage() {
+			return {
+				creation_timestamp: dateToProtoTimestamp(this.creationTimestamp),
+				num_events_logged: this.eventsLogged,
+				events: []
+			};
+		}
+	};
+	exports.ChannelzTraceStub = ChannelzTraceStub;
 	var ChannelzTrace = class {
 		constructor() {
 			this.events = [];
@@ -14243,88 +15595,46 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.ChannelzTrace = ChannelzTrace;
 	var ChannelzChildrenTracker = class {
 		constructor() {
-			this.channelChildren = /* @__PURE__ */ new Map();
-			this.subchannelChildren = /* @__PURE__ */ new Map();
-			this.socketChildren = /* @__PURE__ */ new Map();
+			this.channelChildren = new ordered_map_1.OrderedMap();
+			this.subchannelChildren = new ordered_map_1.OrderedMap();
+			this.socketChildren = new ordered_map_1.OrderedMap();
+			this.trackerMap = {
+				["channel"]: this.channelChildren,
+				["subchannel"]: this.subchannelChildren,
+				["socket"]: this.socketChildren
+			};
 		}
 		refChild(child) {
-			var _a, _b, _c;
-			switch (child.kind) {
-				case "channel": {
-					const trackedChild = (_a = this.channelChildren.get(child.id)) !== null && _a !== void 0 ? _a : {
-						ref: child,
-						count: 0
-					};
-					trackedChild.count += 1;
-					this.channelChildren.set(child.id, trackedChild);
-					break;
-				}
-				case "subchannel": {
-					const trackedChild = (_b = this.subchannelChildren.get(child.id)) !== null && _b !== void 0 ? _b : {
-						ref: child,
-						count: 0
-					};
-					trackedChild.count += 1;
-					this.subchannelChildren.set(child.id, trackedChild);
-					break;
-				}
-				case "socket": {
-					const trackedChild = (_c = this.socketChildren.get(child.id)) !== null && _c !== void 0 ? _c : {
-						ref: child,
-						count: 0
-					};
-					trackedChild.count += 1;
-					this.socketChildren.set(child.id, trackedChild);
-					break;
-				}
-			}
+			const tracker = this.trackerMap[child.kind];
+			const trackedChild = tracker.find(child.id);
+			if (trackedChild.equals(tracker.end())) tracker.setElement(child.id, {
+				ref: child,
+				count: 1
+			}, trackedChild);
+			else trackedChild.pointer[1].count += 1;
 		}
 		unrefChild(child) {
-			switch (child.kind) {
-				case "channel": {
-					const trackedChild = this.channelChildren.get(child.id);
-					if (trackedChild !== void 0) {
-						trackedChild.count -= 1;
-						if (trackedChild.count === 0) this.channelChildren.delete(child.id);
-						else this.channelChildren.set(child.id, trackedChild);
-					}
-					break;
-				}
-				case "subchannel": {
-					const trackedChild = this.subchannelChildren.get(child.id);
-					if (trackedChild !== void 0) {
-						trackedChild.count -= 1;
-						if (trackedChild.count === 0) this.subchannelChildren.delete(child.id);
-						else this.subchannelChildren.set(child.id, trackedChild);
-					}
-					break;
-				}
-				case "socket": {
-					const trackedChild = this.socketChildren.get(child.id);
-					if (trackedChild !== void 0) {
-						trackedChild.count -= 1;
-						if (trackedChild.count === 0) this.socketChildren.delete(child.id);
-						else this.socketChildren.set(child.id, trackedChild);
-					}
-					break;
-				}
+			const tracker = this.trackerMap[child.kind];
+			const trackedChild = tracker.getElementByKey(child.id);
+			if (trackedChild !== void 0) {
+				trackedChild.count -= 1;
+				if (trackedChild.count === 0) tracker.eraseElementByKey(child.id);
 			}
 		}
 		getChildLists() {
-			const channels = [];
-			for (const { ref } of this.channelChildren.values()) channels.push(ref);
-			const subchannels = [];
-			for (const { ref } of this.subchannelChildren.values()) subchannels.push(ref);
-			const sockets = [];
-			for (const { ref } of this.socketChildren.values()) sockets.push(ref);
 			return {
-				channels,
-				subchannels,
-				sockets
+				channels: this.channelChildren,
+				subchannels: this.subchannelChildren,
+				sockets: this.socketChildren
 			};
 		}
 	};
 	exports.ChannelzChildrenTracker = ChannelzChildrenTracker;
+	var ChannelzChildrenTrackerStub = class extends ChannelzChildrenTracker {
+		refChild() {}
+		unrefChild() {}
+	};
+	exports.ChannelzChildrenTrackerStub = ChannelzChildrenTrackerStub;
 	var ChannelzCallTracker = class {
 		constructor() {
 			this.callsStarted = 0;
@@ -14334,7 +15644,7 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		addCallStarted() {
 			this.callsStarted += 1;
-			this.lastCallStartedTimestamp = /* @__PURE__ */ new Date();
+			this.lastCallStartedTimestamp = Date.now();
 		}
 		addCallSucceeded() {
 			this.callsSucceeded += 1;
@@ -14344,80 +15654,44 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	};
 	exports.ChannelzCallTracker = ChannelzCallTracker;
-	var nextId = 1;
-	function getNextId() {
-		return nextId++;
-	}
-	var channels = [];
-	var subchannels = [];
-	var servers = [];
-	var sockets = [];
-	function registerChannelzChannel(name, getInfo, channelzEnabled) {
-		const id = getNextId();
-		const ref = {
-			id,
-			name,
-			kind: "channel"
-		};
-		if (channelzEnabled) channels[id] = {
-			ref,
-			getInfo
-		};
-		return ref;
-	}
-	function registerChannelzSubchannel(name, getInfo, channelzEnabled) {
-		const id = getNextId();
-		const ref = {
-			id,
-			name,
-			kind: "subchannel"
-		};
-		if (channelzEnabled) subchannels[id] = {
-			ref,
-			getInfo
-		};
-		return ref;
-	}
-	function registerChannelzServer(getInfo, channelzEnabled) {
-		const id = getNextId();
-		const ref = {
-			id,
-			kind: "server"
-		};
-		if (channelzEnabled) servers[id] = {
-			ref,
-			getInfo
-		};
-		return ref;
-	}
-	function registerChannelzSocket(name, getInfo, channelzEnabled) {
-		const id = getNextId();
-		const ref = {
-			id,
-			name,
-			kind: "socket"
-		};
-		if (channelzEnabled) sockets[id] = {
-			ref,
-			getInfo
-		};
-		return ref;
-	}
-	function unregisterChannelzRef(ref) {
-		switch (ref.kind) {
-			case "channel":
-				delete channels[ref.id];
-				return;
-			case "subchannel":
-				delete subchannels[ref.id];
-				return;
-			case "server":
-				delete servers[ref.id];
-				return;
-			case "socket":
-				delete sockets[ref.id];
-				return;
+	var ChannelzCallTrackerStub = class extends ChannelzCallTracker {
+		addCallStarted() {}
+		addCallSucceeded() {}
+		addCallFailed() {}
+	};
+	exports.ChannelzCallTrackerStub = ChannelzCallTrackerStub;
+	var entityMaps = {
+		["channel"]: new ordered_map_1.OrderedMap(),
+		["subchannel"]: new ordered_map_1.OrderedMap(),
+		["server"]: new ordered_map_1.OrderedMap(),
+		["socket"]: new ordered_map_1.OrderedMap()
+	};
+	var generateRegisterFn = (kind) => {
+		let nextId = 1;
+		function getNextId() {
+			return nextId++;
 		}
+		const entityMap = entityMaps[kind];
+		return (name, getInfo, channelzEnabled) => {
+			const id = getNextId();
+			const ref = {
+				id,
+				name,
+				kind
+			};
+			if (channelzEnabled) entityMap.setElement(id, {
+				ref,
+				getInfo
+			});
+			return ref;
+		};
+	};
+	exports.registerChannelzChannel = generateRegisterFn("channel");
+	exports.registerChannelzSubchannel = generateRegisterFn("subchannel");
+	exports.registerChannelzServer = generateRegisterFn("server");
+	exports.registerChannelzSocket = generateRegisterFn("socket");
+	function unregisterChannelzRef(ref) {
+		entityMaps[ref.kind].eraseElementByKey(ref.id);
 	}
 	/**
 	* Parse a single section of an IPv6 address as two bytes
@@ -14439,6 +15713,17 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		const bytePairs = addressChunk.split(":").map((section) => parseIPv6Section(section));
 		return [].concat(...bytePairs);
 	}
+	function isIPv6MappedIPv4(ipAddress) {
+		return (0, net_1.isIPv6)(ipAddress) && ipAddress.toLowerCase().startsWith("::ffff:") && (0, net_1.isIPv4)(ipAddress.substring(7));
+	}
+	/**
+	* Prerequisite: isIPv4(ipAddress)
+	* @param ipAddress
+	* @returns
+	*/
+	function ipv4AddressStringToBuffer(ipAddress) {
+		return Buffer.from(Uint8Array.from(ipAddress.split(".").map((segment) => Number.parseInt(segment))));
+	}
 	/**
 	* Converts an IPv4 or IPv6 address from string representation to binary
 	* representation
@@ -14446,7 +15731,8 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 	* @returns
 	*/
 	function ipAddressStringToBuffer(ipAddress) {
-		if ((0, net_1.isIPv4)(ipAddress)) return Buffer.from(Uint8Array.from(ipAddress.split(".").map((segment) => Number.parseInt(segment))));
+		if ((0, net_1.isIPv4)(ipAddress)) return ipv4AddressStringToBuffer(ipAddress);
+		else if (isIPv6MappedIPv4(ipAddress)) return ipv4AddressStringToBuffer(ipAddress.substring(7));
 		else if ((0, net_1.isIPv6)(ipAddress)) {
 			let leftSection;
 			let rightSection;
@@ -14479,15 +15765,23 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	}
 	function dateToProtoTimestamp(date) {
-		if (!date) return null;
-		const millisSinceEpoch = date.getTime();
+		if (date === null || date === void 0) return null;
+		const millisSinceEpoch = typeof date === "number" ? date : date.getTime();
 		return {
-			seconds: millisSinceEpoch / 1e3 | 0,
+			seconds: Math.floor(millisSinceEpoch / 1e3),
 			nanos: millisSinceEpoch % 1e3 * 1e6
 		};
 	}
 	function getChannelMessage(channelEntry) {
 		const resolvedInfo = channelEntry.getInfo();
+		const channelRef = [];
+		const subchannelRef = [];
+		resolvedInfo.children.channels.forEach((el) => {
+			channelRef.push(channelRefToMessage(el[1].ref));
+		});
+		resolvedInfo.children.subchannels.forEach((el) => {
+			subchannelRef.push(subchannelRefToMessage(el[1].ref));
+		});
 		return {
 			ref: channelRefToMessage(channelEntry.ref),
 			data: {
@@ -14499,13 +15793,13 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 				last_call_started_timestamp: dateToProtoTimestamp(resolvedInfo.callTracker.lastCallStartedTimestamp),
 				trace: resolvedInfo.trace.getTraceMessage()
 			},
-			channel_ref: resolvedInfo.children.channels.map((ref) => channelRefToMessage(ref)),
-			subchannel_ref: resolvedInfo.children.subchannels.map((ref) => subchannelRefToMessage(ref))
+			channel_ref: channelRef,
+			subchannel_ref: subchannelRef
 		};
 	}
 	function GetChannel(call, callback) {
-		const channelId = Number.parseInt(call.request.channel_id);
-		const channelEntry = channels[channelId];
+		const channelId = parseInt(call.request.channel_id, 10);
+		const channelEntry = entityMaps["channel"].getElementByKey(channelId);
 		if (channelEntry === void 0) {
 			callback({
 				code: constants_1.Status.NOT_FOUND,
@@ -14516,22 +15810,23 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		callback(null, { channel: getChannelMessage(channelEntry) });
 	}
 	function GetTopChannels(call, callback) {
-		const maxResults = Number.parseInt(call.request.max_results);
+		const maxResults = parseInt(call.request.max_results, 10) || DEFAULT_MAX_RESULTS;
 		const resultList = [];
-		let i = Number.parseInt(call.request.start_channel_id);
-		for (; i < channels.length; i++) {
-			const channelEntry = channels[i];
-			if (channelEntry === void 0) continue;
-			resultList.push(getChannelMessage(channelEntry));
-			if (resultList.length >= maxResults) break;
-		}
+		const startId = parseInt(call.request.start_channel_id, 10);
+		const channelEntries = entityMaps["channel"];
+		let i;
+		for (i = channelEntries.lowerBound(startId); !i.equals(channelEntries.end()) && resultList.length < maxResults; i = i.next()) resultList.push(getChannelMessage(i.pointer[1]));
 		callback(null, {
 			channel: resultList,
-			end: i >= servers.length
+			end: i.equals(channelEntries.end())
 		});
 	}
 	function getServerMessage(serverEntry) {
 		const resolvedInfo = serverEntry.getInfo();
+		const listenSocket = [];
+		resolvedInfo.listenerChildren.sockets.forEach((el) => {
+			listenSocket.push(socketRefToMessage(el[1].ref));
+		});
 		return {
 			ref: serverRefToMessage(serverEntry.ref),
 			data: {
@@ -14541,12 +15836,12 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 				last_call_started_timestamp: dateToProtoTimestamp(resolvedInfo.callTracker.lastCallStartedTimestamp),
 				trace: resolvedInfo.trace.getTraceMessage()
 			},
-			listen_socket: resolvedInfo.listenerChildren.sockets.map((ref) => socketRefToMessage(ref))
+			listen_socket: listenSocket
 		};
 	}
 	function GetServer(call, callback) {
-		const serverId = Number.parseInt(call.request.server_id);
-		const serverEntry = servers[serverId];
+		const serverId = parseInt(call.request.server_id, 10);
+		const serverEntry = entityMaps["server"].getElementByKey(serverId);
 		if (serverEntry === void 0) {
 			callback({
 				code: constants_1.Status.NOT_FOUND,
@@ -14557,23 +15852,20 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		callback(null, { server: getServerMessage(serverEntry) });
 	}
 	function GetServers(call, callback) {
-		const maxResults = Number.parseInt(call.request.max_results);
+		const maxResults = parseInt(call.request.max_results, 10) || DEFAULT_MAX_RESULTS;
+		const startId = parseInt(call.request.start_server_id, 10);
+		const serverEntries = entityMaps["server"];
 		const resultList = [];
-		let i = Number.parseInt(call.request.start_server_id);
-		for (; i < servers.length; i++) {
-			const serverEntry = servers[i];
-			if (serverEntry === void 0) continue;
-			resultList.push(getServerMessage(serverEntry));
-			if (resultList.length >= maxResults) break;
-		}
+		let i;
+		for (i = serverEntries.lowerBound(startId); !i.equals(serverEntries.end()) && resultList.length < maxResults; i = i.next()) resultList.push(getServerMessage(i.pointer[1]));
 		callback(null, {
 			server: resultList,
-			end: i >= servers.length
+			end: i.equals(serverEntries.end())
 		});
 	}
 	function GetSubchannel(call, callback) {
-		const subchannelId = Number.parseInt(call.request.subchannel_id);
-		const subchannelEntry = subchannels[subchannelId];
+		const subchannelId = parseInt(call.request.subchannel_id, 10);
+		const subchannelEntry = entityMaps["subchannel"].getElementByKey(subchannelId);
 		if (subchannelEntry === void 0) {
 			callback({
 				code: constants_1.Status.NOT_FOUND,
@@ -14582,6 +15874,10 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return;
 		}
 		const resolvedInfo = subchannelEntry.getInfo();
+		const listenSocket = [];
+		resolvedInfo.children.sockets.forEach((el) => {
+			listenSocket.push(socketRefToMessage(el[1].ref));
+		});
 		callback(null, { subchannel: {
 			ref: subchannelRefToMessage(subchannelEntry.ref),
 			data: {
@@ -14593,7 +15889,7 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 				last_call_started_timestamp: dateToProtoTimestamp(resolvedInfo.callTracker.lastCallStartedTimestamp),
 				trace: resolvedInfo.trace.getTraceMessage()
 			},
-			socket_ref: resolvedInfo.children.sockets.map((ref) => socketRefToMessage(ref))
+			socket_ref: listenSocket
 		} });
 	}
 	function subchannelAddressToAddressMessage(subchannelAddress) {
@@ -14612,8 +15908,8 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	function GetSocket(call, callback) {
 		var _a, _b, _c, _d, _e;
-		const socketId = Number.parseInt(call.request.socket_id);
-		const socketEntry = sockets[socketId];
+		const socketId = parseInt(call.request.socket_id, 10);
+		const socketEntry = entityMaps["socket"].getElementByKey(socketId);
 		if (socketEntry === void 0) {
 			callback({
 				code: constants_1.Status.NOT_FOUND,
@@ -14655,8 +15951,8 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		} });
 	}
 	function GetServerSockets(call, callback) {
-		const serverId = Number.parseInt(call.request.server_id);
-		const serverEntry = servers[serverId];
+		const serverId = parseInt(call.request.server_id, 10);
+		const serverEntry = entityMaps["server"].getElementByKey(serverId);
 		if (serverEntry === void 0) {
 			callback({
 				code: constants_1.Status.NOT_FOUND,
@@ -14664,18 +15960,15 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 			});
 			return;
 		}
-		const startId = Number.parseInt(call.request.start_socket_id);
-		const maxResults = Number.parseInt(call.request.max_results);
-		const allSockets = serverEntry.getInfo().sessionChildren.sockets.sort((ref1, ref2) => ref1.id - ref2.id);
+		const startId = parseInt(call.request.start_socket_id, 10);
+		const maxResults = parseInt(call.request.max_results, 10) || DEFAULT_MAX_RESULTS;
+		const allSockets = serverEntry.getInfo().sessionChildren.sockets;
 		const resultList = [];
-		let i = 0;
-		for (; i < allSockets.length; i++) if (allSockets[i].id >= startId) {
-			resultList.push(socketRefToMessage(allSockets[i]));
-			if (resultList.length >= maxResults) break;
-		}
+		let i;
+		for (i = allSockets.lowerBound(startId); !i.equals(allSockets.end()) && resultList.length < maxResults; i = i.next()) resultList.push(socketRefToMessage(i.pointer[1].ref));
 		callback(null, {
 			socket_ref: resultList,
-			end: i >= allSockets.length
+			end: i.equals(allSockets.end())
 		});
 	}
 	function getChannelzHandlers() {
@@ -14707,1076 +16000,6 @@ var require_channelz = /* @__PURE__ */ __commonJSMin(((exports) => {
 		(0, admin_1.registerAdminService)(getChannelzServiceDefinition, getChannelzHandlers);
 	}
 }));
-// node_modules/@grpc/grpc-js/build/src/subchannel.js
-var require_subchannel = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.Subchannel = void 0;
-	var connectivity_state_1 = require_connectivity_state();
-	var backoff_timeout_1 = require_backoff_timeout();
-	var logging = require_logging();
-	var constants_1 = require_constants();
-	var uri_parser_1 = require_uri_parser();
-	var subchannel_address_1 = require_subchannel_address();
-	var channelz_1 = require_channelz();
-	var TRACER_NAME = "subchannel";
-	var KEEPALIVE_MAX_TIME_MS = 0x7fffffff;
-	var Subchannel = class {
-		/**
-		* A class representing a connection to a single backend.
-		* @param channelTarget The target string for the channel as a whole
-		* @param subchannelAddress The address for the backend that this subchannel
-		*     will connect to
-		* @param options The channel options, plus any specific subchannel options
-		*     for this subchannel
-		* @param credentials The channel credentials used to establish this
-		*     connection
-		*/
-		constructor(channelTarget, subchannelAddress, options, credentials, connector) {
-			var _a;
-			this.channelTarget = channelTarget;
-			this.subchannelAddress = subchannelAddress;
-			this.options = options;
-			this.credentials = credentials;
-			this.connector = connector;
-			/**
-			* The subchannel's current connectivity state. Invariant: `session` === `null`
-			* if and only if `connectivityState` is IDLE or TRANSIENT_FAILURE.
-			*/
-			this.connectivityState = connectivity_state_1.ConnectivityState.IDLE;
-			/**
-			* The underlying http2 session used to make requests.
-			*/
-			this.transport = null;
-			/**
-			* Indicates that the subchannel should transition from TRANSIENT_FAILURE to
-			* CONNECTING instead of IDLE when the backoff timeout ends.
-			*/
-			this.continueConnecting = false;
-			/**
-			* A list of listener functions that will be called whenever the connectivity
-			* state changes. Will be modified by `addConnectivityStateListener` and
-			* `removeConnectivityStateListener`
-			*/
-			this.stateListeners = /* @__PURE__ */ new Set();
-			/**
-			* Tracks channels and subchannel pools with references to this subchannel
-			*/
-			this.refcount = 0;
-			this.channelzEnabled = true;
-			this.callTracker = new channelz_1.ChannelzCallTracker();
-			this.childrenTracker = new channelz_1.ChannelzChildrenTracker();
-			this.streamTracker = new channelz_1.ChannelzCallTracker();
-			const backoffOptions = {
-				initialDelay: options["grpc.initial_reconnect_backoff_ms"],
-				maxDelay: options["grpc.max_reconnect_backoff_ms"]
-			};
-			this.backoffTimeout = new backoff_timeout_1.BackoffTimeout(() => {
-				this.handleBackoffTimer();
-			}, backoffOptions);
-			this.backoffTimeout.unref();
-			this.subchannelAddressString = (0, subchannel_address_1.subchannelAddressToString)(subchannelAddress);
-			this.keepaliveTime = (_a = options["grpc.keepalive_time_ms"]) !== null && _a !== void 0 ? _a : -1;
-			if (options["grpc.enable_channelz"] === 0) this.channelzEnabled = false;
-			this.channelzTrace = new channelz_1.ChannelzTrace();
-			this.channelzRef = (0, channelz_1.registerChannelzSubchannel)(this.subchannelAddressString, () => this.getChannelzInfo(), this.channelzEnabled);
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Subchannel created");
-			this.trace("Subchannel constructed with options " + JSON.stringify(options, void 0, 2));
-		}
-		getChannelzInfo() {
-			return {
-				state: this.connectivityState,
-				trace: this.channelzTrace,
-				callTracker: this.callTracker,
-				children: this.childrenTracker.getChildLists(),
-				target: this.subchannelAddressString
-			};
-		}
-		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		refTrace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, "subchannel_refcount", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		handleBackoffTimer() {
-			if (this.continueConnecting) this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.CONNECTING);
-			else this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.IDLE);
-		}
-		/**
-		* Start a backoff timer with the current nextBackoff timeout
-		*/
-		startBackoff() {
-			this.backoffTimeout.runOnce();
-		}
-		stopBackoff() {
-			this.backoffTimeout.stop();
-			this.backoffTimeout.reset();
-		}
-		startConnectingInternal() {
-			let options = this.options;
-			if (options["grpc.keepalive_time_ms"]) {
-				const adjustedKeepaliveTime = Math.min(this.keepaliveTime, KEEPALIVE_MAX_TIME_MS);
-				options = Object.assign(Object.assign({}, options), { "grpc.keepalive_time_ms": adjustedKeepaliveTime });
-			}
-			this.connector.connect(this.subchannelAddress, this.credentials, options).then((transport) => {
-				if (this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING], connectivity_state_1.ConnectivityState.READY)) {
-					this.transport = transport;
-					if (this.channelzEnabled) this.childrenTracker.refChild(transport.getChannelzRef());
-					transport.addDisconnectListener((tooManyPings) => {
-						this.transitionToState([connectivity_state_1.ConnectivityState.READY], connectivity_state_1.ConnectivityState.IDLE);
-						if (tooManyPings && this.keepaliveTime > 0) {
-							this.keepaliveTime *= 2;
-							logging.log(constants_1.LogVerbosity.ERROR, `Connection to ${(0, uri_parser_1.uriToString)(this.channelTarget)} at ${this.subchannelAddressString} rejected by server because of excess pings. Increasing ping interval to ${this.keepaliveTime} ms`);
-						}
-					});
-				} else transport.shutdown();
-			}, (error) => {
-				this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING], connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, `${error}`);
-			});
-		}
-		/**
-		* Initiate a state transition from any element of oldStates to the new
-		* state. If the current connectivityState is not in oldStates, do nothing.
-		* @param oldStates The set of states to transition from
-		* @param newState The state to transition to
-		* @returns True if the state changed, false otherwise
-		*/
-		transitionToState(oldStates, newState, errorMessage) {
-			var _a, _b;
-			if (oldStates.indexOf(this.connectivityState) === -1) return false;
-			this.trace(connectivity_state_1.ConnectivityState[this.connectivityState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Connectivity state change to " + connectivity_state_1.ConnectivityState[newState]);
-			const previousState = this.connectivityState;
-			this.connectivityState = newState;
-			switch (newState) {
-				case connectivity_state_1.ConnectivityState.READY:
-					this.stopBackoff();
-					break;
-				case connectivity_state_1.ConnectivityState.CONNECTING:
-					this.startBackoff();
-					this.startConnectingInternal();
-					this.continueConnecting = false;
-					break;
-				case connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE:
-					if (this.channelzEnabled && this.transport) this.childrenTracker.unrefChild(this.transport.getChannelzRef());
-					(_a = this.transport) === null || _a === void 0 || _a.shutdown();
-					this.transport = null;
-					if (!this.backoffTimeout.isRunning()) process.nextTick(() => {
-						this.handleBackoffTimer();
-					});
-					break;
-				case connectivity_state_1.ConnectivityState.IDLE:
-					if (this.channelzEnabled && this.transport) this.childrenTracker.unrefChild(this.transport.getChannelzRef());
-					(_b = this.transport) === null || _b === void 0 || _b.shutdown();
-					this.transport = null;
-					break;
-				default: throw new Error(`Invalid state: unknown ConnectivityState ${newState}`);
-			}
-			for (const listener of this.stateListeners) listener(this, previousState, newState, this.keepaliveTime, errorMessage);
-			return true;
-		}
-		ref() {
-			this.refTrace("refcount " + this.refcount + " -> " + (this.refcount + 1));
-			this.refcount += 1;
-		}
-		unref() {
-			this.refTrace("refcount " + this.refcount + " -> " + (this.refcount - 1));
-			this.refcount -= 1;
-			if (this.refcount === 0) {
-				if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Shutting down");
-				if (this.channelzEnabled) (0, channelz_1.unregisterChannelzRef)(this.channelzRef);
-				process.nextTick(() => {
-					this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING, connectivity_state_1.ConnectivityState.READY], connectivity_state_1.ConnectivityState.IDLE);
-				});
-			}
-		}
-		unrefIfOneRef() {
-			if (this.refcount === 1) {
-				this.unref();
-				return true;
-			}
-			return false;
-		}
-		createCall(metadata, host, method, listener) {
-			if (!this.transport) throw new Error("Cannot create call, subchannel not READY");
-			let statsTracker;
-			if (this.channelzEnabled) {
-				this.callTracker.addCallStarted();
-				this.streamTracker.addCallStarted();
-				statsTracker = { onCallEnd: (status) => {
-					if (status.code === constants_1.Status.OK) this.callTracker.addCallSucceeded();
-					else this.callTracker.addCallFailed();
-				} };
-			} else statsTracker = {};
-			return this.transport.createCall(metadata, host, method, listener, statsTracker);
-		}
-		/**
-		* If the subchannel is currently IDLE, start connecting and switch to the
-		* CONNECTING state. If the subchannel is current in TRANSIENT_FAILURE,
-		* the next time it would transition to IDLE, start connecting again instead.
-		* Otherwise, do nothing.
-		*/
-		startConnecting() {
-			process.nextTick(() => {
-				if (!this.transitionToState([connectivity_state_1.ConnectivityState.IDLE], connectivity_state_1.ConnectivityState.CONNECTING)) {
-					if (this.connectivityState === connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) this.continueConnecting = true;
-				}
-			});
-		}
-		/**
-		* Get the subchannel's current connectivity state.
-		*/
-		getConnectivityState() {
-			return this.connectivityState;
-		}
-		/**
-		* Add a listener function to be called whenever the subchannel's
-		* connectivity state changes.
-		* @param listener
-		*/
-		addConnectivityStateListener(listener) {
-			this.stateListeners.add(listener);
-		}
-		/**
-		* Remove a listener previously added with `addConnectivityStateListener`
-		* @param listener A reference to a function previously passed to
-		*     `addConnectivityStateListener`
-		*/
-		removeConnectivityStateListener(listener) {
-			this.stateListeners.delete(listener);
-		}
-		/**
-		* Reset the backoff timeout, and immediately start connecting if in backoff.
-		*/
-		resetBackoff() {
-			process.nextTick(() => {
-				this.backoffTimeout.reset();
-				this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.CONNECTING);
-			});
-		}
-		getAddress() {
-			return this.subchannelAddressString;
-		}
-		getChannelzRef() {
-			return this.channelzRef;
-		}
-		getRealSubchannel() {
-			return this;
-		}
-		realSubchannelEquals(other) {
-			return other.getRealSubchannel() === this;
-		}
-		throttleKeepalive(newKeepaliveTime) {
-			if (newKeepaliveTime > this.keepaliveTime) this.keepaliveTime = newKeepaliveTime;
-		}
-	};
-	exports.Subchannel = Subchannel;
-}));
-// node_modules/@grpc/grpc-js/build/src/resolver-dns.js
-var require_resolver_dns = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.DEFAULT_PORT = void 0;
-	exports.setup = setup;
-	var resolver_1 = require_resolver();
-	var dns = (/* @__PURE__ */ __require())("dns");
-	var util = (/* @__PURE__ */ __require())("util");
-	var service_config_1 = require_service_config();
-	var constants_1 = require_constants();
-	var metadata_1 = require_metadata();
-	var logging = require_logging();
-	var constants_2 = require_constants();
-	var uri_parser_1 = require_uri_parser();
-	var net_1 = (/* @__PURE__ */ __require())("net");
-	var backoff_timeout_1 = require_backoff_timeout();
-	var TRACER_NAME = "dns_resolver";
-	function trace(text) {
-		logging.trace(constants_2.LogVerbosity.DEBUG, TRACER_NAME, text);
-	}
-	/**
-	* The default TCP port to connect to if not explicitly specified in the target.
-	*/
-	exports.DEFAULT_PORT = 443;
-	var DEFAULT_MIN_TIME_BETWEEN_RESOLUTIONS_MS = 3e4;
-	var resolveTxtPromise = util.promisify(dns.resolveTxt);
-	var dnsLookupPromise = util.promisify(dns.lookup);
-	/**
-	* Merge any number of arrays into a single alternating array
-	* @param arrays
-	*/
-	function mergeArrays(...arrays) {
-		const result = [];
-		for (let i = 0; i < Math.max.apply(null, arrays.map((array) => array.length)); i++) for (const array of arrays) if (i < array.length) result.push(array[i]);
-		return result;
-	}
-	/**
-	* Resolver implementation that handles DNS names and IP addresses.
-	*/
-	var DnsResolver = class {
-		constructor(target, listener, channelOptions) {
-			var _a, _b, _c;
-			this.target = target;
-			this.listener = listener;
-			this.pendingLookupPromise = null;
-			this.pendingTxtPromise = null;
-			this.latestLookupResult = null;
-			this.latestServiceConfig = null;
-			this.latestServiceConfigError = null;
-			this.continueResolving = false;
-			this.isNextResolutionTimerRunning = false;
-			this.isServiceConfigEnabled = true;
-			this.returnedIpResult = false;
-			trace("Resolver constructed for target " + (0, uri_parser_1.uriToString)(target));
-			const hostPort = (0, uri_parser_1.splitHostPort)(target.path);
-			if (hostPort === null) {
-				this.ipResult = null;
-				this.dnsHostname = null;
-				this.port = null;
-			} else if ((0, net_1.isIPv4)(hostPort.host) || (0, net_1.isIPv6)(hostPort.host)) {
-				this.ipResult = [{
-					host: hostPort.host,
-					port: (_a = hostPort.port) !== null && _a !== void 0 ? _a : exports.DEFAULT_PORT
-				}];
-				this.dnsHostname = null;
-				this.port = null;
-			} else {
-				this.ipResult = null;
-				this.dnsHostname = hostPort.host;
-				this.port = (_b = hostPort.port) !== null && _b !== void 0 ? _b : exports.DEFAULT_PORT;
-			}
-			this.percentage = Math.random() * 100;
-			if (channelOptions["grpc.service_config_disable_resolution"] === 1) this.isServiceConfigEnabled = false;
-			this.defaultResolutionError = {
-				code: constants_1.Status.UNAVAILABLE,
-				details: `Name resolution failed for target ${(0, uri_parser_1.uriToString)(this.target)}`,
-				metadata: new metadata_1.Metadata()
-			};
-			const backoffOptions = {
-				initialDelay: channelOptions["grpc.initial_reconnect_backoff_ms"],
-				maxDelay: channelOptions["grpc.max_reconnect_backoff_ms"]
-			};
-			this.backoff = new backoff_timeout_1.BackoffTimeout(() => {
-				if (this.continueResolving) this.startResolutionWithBackoff();
-			}, backoffOptions);
-			this.backoff.unref();
-			this.minTimeBetweenResolutionsMs = (_c = channelOptions["grpc.dns_min_time_between_resolutions_ms"]) !== null && _c !== void 0 ? _c : DEFAULT_MIN_TIME_BETWEEN_RESOLUTIONS_MS;
-			this.nextResolutionTimer = setTimeout(() => {}, 0);
-			clearTimeout(this.nextResolutionTimer);
-		}
-		/**
-		* If the target is an IP address, just provide that address as a result.
-		* Otherwise, initiate A, AAAA, and TXT lookups
-		*/
-		startResolution() {
-			if (this.ipResult !== null) {
-				if (!this.returnedIpResult) {
-					trace("Returning IP address for target " + (0, uri_parser_1.uriToString)(this.target));
-					setImmediate(() => {
-						this.listener.onSuccessfulResolution(this.ipResult, null, null, null, {});
-					});
-					this.returnedIpResult = true;
-				}
-				this.backoff.stop();
-				this.backoff.reset();
-				this.stopNextResolutionTimer();
-				return;
-			}
-			if (this.dnsHostname === null) {
-				trace("Failed to parse DNS address " + (0, uri_parser_1.uriToString)(this.target));
-				setImmediate(() => {
-					this.listener.onError({
-						code: constants_1.Status.UNAVAILABLE,
-						details: `Failed to parse DNS address ${(0, uri_parser_1.uriToString)(this.target)}`,
-						metadata: new metadata_1.Metadata()
-					});
-				});
-				this.stopNextResolutionTimer();
-			} else {
-				if (this.pendingLookupPromise !== null) return;
-				trace("Looking up DNS hostname " + this.dnsHostname);
-				this.latestLookupResult = null;
-				const hostname = this.dnsHostname;
-				this.pendingLookupPromise = dnsLookupPromise(hostname, { all: true });
-				this.pendingLookupPromise.then((addressList) => {
-					if (this.pendingLookupPromise === null) return;
-					this.pendingLookupPromise = null;
-					this.backoff.reset();
-					this.backoff.stop();
-					const ip4Addresses = addressList.filter((addr) => addr.family === 4);
-					const ip6Addresses = addressList.filter((addr) => addr.family === 6);
-					this.latestLookupResult = mergeArrays(ip6Addresses, ip4Addresses).map((addr) => ({
-						host: addr.address,
-						port: +this.port
-					}));
-					const allAddressesString = "[" + this.latestLookupResult.map((addr) => addr.host + ":" + addr.port).join(",") + "]";
-					trace("Resolved addresses for target " + (0, uri_parser_1.uriToString)(this.target) + ": " + allAddressesString);
-					if (this.latestLookupResult.length === 0) {
-						this.listener.onError(this.defaultResolutionError);
-						return;
-					}
-					this.listener.onSuccessfulResolution(this.latestLookupResult, this.latestServiceConfig, this.latestServiceConfigError, null, {});
-				}, (err) => {
-					if (this.pendingLookupPromise === null) return;
-					trace("Resolution error for target " + (0, uri_parser_1.uriToString)(this.target) + ": " + err.message);
-					this.pendingLookupPromise = null;
-					this.stopNextResolutionTimer();
-					this.listener.onError(this.defaultResolutionError);
-				});
-				if (this.isServiceConfigEnabled && this.pendingTxtPromise === null) {
-					this.pendingTxtPromise = resolveTxtPromise(hostname);
-					this.pendingTxtPromise.then((txtRecord) => {
-						if (this.pendingTxtPromise === null) return;
-						this.pendingTxtPromise = null;
-						try {
-							this.latestServiceConfig = (0, service_config_1.extractAndSelectServiceConfig)(txtRecord, this.percentage);
-						} catch (err) {
-							this.latestServiceConfigError = {
-								code: constants_1.Status.UNAVAILABLE,
-								details: `Parsing service config failed with error ${err.message}`,
-								metadata: new metadata_1.Metadata()
-							};
-						}
-						if (this.latestLookupResult !== null) this.listener.onSuccessfulResolution(this.latestLookupResult, this.latestServiceConfig, this.latestServiceConfigError, null, {});
-					}, (err) => {});
-				}
-			}
-		}
-		startNextResolutionTimer() {
-			var _a, _b;
-			clearTimeout(this.nextResolutionTimer);
-			this.nextResolutionTimer = (_b = (_a = setTimeout(() => {
-				this.stopNextResolutionTimer();
-				if (this.continueResolving) this.startResolutionWithBackoff();
-			}, this.minTimeBetweenResolutionsMs)).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
-			this.isNextResolutionTimerRunning = true;
-		}
-		stopNextResolutionTimer() {
-			clearTimeout(this.nextResolutionTimer);
-			this.isNextResolutionTimerRunning = false;
-		}
-		startResolutionWithBackoff() {
-			if (this.pendingLookupPromise === null) {
-				this.continueResolving = false;
-				this.backoff.runOnce();
-				this.startNextResolutionTimer();
-				this.startResolution();
-			}
-		}
-		updateResolution() {
-			if (this.pendingLookupPromise === null) {
-				if (this.isNextResolutionTimerRunning || this.backoff.isRunning()) {
-					if (this.isNextResolutionTimerRunning) trace("resolution update delayed by \"min time between resolutions\" rate limit");
-					else trace("resolution update delayed by backoff timer until " + this.backoff.getEndTime().toISOString());
-					this.continueResolving = true;
-				} else this.startResolutionWithBackoff();
-			}
-		}
-		/**
-		* Reset the resolver to the same state it had when it was created. In-flight
-		* DNS requests cannot be cancelled, but they are discarded and their results
-		* will be ignored.
-		*/
-		destroy() {
-			this.continueResolving = false;
-			this.backoff.reset();
-			this.backoff.stop();
-			this.stopNextResolutionTimer();
-			this.pendingLookupPromise = null;
-			this.pendingTxtPromise = null;
-			this.latestLookupResult = null;
-			this.latestServiceConfig = null;
-			this.latestServiceConfigError = null;
-			this.returnedIpResult = false;
-		}
-		/**
-		* Get the default authority for the given target. For IP targets, that is
-		* the IP address. For DNS targets, it is the hostname.
-		* @param target
-		*/
-		static getDefaultAuthority(target) {
-			return target.path;
-		}
-	};
-	/**
-	* Set up the DNS resolver class by registering it as the handler for the
-	* "dns:" prefix and as the default resolver.
-	*/
-	function setup() {
-		(0, resolver_1.registerResolver)("dns", DnsResolver);
-		(0, resolver_1.registerDefaultScheme)("dns");
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/http_proxy.js
-var require_http_proxy = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.mapProxyName = mapProxyName;
-	exports.getProxiedConnection = getProxiedConnection;
-	var logging_1 = require_logging();
-	var constants_1 = require_constants();
-	var resolver_1 = require_resolver();
-	var http = (/* @__PURE__ */ __require())("http");
-	var tls = (/* @__PURE__ */ __require())("tls");
-	var logging = require_logging();
-	var subchannel_address_1 = require_subchannel_address();
-	var uri_parser_1 = require_uri_parser();
-	var url_1 = (/* @__PURE__ */ __require())("url");
-	var resolver_dns_1 = require_resolver_dns();
-	var TRACER_NAME = "proxy";
-	function trace(text) {
-		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
-	}
-	function getProxyInfo() {
-		let proxyEnv = "";
-		let envVar = "";
-		if (process.env.grpc_proxy) {
-			envVar = "grpc_proxy";
-			proxyEnv = process.env.grpc_proxy;
-		} else if (process.env.https_proxy) {
-			envVar = "https_proxy";
-			proxyEnv = process.env.https_proxy;
-		} else if (process.env.http_proxy) {
-			envVar = "http_proxy";
-			proxyEnv = process.env.http_proxy;
-		} else return {};
-		let proxyUrl;
-		try {
-			proxyUrl = new url_1.URL(proxyEnv);
-		} catch (e) {
-			(0, logging_1.log)(constants_1.LogVerbosity.ERROR, `cannot parse value of "${envVar}" env var`);
-			return {};
-		}
-		if (proxyUrl.protocol !== "http:") {
-			(0, logging_1.log)(constants_1.LogVerbosity.ERROR, `"${proxyUrl.protocol}" scheme not supported in proxy URI`);
-			return {};
-		}
-		let userCred = null;
-		if (proxyUrl.username) {
-			if (proxyUrl.password) {
-				(0, logging_1.log)(constants_1.LogVerbosity.INFO, "userinfo found in proxy URI");
-				userCred = `${proxyUrl.username}:${proxyUrl.password}`;
-			} else userCred = proxyUrl.username;
-		}
-		const hostname = proxyUrl.hostname;
-		let port = proxyUrl.port;
-		if (port === "") port = "80";
-		const result = { address: `${hostname}:${port}` };
-		if (userCred) result.creds = userCred;
-		trace("Proxy server " + result.address + " set by environment variable " + envVar);
-		return result;
-	}
-	function getNoProxyHostList() {
-		let noProxyStr = process.env.no_grpc_proxy;
-		let envVar = "no_grpc_proxy";
-		if (!noProxyStr) {
-			noProxyStr = process.env.no_proxy;
-			envVar = "no_proxy";
-		}
-		if (noProxyStr) {
-			trace("No proxy server list set by environment variable " + envVar);
-			return noProxyStr.split(",");
-		} else return [];
-	}
-	function mapProxyName(target, options) {
-		var _a;
-		const noProxyResult = {
-			target,
-			extraOptions: {}
-		};
-		if (((_a = options["grpc.enable_http_proxy"]) !== null && _a !== void 0 ? _a : 1) === 0) return noProxyResult;
-		if (target.scheme === "unix") return noProxyResult;
-		const proxyInfo = getProxyInfo();
-		if (!proxyInfo.address) return noProxyResult;
-		const hostPort = (0, uri_parser_1.splitHostPort)(target.path);
-		if (!hostPort) return noProxyResult;
-		const serverHost = hostPort.host;
-		for (const host of getNoProxyHostList()) if (host === serverHost) {
-			trace("Not using proxy for target in no_proxy list: " + (0, uri_parser_1.uriToString)(target));
-			return noProxyResult;
-		}
-		const extraOptions = { "grpc.http_connect_target": (0, uri_parser_1.uriToString)(target) };
-		if (proxyInfo.creds) extraOptions["grpc.http_connect_creds"] = proxyInfo.creds;
-		return {
-			target: {
-				scheme: "dns",
-				path: proxyInfo.address
-			},
-			extraOptions
-		};
-	}
-	function getProxiedConnection(address, channelOptions, connectionOptions) {
-		var _a;
-		if (!("grpc.http_connect_target" in channelOptions)) return Promise.resolve({});
-		const realTarget = channelOptions["grpc.http_connect_target"];
-		const parsedTarget = (0, uri_parser_1.parseUri)(realTarget);
-		if (parsedTarget === null) return Promise.resolve({});
-		const splitHostPost = (0, uri_parser_1.splitHostPort)(parsedTarget.path);
-		if (splitHostPost === null) return Promise.resolve({});
-		const hostPort = `${splitHostPost.host}:${(_a = splitHostPost.port) !== null && _a !== void 0 ? _a : resolver_dns_1.DEFAULT_PORT}`;
-		const options = {
-			method: "CONNECT",
-			path: hostPort
-		};
-		const headers = { Host: hostPort };
-		if ((0, subchannel_address_1.isTcpSubchannelAddress)(address)) {
-			options.host = address.host;
-			options.port = address.port;
-		} else options.socketPath = address.path;
-		if ("grpc.http_connect_creds" in channelOptions) headers["Proxy-Authorization"] = "Basic " + Buffer.from(channelOptions["grpc.http_connect_creds"]).toString("base64");
-		options.headers = headers;
-		const proxyAddressString = (0, subchannel_address_1.subchannelAddressToString)(address);
-		trace("Using proxy " + proxyAddressString + " to connect to " + options.path);
-		return new Promise((resolve, reject) => {
-			const request = http.request(options);
-			request.once("connect", (res, socket, head) => {
-				var _a;
-				request.removeAllListeners();
-				socket.removeAllListeners();
-				if (res.statusCode === 200) {
-					trace("Successfully connected to " + options.path + " through proxy " + proxyAddressString);
-					if ("secureContext" in connectionOptions) {
-						const targetPath = (0, resolver_1.getDefaultAuthority)(parsedTarget);
-						const hostPort = (0, uri_parser_1.splitHostPort)(targetPath);
-						const remoteHost = (_a = hostPort === null || hostPort === void 0 ? void 0 : hostPort.host) !== null && _a !== void 0 ? _a : targetPath;
-						const cts = tls.connect(Object.assign({
-							host: remoteHost,
-							servername: remoteHost,
-							socket
-						}, connectionOptions), () => {
-							trace("Successfully established a TLS connection to " + options.path + " through proxy " + proxyAddressString);
-							resolve({
-								socket: cts,
-								realTarget: parsedTarget
-							});
-						});
-						cts.on("error", (error) => {
-							trace("Failed to establish a TLS connection to " + options.path + " through proxy " + proxyAddressString + " with error " + error.message);
-							reject();
-						});
-					} else {
-						trace("Successfully established a plaintext connection to " + options.path + " through proxy " + proxyAddressString);
-						resolve({
-							socket,
-							realTarget: parsedTarget
-						});
-					}
-				} else {
-					(0, logging_1.log)(constants_1.LogVerbosity.ERROR, "Failed to connect to " + options.path + " through proxy " + proxyAddressString + " with status " + res.statusCode);
-					reject();
-				}
-			});
-			request.once("error", (err) => {
-				request.removeAllListeners();
-				(0, logging_1.log)(constants_1.LogVerbosity.ERROR, "Failed to connect to proxy " + proxyAddressString + " with error " + err.message);
-				reject();
-			});
-			request.end();
-		});
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/stream-decoder.js
-var require_stream_decoder = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.StreamDecoder = void 0;
-	var ReadState;
-	(function(ReadState) {
-		ReadState[ReadState["NO_DATA"] = 0] = "NO_DATA";
-		ReadState[ReadState["READING_SIZE"] = 1] = "READING_SIZE";
-		ReadState[ReadState["READING_MESSAGE"] = 2] = "READING_MESSAGE";
-	})(ReadState || (ReadState = {}));
-	var StreamDecoder = class {
-		constructor(maxReadMessageLength) {
-			this.maxReadMessageLength = maxReadMessageLength;
-			this.readState = ReadState.NO_DATA;
-			this.readCompressFlag = Buffer.alloc(1);
-			this.readPartialSize = Buffer.alloc(4);
-			this.readSizeRemaining = 4;
-			this.readMessageSize = 0;
-			this.readPartialMessage = [];
-			this.readMessageRemaining = 0;
-		}
-		write(data) {
-			let readHead = 0;
-			let toRead;
-			const result = [];
-			while (readHead < data.length) switch (this.readState) {
-				case ReadState.NO_DATA:
-					this.readCompressFlag = data.slice(readHead, readHead + 1);
-					readHead += 1;
-					this.readState = ReadState.READING_SIZE;
-					this.readPartialSize.fill(0);
-					this.readSizeRemaining = 4;
-					this.readMessageSize = 0;
-					this.readMessageRemaining = 0;
-					this.readPartialMessage = [];
-					break;
-				case ReadState.READING_SIZE:
-					toRead = Math.min(data.length - readHead, this.readSizeRemaining);
-					data.copy(this.readPartialSize, 4 - this.readSizeRemaining, readHead, readHead + toRead);
-					this.readSizeRemaining -= toRead;
-					readHead += toRead;
-					if (this.readSizeRemaining === 0) {
-						this.readMessageSize = this.readPartialSize.readUInt32BE(0);
-						if (this.maxReadMessageLength !== -1 && this.readMessageSize > this.maxReadMessageLength) throw new Error(`Received message larger than max (${this.readMessageSize} vs ${this.maxReadMessageLength})`);
-						this.readMessageRemaining = this.readMessageSize;
-						if (this.readMessageRemaining > 0) this.readState = ReadState.READING_MESSAGE;
-						else {
-							const message = Buffer.concat([this.readCompressFlag, this.readPartialSize], 5);
-							this.readState = ReadState.NO_DATA;
-							result.push(message);
-						}
-					}
-					break;
-				case ReadState.READING_MESSAGE:
-					toRead = Math.min(data.length - readHead, this.readMessageRemaining);
-					this.readPartialMessage.push(data.slice(readHead, readHead + toRead));
-					this.readMessageRemaining -= toRead;
-					readHead += toRead;
-					if (this.readMessageRemaining === 0) {
-						const framedMessageBuffers = [this.readCompressFlag, this.readPartialSize].concat(this.readPartialMessage);
-						const framedMessage = Buffer.concat(framedMessageBuffers, this.readMessageSize + 5);
-						this.readState = ReadState.NO_DATA;
-						result.push(framedMessage);
-					}
-					break;
-				default: throw new Error("Unexpected read state");
-			}
-			return result;
-		}
-	};
-	exports.StreamDecoder = StreamDecoder;
-}));
-// node_modules/@grpc/grpc-js/build/src/subchannel-call.js
-var require_subchannel_call = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.Http2SubchannelCall = void 0;
-	var http2 = (/* @__PURE__ */ __require())("http2");
-	var os = (/* @__PURE__ */ __require())("os");
-	var constants_1 = require_constants();
-	var metadata_1 = require_metadata();
-	var stream_decoder_1 = require_stream_decoder();
-	var logging = require_logging();
-	var constants_2 = require_constants();
-	var TRACER_NAME = "subchannel_call";
-	/**
-	* Should do approximately the same thing as util.getSystemErrorName but the
-	* TypeScript types don't have that function for some reason so I just made my
-	* own.
-	* @param errno
-	*/
-	function getSystemErrorName(errno) {
-		for (const [name, num] of Object.entries(os.constants.errno)) if (num === errno) return name;
-		return "Unknown system error " + errno;
-	}
-	var Http2SubchannelCall = class {
-		constructor(http2Stream, callEventTracker, listener, transport, callId) {
-			var _a;
-			this.http2Stream = http2Stream;
-			this.callEventTracker = callEventTracker;
-			this.listener = listener;
-			this.transport = transport;
-			this.callId = callId;
-			this.isReadFilterPending = false;
-			this.isPushPending = false;
-			this.canPush = false;
-			/**
-			* Indicates that an 'end' event has come from the http2 stream, so there
-			* will be no more data events.
-			*/
-			this.readsClosed = false;
-			this.statusOutput = false;
-			this.unpushedReadMessages = [];
-			this.mappedStatusCode = constants_1.Status.UNKNOWN;
-			this.finalStatus = null;
-			this.internalError = null;
-			const maxReceiveMessageLength = (_a = transport.getOptions()["grpc.max_receive_message_length"]) !== null && _a !== void 0 ? _a : constants_1.DEFAULT_MAX_RECEIVE_MESSAGE_LENGTH;
-			this.decoder = new stream_decoder_1.StreamDecoder(maxReceiveMessageLength);
-			http2Stream.on("response", (headers, flags) => {
-				let headersString = "";
-				for (const header of Object.keys(headers)) headersString += "		" + header + ": " + headers[header] + "\n";
-				this.trace("Received server headers:\n" + headersString);
-				switch (headers[":status"]) {
-					case 400:
-						this.mappedStatusCode = constants_1.Status.INTERNAL;
-						break;
-					case 401:
-						this.mappedStatusCode = constants_1.Status.UNAUTHENTICATED;
-						break;
-					case 403:
-						this.mappedStatusCode = constants_1.Status.PERMISSION_DENIED;
-						break;
-					case 404:
-						this.mappedStatusCode = constants_1.Status.UNIMPLEMENTED;
-						break;
-					case 429:
-					case 502:
-					case 503:
-					case 504:
-						this.mappedStatusCode = constants_1.Status.UNAVAILABLE;
-						break;
-					default: this.mappedStatusCode = constants_1.Status.UNKNOWN;
-				}
-				if (flags & http2.constants.NGHTTP2_FLAG_END_STREAM) this.handleTrailers(headers);
-				else {
-					let metadata;
-					try {
-						metadata = metadata_1.Metadata.fromHttp2Headers(headers);
-					} catch (error) {
-						this.endCall({
-							code: constants_1.Status.UNKNOWN,
-							details: error.message,
-							metadata: new metadata_1.Metadata()
-						});
-						return;
-					}
-					this.listener.onReceiveMetadata(metadata);
-				}
-			});
-			http2Stream.on("trailers", (headers) => {
-				this.handleTrailers(headers);
-			});
-			http2Stream.on("data", (data) => {
-				if (this.statusOutput) return;
-				this.trace("receive HTTP/2 data frame of length " + data.length);
-				let messages;
-				try {
-					messages = this.decoder.write(data);
-				} catch (e) {
-					this.cancelWithStatus(constants_1.Status.RESOURCE_EXHAUSTED, e.message);
-					return;
-				}
-				for (const message of messages) {
-					this.trace("parsed message of length " + message.length);
-					this.callEventTracker.addMessageReceived();
-					this.tryPush(message);
-				}
-			});
-			http2Stream.on("end", () => {
-				this.readsClosed = true;
-				this.maybeOutputStatus();
-			});
-			http2Stream.on("close", () => {
-				process.nextTick(() => {
-					var _a;
-					this.trace("HTTP/2 stream closed with code " + http2Stream.rstCode);
-					if (((_a = this.finalStatus) === null || _a === void 0 ? void 0 : _a.code) === constants_1.Status.OK) return;
-					let code;
-					let details = "";
-					switch (http2Stream.rstCode) {
-						case http2.constants.NGHTTP2_NO_ERROR:
-							if (this.finalStatus !== null) return;
-							code = constants_1.Status.INTERNAL;
-							details = `Received RST_STREAM with code ${http2Stream.rstCode}`;
-							break;
-						case http2.constants.NGHTTP2_REFUSED_STREAM:
-							code = constants_1.Status.UNAVAILABLE;
-							details = "Stream refused by server";
-							break;
-						case http2.constants.NGHTTP2_CANCEL:
-							code = constants_1.Status.CANCELLED;
-							details = "Call cancelled";
-							break;
-						case http2.constants.NGHTTP2_ENHANCE_YOUR_CALM:
-							code = constants_1.Status.RESOURCE_EXHAUSTED;
-							details = "Bandwidth exhausted or memory limit exceeded";
-							break;
-						case http2.constants.NGHTTP2_INADEQUATE_SECURITY:
-							code = constants_1.Status.PERMISSION_DENIED;
-							details = "Protocol not secure enough";
-							break;
-						case http2.constants.NGHTTP2_INTERNAL_ERROR:
-							code = constants_1.Status.INTERNAL;
-							if (this.internalError === null) details = `Received RST_STREAM with code ${http2Stream.rstCode} (Internal server error)`;
-							else if (this.internalError.code === "ECONNRESET" || this.internalError.code === "ETIMEDOUT") {
-								code = constants_1.Status.UNAVAILABLE;
-								details = this.internalError.message;
-							} else details = `Received RST_STREAM with code ${http2Stream.rstCode} triggered by internal client error: ${this.internalError.message}`;
-							break;
-						default:
-							code = constants_1.Status.INTERNAL;
-							details = `Received RST_STREAM with code ${http2Stream.rstCode}`;
-					}
-					this.endCall({
-						code,
-						details,
-						metadata: new metadata_1.Metadata(),
-						rstCode: http2Stream.rstCode
-					});
-				});
-			});
-			http2Stream.on("error", (err) => {
-				if (err.code !== "ERR_HTTP2_STREAM_ERROR") {
-					this.trace("Node error event: message=" + err.message + " code=" + err.code + " errno=" + getSystemErrorName(err.errno) + " syscall=" + err.syscall);
-					this.internalError = err;
-				}
-				this.callEventTracker.onStreamEnd(false);
-			});
-		}
-		onDisconnect() {
-			this.endCall({
-				code: constants_1.Status.UNAVAILABLE,
-				details: "Connection dropped",
-				metadata: new metadata_1.Metadata()
-			});
-		}
-		outputStatus() {
-			if (!this.statusOutput) {
-				this.statusOutput = true;
-				this.trace("ended with status: code=" + this.finalStatus.code + " details=\"" + this.finalStatus.details + "\"");
-				this.callEventTracker.onCallEnd(this.finalStatus);
-				process.nextTick(() => {
-					this.listener.onReceiveStatus(this.finalStatus);
-				});
-				this.http2Stream.resume();
-			}
-		}
-		trace(text) {
-			logging.trace(constants_2.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callId + "] " + text);
-		}
-		/**
-		* On first call, emits a 'status' event with the given StatusObject.
-		* Subsequent calls are no-ops.
-		* @param status The status of the call.
-		*/
-		endCall(status) {
-			if (this.finalStatus === null || this.finalStatus.code === constants_1.Status.OK) {
-				this.finalStatus = status;
-				this.maybeOutputStatus();
-			}
-			this.destroyHttp2Stream();
-		}
-		maybeOutputStatus() {
-			if (this.finalStatus !== null) {
-				if (this.finalStatus.code !== constants_1.Status.OK || this.readsClosed && this.unpushedReadMessages.length === 0 && !this.isReadFilterPending && !this.isPushPending) this.outputStatus();
-			}
-		}
-		push(message) {
-			this.trace("pushing to reader message of length " + (message instanceof Buffer ? message.length : null));
-			this.canPush = false;
-			this.isPushPending = true;
-			process.nextTick(() => {
-				this.isPushPending = false;
-				if (this.statusOutput) return;
-				this.listener.onReceiveMessage(message);
-				this.maybeOutputStatus();
-			});
-		}
-		tryPush(messageBytes) {
-			if (this.canPush) {
-				this.http2Stream.pause();
-				this.push(messageBytes);
-			} else {
-				this.trace("unpushedReadMessages.push message of length " + messageBytes.length);
-				this.unpushedReadMessages.push(messageBytes);
-			}
-		}
-		handleTrailers(headers) {
-			this.callEventTracker.onStreamEnd(true);
-			let headersString = "";
-			for (const header of Object.keys(headers)) headersString += "		" + header + ": " + headers[header] + "\n";
-			this.trace("Received server trailers:\n" + headersString);
-			let metadata;
-			try {
-				metadata = metadata_1.Metadata.fromHttp2Headers(headers);
-			} catch (e) {
-				metadata = new metadata_1.Metadata();
-			}
-			const metadataMap = metadata.getMap();
-			let code = this.mappedStatusCode;
-			if (code === constants_1.Status.UNKNOWN && typeof metadataMap["grpc-status"] === "string") {
-				const receivedStatus = Number(metadataMap["grpc-status"]);
-				if (receivedStatus in constants_1.Status) {
-					code = receivedStatus;
-					this.trace("received status code " + receivedStatus + " from server");
-				}
-				metadata.remove("grpc-status");
-			}
-			let details = "";
-			if (typeof metadataMap["grpc-message"] === "string") {
-				try {
-					details = decodeURI(metadataMap["grpc-message"]);
-				} catch (e) {
-					details = metadataMap["grpc-message"];
-				}
-				metadata.remove("grpc-message");
-				this.trace("received status details string \"" + details + "\" from server");
-			}
-			const status = {
-				code,
-				details,
-				metadata
-			};
-			this.endCall(status);
-		}
-		destroyHttp2Stream() {
-			var _a;
-			if (!this.http2Stream.destroyed) {
-				let code;
-				if (((_a = this.finalStatus) === null || _a === void 0 ? void 0 : _a.code) === constants_1.Status.OK) code = http2.constants.NGHTTP2_NO_ERROR;
-				else code = http2.constants.NGHTTP2_CANCEL;
-				this.trace("close http2 stream with code " + code);
-				this.http2Stream.close(code);
-			}
-		}
-		cancelWithStatus(status, details) {
-			this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
-			this.endCall({
-				code: status,
-				details,
-				metadata: new metadata_1.Metadata()
-			});
-		}
-		getStatus() {
-			return this.finalStatus;
-		}
-		getPeer() {
-			return this.transport.getPeerName();
-		}
-		getCallNumber() {
-			return this.callId;
-		}
-		startRead() {
-			if (this.finalStatus !== null && this.finalStatus.code !== constants_1.Status.OK) {
-				this.readsClosed = true;
-				this.maybeOutputStatus();
-				return;
-			}
-			this.canPush = true;
-			if (this.unpushedReadMessages.length > 0) {
-				const nextMessage = this.unpushedReadMessages.shift();
-				this.push(nextMessage);
-				return;
-			}
-			this.http2Stream.resume();
-		}
-		sendMessageWithContext(context, message) {
-			this.trace("write() called with message of length " + message.length);
-			const cb = (error) => {
-				process.nextTick(() => {
-					var _a;
-					let code = constants_1.Status.UNAVAILABLE;
-					if ((error === null || error === void 0 ? void 0 : error.code) === "ERR_STREAM_WRITE_AFTER_END") code = constants_1.Status.INTERNAL;
-					if (error) this.cancelWithStatus(code, `Write error: ${error.message}`);
-					(_a = context.callback) === null || _a === void 0 || _a.call(context);
-				});
-			};
-			this.trace("sending data chunk of length " + message.length);
-			this.callEventTracker.addMessageSent();
-			try {
-				this.http2Stream.write(message, cb);
-			} catch (error) {
-				this.endCall({
-					code: constants_1.Status.UNAVAILABLE,
-					details: `Write failed with error ${error.message}`,
-					metadata: new metadata_1.Metadata()
-				});
-			}
-		}
-		halfClose() {
-			this.trace("end() called");
-			this.trace("calling end() on HTTP/2 stream");
-			this.http2Stream.end();
-		}
-	};
-	exports.Http2SubchannelCall = Http2SubchannelCall;
-}));
 // node_modules/@grpc/grpc-js/build/src/call-number.js
 var require_call_number = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
@@ -15785,589 +16008,6 @@ var require_call_number = /* @__PURE__ */ __commonJSMin(((exports) => {
 	function getNextCallNumber() {
 		return nextCallNumber++;
 	}
-}));
-// node_modules/@grpc/grpc-js/build/src/transport.js
-var require_transport = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.Http2SubchannelConnector = void 0;
-	var http2 = (/* @__PURE__ */ __require())("http2");
-	var tls_1 = (/* @__PURE__ */ __require())("tls");
-	var channelz_1 = require_channelz();
-	var constants_1 = require_constants();
-	var http_proxy_1 = require_http_proxy();
-	var logging = require_logging();
-	var resolver_1 = require_resolver();
-	var subchannel_address_1 = require_subchannel_address();
-	var uri_parser_1 = require_uri_parser();
-	var net = (/* @__PURE__ */ __require())("net");
-	var subchannel_call_1 = require_subchannel_call();
-	var call_number_1 = require_call_number();
-	var TRACER_NAME = "transport";
-	var FLOW_CONTROL_TRACER_NAME = "transport_flowctrl";
-	var clientVersion = (init_package(), __toCommonJS(package_exports).default).version;
-	var { HTTP2_HEADER_AUTHORITY, HTTP2_HEADER_CONTENT_TYPE, HTTP2_HEADER_METHOD, HTTP2_HEADER_PATH, HTTP2_HEADER_TE, HTTP2_HEADER_USER_AGENT } = http2.constants;
-	var KEEPALIVE_TIMEOUT_MS = 2e4;
-	var tooManyPingsData = Buffer.from("too_many_pings", "ascii");
-	var Http2Transport = class {
-		constructor(session, subchannelAddress, options, remoteName) {
-			this.session = session;
-			this.options = options;
-			this.remoteName = remoteName;
-			/**
-			* The amount of time in between sending pings
-			*/
-			this.keepaliveTimeMs = -1;
-			/**
-			* The amount of time to wait for an acknowledgement after sending a ping
-			*/
-			this.keepaliveTimeoutMs = KEEPALIVE_TIMEOUT_MS;
-			/**
-			* Timer reference for timeout that indicates when to send the next ping
-			*/
-			this.keepaliveTimerId = null;
-			/**
-			* Indicates that the keepalive timer ran out while there were no active
-			* calls, and a ping should be sent the next time a call starts.
-			*/
-			this.pendingSendKeepalivePing = false;
-			/**
-			* Timer reference tracking when the most recent ping will be considered lost
-			*/
-			this.keepaliveTimeoutId = null;
-			/**
-			* Indicates whether keepalive pings should be sent without any active calls
-			*/
-			this.keepaliveWithoutCalls = false;
-			this.activeCalls = /* @__PURE__ */ new Set();
-			this.disconnectListeners = [];
-			this.disconnectHandled = false;
-			this.channelzEnabled = true;
-			this.streamTracker = new channelz_1.ChannelzCallTracker();
-			this.keepalivesSent = 0;
-			this.messagesSent = 0;
-			this.messagesReceived = 0;
-			this.lastMessageSentTimestamp = null;
-			this.lastMessageReceivedTimestamp = null;
-			this.subchannelAddressString = (0, subchannel_address_1.subchannelAddressToString)(subchannelAddress);
-			if (options["grpc.enable_channelz"] === 0) this.channelzEnabled = false;
-			this.channelzRef = (0, channelz_1.registerChannelzSocket)(this.subchannelAddressString, () => this.getChannelzInfo(), this.channelzEnabled);
-			this.userAgent = [
-				options["grpc.primary_user_agent"],
-				`grpc-node-js/${clientVersion}`,
-				options["grpc.secondary_user_agent"]
-			].filter((e) => e).join(" ");
-			if ("grpc.keepalive_time_ms" in options) this.keepaliveTimeMs = options["grpc.keepalive_time_ms"];
-			if ("grpc.keepalive_timeout_ms" in options) this.keepaliveTimeoutMs = options["grpc.keepalive_timeout_ms"];
-			if ("grpc.keepalive_permit_without_calls" in options) this.keepaliveWithoutCalls = options["grpc.keepalive_permit_without_calls"] === 1;
-			else this.keepaliveWithoutCalls = false;
-			session.once("close", () => {
-				this.trace("session closed");
-				this.stopKeepalivePings();
-				this.handleDisconnect();
-			});
-			session.once("goaway", (errorCode, lastStreamID, opaqueData) => {
-				let tooManyPings = false;
-				if (errorCode === http2.constants.NGHTTP2_ENHANCE_YOUR_CALM && opaqueData && opaqueData.equals(tooManyPingsData)) tooManyPings = true;
-				this.trace("connection closed by GOAWAY with code " + errorCode + " and data " + (opaqueData === null || opaqueData === void 0 ? void 0 : opaqueData.toString()));
-				this.reportDisconnectToOwner(tooManyPings);
-			});
-			session.once("error", (error) => {
-				this.trace("connection closed with error " + error.message);
-			});
-			if (logging.isTracerEnabled(TRACER_NAME)) {
-				session.on("remoteSettings", (settings) => {
-					this.trace("new settings received" + (this.session !== session ? " on the old connection" : "") + ": " + JSON.stringify(settings));
-				});
-				session.on("localSettings", (settings) => {
-					this.trace("local settings acknowledged by remote" + (this.session !== session ? " on the old connection" : "") + ": " + JSON.stringify(settings));
-				});
-			}
-			if (this.keepaliveWithoutCalls) this.maybeStartKeepalivePingTimer();
-		}
-		getChannelzInfo() {
-			var _a, _b, _c;
-			const sessionSocket = this.session.socket;
-			const remoteAddress = sessionSocket.remoteAddress ? (0, subchannel_address_1.stringToSubchannelAddress)(sessionSocket.remoteAddress, sessionSocket.remotePort) : null;
-			const localAddress = sessionSocket.localAddress ? (0, subchannel_address_1.stringToSubchannelAddress)(sessionSocket.localAddress, sessionSocket.localPort) : null;
-			let tlsInfo;
-			if (this.session.encrypted) {
-				const tlsSocket = sessionSocket;
-				const cipherInfo = tlsSocket.getCipher();
-				const certificate = tlsSocket.getCertificate();
-				const peerCertificate = tlsSocket.getPeerCertificate();
-				tlsInfo = {
-					cipherSuiteStandardName: (_a = cipherInfo.standardName) !== null && _a !== void 0 ? _a : null,
-					cipherSuiteOtherName: cipherInfo.standardName ? null : cipherInfo.name,
-					localCertificate: certificate && "raw" in certificate ? certificate.raw : null,
-					remoteCertificate: peerCertificate && "raw" in peerCertificate ? peerCertificate.raw : null
-				};
-			} else tlsInfo = null;
-			return {
-				remoteAddress,
-				localAddress,
-				security: tlsInfo,
-				remoteName: this.remoteName,
-				streamsStarted: this.streamTracker.callsStarted,
-				streamsSucceeded: this.streamTracker.callsSucceeded,
-				streamsFailed: this.streamTracker.callsFailed,
-				messagesSent: this.messagesSent,
-				messagesReceived: this.messagesReceived,
-				keepAlivesSent: this.keepalivesSent,
-				lastLocalStreamCreatedTimestamp: this.streamTracker.lastCallStartedTimestamp,
-				lastRemoteStreamCreatedTimestamp: null,
-				lastMessageSentTimestamp: this.lastMessageSentTimestamp,
-				lastMessageReceivedTimestamp: this.lastMessageReceivedTimestamp,
-				localFlowControlWindow: (_b = this.session.state.localWindowSize) !== null && _b !== void 0 ? _b : null,
-				remoteFlowControlWindow: (_c = this.session.state.remoteWindowSize) !== null && _c !== void 0 ? _c : null
-			};
-		}
-		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		keepaliveTrace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, "keepalive", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		flowControlTrace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, FLOW_CONTROL_TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		internalsTrace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, "transport_internals", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
-		}
-		/**
-		* Indicate to the owner of this object that this transport should no longer
-		* be used. That happens if the connection drops, or if the server sends a
-		* GOAWAY.
-		* @param tooManyPings If true, this was triggered by a GOAWAY with data
-		* indicating that the session was closed becaues the client sent too many
-		* pings.
-		* @returns
-		*/
-		reportDisconnectToOwner(tooManyPings) {
-			if (this.disconnectHandled) return;
-			this.disconnectHandled = true;
-			this.disconnectListeners.forEach((listener) => listener(tooManyPings));
-		}
-		/**
-		* Handle connection drops, but not GOAWAYs.
-		*/
-		handleDisconnect() {
-			this.reportDisconnectToOwner(false);
-			setImmediate(() => {
-				for (const call of this.activeCalls) call.onDisconnect();
-			});
-		}
-		addDisconnectListener(listener) {
-			this.disconnectListeners.push(listener);
-		}
-		clearKeepaliveTimer() {
-			if (!this.keepaliveTimerId) return;
-			clearTimeout(this.keepaliveTimerId);
-			this.keepaliveTimerId = null;
-		}
-		clearKeepaliveTimeout() {
-			if (!this.keepaliveTimeoutId) return;
-			clearTimeout(this.keepaliveTimeoutId);
-			this.keepaliveTimeoutId = null;
-		}
-		canSendPing() {
-			return this.keepaliveTimeMs > 0 && (this.keepaliveWithoutCalls || this.activeCalls.size > 0);
-		}
-		maybeSendPing() {
-			var _a, _b;
-			this.clearKeepaliveTimer();
-			if (!this.canSendPing()) {
-				this.pendingSendKeepalivePing = true;
-				return;
-			}
-			if (this.channelzEnabled) this.keepalivesSent += 1;
-			this.keepaliveTrace("Sending ping with timeout " + this.keepaliveTimeoutMs + "ms");
-			if (!this.keepaliveTimeoutId) {
-				this.keepaliveTimeoutId = setTimeout(() => {
-					this.keepaliveTrace("Ping timeout passed without response");
-					this.handleDisconnect();
-				}, this.keepaliveTimeoutMs);
-				(_b = (_a = this.keepaliveTimeoutId).unref) === null || _b === void 0 || _b.call(_a);
-			}
-			try {
-				this.session.ping((err, duration, payload) => {
-					if (err) {
-						this.keepaliveTrace("Ping failed with error " + err.message);
-						this.handleDisconnect();
-					}
-					this.keepaliveTrace("Received ping response");
-					this.clearKeepaliveTimeout();
-					this.maybeStartKeepalivePingTimer();
-				});
-			} catch (e) {
-				this.handleDisconnect();
-			}
-		}
-		/**
-		* Starts the keepalive ping timer if appropriate. If the timer already ran
-		* out while there were no active requests, instead send a ping immediately.
-		* If the ping timer is already running or a ping is currently in flight,
-		* instead do nothing and wait for them to resolve.
-		*/
-		maybeStartKeepalivePingTimer() {
-			var _a, _b;
-			if (!this.canSendPing()) return;
-			if (this.pendingSendKeepalivePing) {
-				this.pendingSendKeepalivePing = false;
-				this.maybeSendPing();
-			} else if (!this.keepaliveTimerId && !this.keepaliveTimeoutId) {
-				this.keepaliveTrace("Starting keepalive timer for " + this.keepaliveTimeMs + "ms");
-				this.keepaliveTimerId = (_b = (_a = setTimeout(() => {
-					this.maybeSendPing();
-				}, this.keepaliveTimeMs)).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
-			}
-		}
-		stopKeepalivePings() {
-			if (this.keepaliveTimerId) {
-				clearTimeout(this.keepaliveTimerId);
-				this.keepaliveTimerId = null;
-			}
-			this.clearKeepaliveTimeout();
-		}
-		removeActiveCall(call) {
-			this.activeCalls.delete(call);
-			if (this.activeCalls.size === 0) this.session.unref();
-		}
-		addActiveCall(call) {
-			this.activeCalls.add(call);
-			if (this.activeCalls.size === 1) {
-				this.session.ref();
-				if (!this.keepaliveWithoutCalls) this.maybeStartKeepalivePingTimer();
-			}
-		}
-		createCall(metadata, host, method, listener, subchannelCallStatsTracker) {
-			const headers = metadata.toHttp2Headers();
-			headers[HTTP2_HEADER_AUTHORITY] = host;
-			headers[HTTP2_HEADER_USER_AGENT] = this.userAgent;
-			headers[HTTP2_HEADER_CONTENT_TYPE] = "application/grpc";
-			headers[HTTP2_HEADER_METHOD] = "POST";
-			headers[HTTP2_HEADER_PATH] = method;
-			headers[HTTP2_HEADER_TE] = "trailers";
-			let http2Stream;
-			try {
-				http2Stream = this.session.request(headers);
-			} catch (e) {
-				this.handleDisconnect();
-				throw e;
-			}
-			this.flowControlTrace("local window size: " + this.session.state.localWindowSize + " remote window size: " + this.session.state.remoteWindowSize);
-			this.internalsTrace("session.closed=" + this.session.closed + " session.destroyed=" + this.session.destroyed + " session.socket.destroyed=" + this.session.socket.destroyed);
-			let eventTracker;
-			let call;
-			if (this.channelzEnabled) {
-				this.streamTracker.addCallStarted();
-				eventTracker = {
-					addMessageSent: () => {
-						var _a;
-						this.messagesSent += 1;
-						this.lastMessageSentTimestamp = /* @__PURE__ */ new Date();
-						(_a = subchannelCallStatsTracker.addMessageSent) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
-					},
-					addMessageReceived: () => {
-						var _a;
-						this.messagesReceived += 1;
-						this.lastMessageReceivedTimestamp = /* @__PURE__ */ new Date();
-						(_a = subchannelCallStatsTracker.addMessageReceived) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
-					},
-					onCallEnd: (status) => {
-						var _a;
-						(_a = subchannelCallStatsTracker.onCallEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, status);
-						this.removeActiveCall(call);
-					},
-					onStreamEnd: (success) => {
-						var _a;
-						if (success) this.streamTracker.addCallSucceeded();
-						else this.streamTracker.addCallFailed();
-						(_a = subchannelCallStatsTracker.onStreamEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, success);
-					}
-				};
-			} else eventTracker = {
-				addMessageSent: () => {
-					var _a;
-					(_a = subchannelCallStatsTracker.addMessageSent) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
-				},
-				addMessageReceived: () => {
-					var _a;
-					(_a = subchannelCallStatsTracker.addMessageReceived) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
-				},
-				onCallEnd: (status) => {
-					var _a;
-					(_a = subchannelCallStatsTracker.onCallEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, status);
-					this.removeActiveCall(call);
-				},
-				onStreamEnd: (success) => {
-					var _a;
-					(_a = subchannelCallStatsTracker.onStreamEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, success);
-				}
-			};
-			call = new subchannel_call_1.Http2SubchannelCall(http2Stream, eventTracker, listener, this, (0, call_number_1.getNextCallNumber)());
-			this.addActiveCall(call);
-			return call;
-		}
-		getChannelzRef() {
-			return this.channelzRef;
-		}
-		getPeerName() {
-			return this.subchannelAddressString;
-		}
-		getOptions() {
-			return this.options;
-		}
-		shutdown() {
-			this.session.close();
-			(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
-		}
-	};
-	var Http2SubchannelConnector = class {
-		constructor(channelTarget) {
-			this.channelTarget = channelTarget;
-			this.session = null;
-			this.isShutdown = false;
-		}
-		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, (0, uri_parser_1.uriToString)(this.channelTarget) + " " + text);
-		}
-		createSession(address, credentials, options, proxyConnectionResult) {
-			if (this.isShutdown) return Promise.reject();
-			return new Promise((resolve, reject) => {
-				var _a, _b, _c;
-				let remoteName;
-				if (proxyConnectionResult.realTarget) {
-					remoteName = (0, uri_parser_1.uriToString)(proxyConnectionResult.realTarget);
-					this.trace("creating HTTP/2 session through proxy to " + (0, uri_parser_1.uriToString)(proxyConnectionResult.realTarget));
-				} else {
-					remoteName = null;
-					this.trace("creating HTTP/2 session to " + (0, subchannel_address_1.subchannelAddressToString)(address));
-				}
-				const targetAuthority = (0, resolver_1.getDefaultAuthority)((_a = proxyConnectionResult.realTarget) !== null && _a !== void 0 ? _a : this.channelTarget);
-				let connectionOptions = credentials._getConnectionOptions() || {};
-				connectionOptions.maxSendHeaderBlockLength = Number.MAX_SAFE_INTEGER;
-				if ("grpc-node.max_session_memory" in options) connectionOptions.maxSessionMemory = options["grpc-node.max_session_memory"];
-				else connectionOptions.maxSessionMemory = Number.MAX_SAFE_INTEGER;
-				let addressScheme = "http://";
-				if ("secureContext" in connectionOptions) {
-					addressScheme = "https://";
-					if (options["grpc.ssl_target_name_override"]) {
-						const sslTargetNameOverride = options["grpc.ssl_target_name_override"];
-						connectionOptions.checkServerIdentity = (host, cert) => {
-							return (0, tls_1.checkServerIdentity)(sslTargetNameOverride, cert);
-						};
-						connectionOptions.servername = sslTargetNameOverride;
-					} else {
-						const authorityHostname = (_c = (_b = (0, uri_parser_1.splitHostPort)(targetAuthority)) === null || _b === void 0 ? void 0 : _b.host) !== null && _c !== void 0 ? _c : "localhost";
-						connectionOptions.servername = authorityHostname;
-					}
-					if (proxyConnectionResult.socket) connectionOptions.createConnection = (authority, option) => {
-						return proxyConnectionResult.socket;
-					};
-				} else connectionOptions.createConnection = (authority, option) => {
-					if (proxyConnectionResult.socket) return proxyConnectionResult.socket;
-					else return net.connect(address);
-				};
-				connectionOptions = Object.assign(Object.assign(Object.assign({}, connectionOptions), address), { enableTrace: options["grpc-node.tls_enable_trace"] === 1 });
-				const session = http2.connect(addressScheme + targetAuthority, connectionOptions);
-				this.session = session;
-				let errorMessage = "Failed to connect";
-				session.unref();
-				session.once("connect", () => {
-					session.removeAllListeners();
-					resolve(new Http2Transport(session, address, options, remoteName));
-					this.session = null;
-				});
-				session.once("close", () => {
-					this.session = null;
-					setImmediate(() => {
-						reject(`${errorMessage} (${(/* @__PURE__ */ new Date()).toISOString()})`);
-					});
-				});
-				session.once("error", (error) => {
-					errorMessage = error.message;
-					this.trace("connection failed with error " + errorMessage);
-				});
-			});
-		}
-		connect(address, credentials, options) {
-			var _a, _b;
-			if (this.isShutdown) return Promise.reject();
-			const connectionOptions = credentials._getConnectionOptions() || {};
-			if ("secureContext" in connectionOptions) {
-				connectionOptions.ALPNProtocols = ["h2"];
-				if (options["grpc.ssl_target_name_override"]) {
-					const sslTargetNameOverride = options["grpc.ssl_target_name_override"];
-					connectionOptions.checkServerIdentity = (host, cert) => {
-						return (0, tls_1.checkServerIdentity)(sslTargetNameOverride, cert);
-					};
-					connectionOptions.servername = sslTargetNameOverride;
-				} else if ("grpc.http_connect_target" in options) {
-					const targetPath = (0, resolver_1.getDefaultAuthority)((_a = (0, uri_parser_1.parseUri)(options["grpc.http_connect_target"])) !== null && _a !== void 0 ? _a : { path: "localhost" });
-					const hostPort = (0, uri_parser_1.splitHostPort)(targetPath);
-					connectionOptions.servername = (_b = hostPort === null || hostPort === void 0 ? void 0 : hostPort.host) !== null && _b !== void 0 ? _b : targetPath;
-				}
-				if (options["grpc-node.tls_enable_trace"]) connectionOptions.enableTrace = true;
-			}
-			return (0, http_proxy_1.getProxiedConnection)(address, options, connectionOptions).then((result) => this.createSession(address, credentials, options, result));
-		}
-		shutdown() {
-			var _a;
-			this.isShutdown = true;
-			(_a = this.session) === null || _a === void 0 || _a.close();
-			this.session = null;
-		}
-	};
-	exports.Http2SubchannelConnector = Http2SubchannelConnector;
-}));
-// node_modules/@grpc/grpc-js/build/src/subchannel-pool.js
-var require_subchannel_pool = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.SubchannelPool = void 0;
-	exports.getSubchannelPool = getSubchannelPool;
-	var channel_options_1 = require_channel_options();
-	var subchannel_1 = require_subchannel();
-	var subchannel_address_1 = require_subchannel_address();
-	var uri_parser_1 = require_uri_parser();
-	var transport_1 = require_transport();
-	/**
-	* The amount of time in between checks for dropping subchannels that have no
-	* other references
-	*/
-	var REF_CHECK_INTERVAL = 1e4;
-	var SubchannelPool = class {
-		/**
-		* A pool of subchannels use for making connections. Subchannels with the
-		* exact same parameters will be reused.
-		*/
-		constructor() {
-			this.pool = Object.create(null);
-			/**
-			* A timer of a task performing a periodic subchannel cleanup.
-			*/
-			this.cleanupTimer = null;
-		}
-		/**
-		* Unrefs all unused subchannels and cancels the cleanup task if all
-		* subchannels have been unrefed.
-		*/
-		unrefUnusedSubchannels() {
-			let allSubchannelsUnrefed = true;
-			for (const channelTarget in this.pool) {
-				const refedSubchannels = this.pool[channelTarget].filter((value) => !value.subchannel.unrefIfOneRef());
-				if (refedSubchannels.length > 0) allSubchannelsUnrefed = false;
-				this.pool[channelTarget] = refedSubchannels;
-			}
-			if (allSubchannelsUnrefed && this.cleanupTimer !== null) {
-				clearInterval(this.cleanupTimer);
-				this.cleanupTimer = null;
-			}
-		}
-		/**
-		* Ensures that the cleanup task is spawned.
-		*/
-		ensureCleanupTask() {
-			var _a, _b;
-			if (this.cleanupTimer === null) {
-				this.cleanupTimer = setInterval(() => {
-					this.unrefUnusedSubchannels();
-				}, REF_CHECK_INTERVAL);
-				(_b = (_a = this.cleanupTimer).unref) === null || _b === void 0 || _b.call(_a);
-			}
-		}
-		/**
-		* Get a subchannel if one already exists with exactly matching parameters.
-		* Otherwise, create and save a subchannel with those parameters.
-		* @param channelTarget
-		* @param subchannelTarget
-		* @param channelArguments
-		* @param channelCredentials
-		*/
-		getOrCreateSubchannel(channelTargetUri, subchannelTarget, channelArguments, channelCredentials) {
-			this.ensureCleanupTask();
-			const channelTarget = (0, uri_parser_1.uriToString)(channelTargetUri);
-			if (channelTarget in this.pool) {
-				const subchannelObjArray = this.pool[channelTarget];
-				for (const subchannelObj of subchannelObjArray) if ((0, subchannel_address_1.subchannelAddressEqual)(subchannelTarget, subchannelObj.subchannelAddress) && (0, channel_options_1.channelOptionsEqual)(channelArguments, subchannelObj.channelArguments) && channelCredentials._equals(subchannelObj.channelCredentials)) return subchannelObj.subchannel;
-			}
-			const subchannel = new subchannel_1.Subchannel(channelTargetUri, subchannelTarget, channelArguments, channelCredentials, new transport_1.Http2SubchannelConnector(channelTargetUri));
-			if (!(channelTarget in this.pool)) this.pool[channelTarget] = [];
-			this.pool[channelTarget].push({
-				subchannelAddress: subchannelTarget,
-				channelArguments,
-				channelCredentials,
-				subchannel
-			});
-			subchannel.ref();
-			return subchannel;
-		}
-	};
-	exports.SubchannelPool = SubchannelPool;
-	var globalSubchannelPool = new SubchannelPool();
-	/**
-	* Get either the global subchannel pool, or a new subchannel pool.
-	* @param global
-	*/
-	function getSubchannelPool(global) {
-		if (global) return globalSubchannelPool;
-		else return new SubchannelPool();
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/filter-stack.js
-var require_filter_stack = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.FilterStackFactory = exports.FilterStack = void 0;
-	var FilterStack = class {
-		constructor(filters) {
-			this.filters = filters;
-		}
-		sendMetadata(metadata) {
-			let result = metadata;
-			for (let i = 0; i < this.filters.length; i++) result = this.filters[i].sendMetadata(result);
-			return result;
-		}
-		receiveMetadata(metadata) {
-			let result = metadata;
-			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveMetadata(result);
-			return result;
-		}
-		sendMessage(message) {
-			let result = message;
-			for (let i = 0; i < this.filters.length; i++) result = this.filters[i].sendMessage(result);
-			return result;
-		}
-		receiveMessage(message) {
-			let result = message;
-			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveMessage(result);
-			return result;
-		}
-		receiveTrailers(status) {
-			let result = status;
-			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveTrailers(result);
-			return result;
-		}
-		push(filters) {
-			this.filters.unshift(...filters);
-		}
-		getFilters() {
-			return this.filters;
-		}
-	};
-	exports.FilterStack = FilterStack;
-	exports.FilterStackFactory = class FilterStackFactory {
-		constructor(factories) {
-			this.factories = factories;
-		}
-		push(filterFactories) {
-			this.factories.unshift(...filterFactories);
-		}
-		clone() {
-			return new FilterStackFactory([...this.factories]);
-		}
-		createFilter() {
-			return new FilterStack(this.factories.map((factory) => factory.createFilter()));
-		}
-	};
 }));
 // node_modules/@grpc/grpc-js/build/src/compression-algorithms.js
 var require_compression_algorithms = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -16520,7 +16160,7 @@ var require_compression_filter = /* @__PURE__ */ __commonJSMin(((exports) => {
 				decompresser.on("error", (error) => {
 					reject({
 						code: constants_1.Status.INTERNAL,
-						details: "Failed to decompress deflate-encoded message"
+						details: "Failed to decompress gzip-encoded message"
 					});
 				});
 				decompresser.on("data", (chunk) => {
@@ -16564,7 +16204,7 @@ var require_compression_filter = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	var CompressionFilter = class extends filter_1.BaseFilter {
 		constructor(channelOptions, sharedFilterConfig) {
-			var _a, _b;
+			var _a, _b, _c;
 			super();
 			this.sharedFilterConfig = sharedFilterConfig;
 			this.sendCompression = new IdentityHandler();
@@ -16572,10 +16212,11 @@ var require_compression_filter = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.currentCompressionAlgorithm = "identity";
 			const compressionAlgorithmKey = channelOptions["grpc.default_compression_algorithm"];
 			this.maxReceiveMessageLength = (_a = channelOptions["grpc.max_receive_message_length"]) !== null && _a !== void 0 ? _a : constants_1.DEFAULT_MAX_RECEIVE_MESSAGE_LENGTH;
+			this.maxSendMessageLength = (_b = channelOptions["grpc.max_send_message_length"]) !== null && _b !== void 0 ? _b : constants_1.DEFAULT_MAX_SEND_MESSAGE_LENGTH;
 			if (compressionAlgorithmKey !== void 0) {
 				if (isCompressionAlgorithmKey(compressionAlgorithmKey)) {
 					const clientSelectedEncoding = compression_algorithms_1.CompressionAlgorithms[compressionAlgorithmKey];
-					const serverSupportedEncodings = (_b = sharedFilterConfig.serverSupportedEncodingHeader) === null || _b === void 0 ? void 0 : _b.split(",");
+					const serverSupportedEncodings = (_c = sharedFilterConfig.serverSupportedEncodingHeader) === null || _c === void 0 ? void 0 : _c.split(",");
 					/**
 					* There are two possible situations here:
 					* 1) We don't have any info yet from the server about what compression it supports
@@ -16619,6 +16260,10 @@ var require_compression_filter = /* @__PURE__ */ __commonJSMin(((exports) => {
 		async sendMessage(message) {
 			var _a;
 			const resolvedMessage = await message;
+			if (this.maxSendMessageLength !== -1 && resolvedMessage.message.length > this.maxSendMessageLength) throw {
+				code: constants_1.Status.RESOURCE_EXHAUSTED,
+				details: `Attempted to send message with a size larger than ${this.maxSendMessageLength}`
+			};
 			let compress;
 			if (this.sendCompression instanceof IdentityHandler) compress = false;
 			else compress = (((_a = resolvedMessage.flags) !== null && _a !== void 0 ? _a : 0) & 2) === 0;
@@ -16642,68 +16287,6 @@ var require_compression_filter = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 	};
 	exports.CompressionFilterFactory = CompressionFilterFactory;
-}));
-// node_modules/@grpc/grpc-js/build/src/deadline.js
-var require_deadline = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.minDeadline = minDeadline;
-	exports.getDeadlineTimeoutString = getDeadlineTimeoutString;
-	exports.getRelativeTimeout = getRelativeTimeout;
-	exports.deadlineToString = deadlineToString;
-	function minDeadline(...deadlineList) {
-		let minValue = 1e400;
-		for (const deadline of deadlineList) {
-			const deadlineMsecs = deadline instanceof Date ? deadline.getTime() : deadline;
-			if (deadlineMsecs < minValue) minValue = deadlineMsecs;
-		}
-		return minValue;
-	}
-	var units = [
-		["m", 1],
-		["S", 1e3],
-		["M", 6e4],
-		["H", 36e5]
-	];
-	function getDeadlineTimeoutString(deadline) {
-		const now = (/* @__PURE__ */ new Date()).getTime();
-		if (deadline instanceof Date) deadline = deadline.getTime();
-		const timeoutMs = Math.max(deadline - now, 0);
-		for (const [unit, factor] of units) {
-			const amount = timeoutMs / factor;
-			if (amount < 1e8) return String(Math.ceil(amount)) + unit;
-		}
-		throw new Error("Deadline is too far in the future");
-	}
-	/**
-	* See https://nodejs.org/api/timers.html#settimeoutcallback-delay-args
-	* In particular, "When delay is larger than 2147483647 or less than 1, the
-	* delay will be set to 1. Non-integer delays are truncated to an integer."
-	* This number of milliseconds is almost 25 days.
-	*/
-	var MAX_TIMEOUT_TIME = 0x7fffffff;
-	/**
-	* Get the timeout value that should be passed to setTimeout now for the timer
-	* to end at the deadline. For any deadline before now, the timer should end
-	* immediately, represented by a value of 0. For any deadline more than
-	* MAX_TIMEOUT_TIME milliseconds in the future, a timer cannot be set that will
-	* end at that time, so it is treated as infinitely far in the future.
-	* @param deadline
-	* @returns
-	*/
-	function getRelativeTimeout(deadline) {
-		const timeout = (deadline instanceof Date ? deadline.getTime() : deadline) - (/* @__PURE__ */ new Date()).getTime();
-		if (timeout < 0) return 0;
-		else if (timeout > MAX_TIMEOUT_TIME) return 1e400;
-		else return timeout;
-	}
-	function deadlineToString(deadline) {
-		if (deadline instanceof Date) return deadline.toISOString();
-		else {
-			const dateDeadline = new Date(deadline);
-			if (Number.isNaN(dateDeadline.getTime())) return "" + deadline;
-			else return dateDeadline.toISOString();
-		}
-	}
 }));
 // node_modules/@grpc/grpc-js/build/src/control-plane-status.js
 var require_control_plane_status = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -16731,23 +16314,2117 @@ var require_control_plane_status = /* @__PURE__ */ __commonJSMin(((exports) => {
 		};
 	}
 }));
+// node_modules/@grpc/grpc-js/build/src/deadline.js
+var require_deadline = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.minDeadline = minDeadline;
+	exports.getDeadlineTimeoutString = getDeadlineTimeoutString;
+	exports.getRelativeTimeout = getRelativeTimeout;
+	exports.deadlineToString = deadlineToString;
+	exports.formatDateDifference = formatDateDifference;
+	function minDeadline(...deadlineList) {
+		let minValue = 1e400;
+		for (const deadline of deadlineList) {
+			const deadlineMsecs = deadline instanceof Date ? deadline.getTime() : deadline;
+			if (deadlineMsecs < minValue) minValue = deadlineMsecs;
+		}
+		return minValue;
+	}
+	var units = [
+		["m", 1],
+		["S", 1e3],
+		["M", 6e4],
+		["H", 36e5]
+	];
+	function getDeadlineTimeoutString(deadline) {
+		const now = Date.now();
+		if (deadline instanceof Date) deadline = deadline.getTime();
+		const timeoutMs = Math.max(deadline - now, 0);
+		for (const [unit, factor] of units) {
+			const amount = timeoutMs / factor;
+			if (amount < 1e8) return String(Math.ceil(amount)) + unit;
+		}
+		throw new Error("Deadline is too far in the future");
+	}
+	/**
+	* See https://nodejs.org/api/timers.html#settimeoutcallback-delay-args
+	* In particular, "When delay is larger than 2147483647 or less than 1, the
+	* delay will be set to 1. Non-integer delays are truncated to an integer."
+	* This number of milliseconds is almost 25 days.
+	*/
+	var MAX_TIMEOUT_TIME = 0x7fffffff;
+	/**
+	* Get the timeout value that should be passed to setTimeout now for the timer
+	* to end at the deadline. For any deadline before now, the timer should end
+	* immediately, represented by a value of 0. For any deadline more than
+	* MAX_TIMEOUT_TIME milliseconds in the future, a timer cannot be set that will
+	* end at that time, so it is treated as infinitely far in the future.
+	* @param deadline
+	* @returns
+	*/
+	function getRelativeTimeout(deadline) {
+		const timeout = (deadline instanceof Date ? deadline.getTime() : deadline) - Date.now();
+		if (timeout < 0) return 0;
+		else if (timeout > MAX_TIMEOUT_TIME) return 1e400;
+		else return timeout;
+	}
+	function deadlineToString(deadline) {
+		if (deadline instanceof Date) return deadline.toISOString();
+		else {
+			const dateDeadline = new Date(deadline);
+			if (Number.isNaN(dateDeadline.getTime())) return "" + deadline;
+			else return dateDeadline.toISOString();
+		}
+	}
+	/**
+	* Calculate the difference between two dates as a number of seconds and format
+	* it as a string.
+	* @param startDate
+	* @param endDate
+	* @returns
+	*/
+	function formatDateDifference(startDate, endDate) {
+		const startMs = typeof startDate === "number" ? startDate : startDate.getTime();
+		return (((typeof endDate === "number" ? endDate : endDate.getTime()) - startMs) / 1e3).toFixed(3) + "s";
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/filter-stack.js
+var require_filter_stack = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.FilterStackFactory = exports.FilterStack = void 0;
+	var FilterStack = class {
+		constructor(filters) {
+			this.filters = filters;
+		}
+		sendMetadata(metadata) {
+			let result = metadata;
+			for (let i = 0; i < this.filters.length; i++) result = this.filters[i].sendMetadata(result);
+			return result;
+		}
+		receiveMetadata(metadata) {
+			let result = metadata;
+			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveMetadata(result);
+			return result;
+		}
+		sendMessage(message) {
+			let result = message;
+			for (let i = 0; i < this.filters.length; i++) result = this.filters[i].sendMessage(result);
+			return result;
+		}
+		receiveMessage(message) {
+			let result = message;
+			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveMessage(result);
+			return result;
+		}
+		receiveTrailers(status) {
+			let result = status;
+			for (let i = this.filters.length - 1; i >= 0; i--) result = this.filters[i].receiveTrailers(result);
+			return result;
+		}
+		push(filters) {
+			this.filters.unshift(...filters);
+		}
+		getFilters() {
+			return this.filters;
+		}
+	};
+	exports.FilterStack = FilterStack;
+	exports.FilterStackFactory = class FilterStackFactory {
+		constructor(factories) {
+			this.factories = factories;
+		}
+		push(filterFactories) {
+			this.factories.unshift(...filterFactories);
+		}
+		clone() {
+			return new FilterStackFactory([...this.factories]);
+		}
+		createFilter() {
+			return new FilterStack(this.factories.map((factory) => factory.createFilter()));
+		}
+	};
+}));
+// node_modules/@grpc/grpc-js/build/src/single-subchannel-channel.js
+var require_single_subchannel_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.SingleSubchannelChannel = void 0;
+	var call_number_1 = require_call_number();
+	var channelz_1 = require_channelz();
+	var compression_filter_1 = require_compression_filter();
+	var connectivity_state_1 = require_connectivity_state();
+	var constants_1 = require_constants();
+	var control_plane_status_1 = require_control_plane_status();
+	var deadline_1 = require_deadline();
+	var filter_stack_1 = require_filter_stack();
+	var metadata_1 = require_metadata();
+	var resolver_1 = require_resolver();
+	var uri_parser_1 = require_uri_parser();
+	var SubchannelCallWrapper = class {
+		constructor(subchannel, method, filterStackFactory, options, callNumber) {
+			this.subchannel = subchannel;
+			this.method = method;
+			this.options = options;
+			this.callNumber = callNumber;
+			this.childCall = null;
+			this.pendingMessage = null;
+			this.readPending = false;
+			this.halfClosePending = false;
+			this.pendingStatus = null;
+			this.readFilterPending = false;
+			this.writeFilterPending = false;
+			this.serviceUrl = (0, uri_parser_1.computeServiceUrl)(this.options.host, this.method);
+			const timeout = (0, deadline_1.getRelativeTimeout)(options.deadline);
+			if (timeout !== 1e400) {
+				if (timeout <= 0) this.cancelWithStatus(constants_1.Status.DEADLINE_EXCEEDED, "Deadline exceeded");
+				else setTimeout(() => {
+					this.cancelWithStatus(constants_1.Status.DEADLINE_EXCEEDED, "Deadline exceeded");
+				}, timeout);
+			}
+			this.filterStack = filterStackFactory.createFilter();
+		}
+		cancelWithStatus(status, details) {
+			if (this.childCall) this.childCall.cancelWithStatus(status, details);
+			else this.pendingStatus = {
+				code: status,
+				details,
+				metadata: new metadata_1.Metadata()
+			};
+		}
+		getPeer() {
+			var _a, _b;
+			return (_b = (_a = this.childCall) === null || _a === void 0 ? void 0 : _a.getPeer()) !== null && _b !== void 0 ? _b : this.subchannel.getAddress();
+		}
+		async start(metadata, listener) {
+			if (this.pendingStatus) {
+				listener.onReceiveStatus(this.pendingStatus);
+				return;
+			}
+			if (this.subchannel.getConnectivityState() !== connectivity_state_1.ConnectivityState.READY) {
+				listener.onReceiveStatus({
+					code: constants_1.Status.UNAVAILABLE,
+					details: "Subchannel not ready",
+					metadata: new metadata_1.Metadata()
+				});
+				return;
+			}
+			const filteredMetadata = await this.filterStack.sendMetadata(Promise.resolve(metadata));
+			let credsMetadata;
+			try {
+				credsMetadata = await this.subchannel.getCallCredentials().generateMetadata({
+					method_name: this.method,
+					service_url: this.serviceUrl
+				});
+			} catch (e) {
+				const error = e;
+				const { code, details } = (0, control_plane_status_1.restrictControlPlaneStatusCode)(typeof error.code === "number" ? error.code : constants_1.Status.UNKNOWN, `Getting metadata from plugin failed with error: ${error.message}`);
+				listener.onReceiveStatus({
+					code,
+					details,
+					metadata: new metadata_1.Metadata()
+				});
+				return;
+			}
+			credsMetadata.merge(filteredMetadata);
+			const childListener = {
+				onReceiveMetadata: async (metadata) => {
+					listener.onReceiveMetadata(await this.filterStack.receiveMetadata(metadata));
+				},
+				onReceiveMessage: async (message) => {
+					this.readFilterPending = true;
+					const filteredMessage = await this.filterStack.receiveMessage(message);
+					this.readFilterPending = false;
+					listener.onReceiveMessage(filteredMessage);
+					if (this.pendingStatus) listener.onReceiveStatus(this.pendingStatus);
+				},
+				onReceiveStatus: async (status) => {
+					const filteredStatus = await this.filterStack.receiveTrailers(status);
+					if (this.readFilterPending) this.pendingStatus = filteredStatus;
+					else listener.onReceiveStatus(filteredStatus);
+				}
+			};
+			this.childCall = this.subchannel.createCall(credsMetadata, this.options.host, this.method, childListener, this.callNumber);
+			if (this.readPending) this.childCall.startRead();
+			if (this.pendingMessage) this.childCall.sendMessageWithContext(this.pendingMessage.context, this.pendingMessage.message);
+			if (this.halfClosePending && !this.writeFilterPending) this.childCall.halfClose();
+		}
+		async sendMessageWithContext(context, message) {
+			this.writeFilterPending = true;
+			const filteredMessage = await this.filterStack.sendMessage(Promise.resolve({
+				message,
+				flags: context.flags
+			}));
+			this.writeFilterPending = false;
+			if (this.childCall) {
+				this.childCall.sendMessageWithContext(context, filteredMessage.message);
+				if (this.halfClosePending) this.childCall.halfClose();
+			} else this.pendingMessage = {
+				context,
+				message: filteredMessage.message
+			};
+		}
+		startRead() {
+			if (this.childCall) this.childCall.startRead();
+			else this.readPending = true;
+		}
+		halfClose() {
+			if (this.childCall && !this.writeFilterPending) this.childCall.halfClose();
+			else this.halfClosePending = true;
+		}
+		getCallNumber() {
+			return this.callNumber;
+		}
+		setCredentials(credentials) {
+			throw new Error("Method not implemented.");
+		}
+		getAuthContext() {
+			if (this.childCall) return this.childCall.getAuthContext();
+			else return null;
+		}
+	};
+	var SingleSubchannelChannel = class {
+		constructor(subchannel, target, options) {
+			this.subchannel = subchannel;
+			this.target = target;
+			this.channelzEnabled = false;
+			this.channelzTrace = new channelz_1.ChannelzTrace();
+			this.callTracker = new channelz_1.ChannelzCallTracker();
+			this.childrenTracker = new channelz_1.ChannelzChildrenTracker();
+			this.channelzEnabled = options["grpc.enable_channelz"] !== 0;
+			this.channelzRef = (0, channelz_1.registerChannelzChannel)((0, uri_parser_1.uriToString)(target), () => ({
+				target: `${(0, uri_parser_1.uriToString)(target)} (${subchannel.getAddress()})`,
+				state: this.subchannel.getConnectivityState(),
+				trace: this.channelzTrace,
+				callTracker: this.callTracker,
+				children: this.childrenTracker.getChildLists()
+			}), this.channelzEnabled);
+			if (this.channelzEnabled) this.childrenTracker.refChild(subchannel.getChannelzRef());
+			this.filterStackFactory = new filter_stack_1.FilterStackFactory([new compression_filter_1.CompressionFilterFactory(this, options)]);
+		}
+		close() {
+			if (this.channelzEnabled) this.childrenTracker.unrefChild(this.subchannel.getChannelzRef());
+			(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
+		}
+		getTarget() {
+			return (0, uri_parser_1.uriToString)(this.target);
+		}
+		getConnectivityState(tryToConnect) {
+			throw new Error("Method not implemented.");
+		}
+		watchConnectivityState(currentState, deadline, callback) {
+			throw new Error("Method not implemented.");
+		}
+		getChannelzRef() {
+			return this.channelzRef;
+		}
+		createCall(method, deadline) {
+			const callOptions = {
+				deadline,
+				host: (0, resolver_1.getDefaultAuthority)(this.target),
+				flags: constants_1.Propagate.DEFAULTS,
+				parentCall: null
+			};
+			return new SubchannelCallWrapper(this.subchannel, method, this.filterStackFactory, callOptions, (0, call_number_1.getNextCallNumber)());
+		}
+	};
+	exports.SingleSubchannelChannel = SingleSubchannelChannel;
+}));
+// node_modules/@grpc/grpc-js/build/src/subchannel.js
+var require_subchannel = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.Subchannel = void 0;
+	var connectivity_state_1 = require_connectivity_state();
+	var backoff_timeout_1 = require_backoff_timeout();
+	var logging = require_logging();
+	var constants_1 = require_constants();
+	var uri_parser_1 = require_uri_parser();
+	var subchannel_address_1 = require_subchannel_address();
+	var channelz_1 = require_channelz();
+	var single_subchannel_channel_1 = require_single_subchannel_channel();
+	var TRACER_NAME = "subchannel";
+	var KEEPALIVE_MAX_TIME_MS = 0x7fffffff;
+	var Subchannel = class {
+		/**
+		* A class representing a connection to a single backend.
+		* @param channelTarget The target string for the channel as a whole
+		* @param subchannelAddress The address for the backend that this subchannel
+		*     will connect to
+		* @param options The channel options, plus any specific subchannel options
+		*     for this subchannel
+		* @param credentials The channel credentials used to establish this
+		*     connection
+		*/
+		constructor(channelTarget, subchannelAddress, options, credentials, connector) {
+			var _a;
+			this.channelTarget = channelTarget;
+			this.subchannelAddress = subchannelAddress;
+			this.options = options;
+			this.connector = connector;
+			/**
+			* The subchannel's current connectivity state. Invariant: `session` === `null`
+			* if and only if `connectivityState` is IDLE or TRANSIENT_FAILURE.
+			*/
+			this.connectivityState = connectivity_state_1.ConnectivityState.IDLE;
+			/**
+			* The underlying http2 session used to make requests.
+			*/
+			this.transport = null;
+			/**
+			* Indicates that the subchannel should transition from TRANSIENT_FAILURE to
+			* CONNECTING instead of IDLE when the backoff timeout ends.
+			*/
+			this.continueConnecting = false;
+			/**
+			* A list of listener functions that will be called whenever the connectivity
+			* state changes. Will be modified by `addConnectivityStateListener` and
+			* `removeConnectivityStateListener`
+			*/
+			this.stateListeners = /* @__PURE__ */ new Set();
+			/**
+			* Tracks channels and subchannel pools with references to this subchannel
+			*/
+			this.refcount = 0;
+			this.channelzEnabled = true;
+			this.dataProducers = /* @__PURE__ */ new Map();
+			this.subchannelChannel = null;
+			const backoffOptions = {
+				initialDelay: options["grpc.initial_reconnect_backoff_ms"],
+				maxDelay: options["grpc.max_reconnect_backoff_ms"]
+			};
+			this.backoffTimeout = new backoff_timeout_1.BackoffTimeout(() => {
+				this.handleBackoffTimer();
+			}, backoffOptions);
+			this.backoffTimeout.unref();
+			this.subchannelAddressString = (0, subchannel_address_1.subchannelAddressToString)(subchannelAddress);
+			this.keepaliveTime = (_a = options["grpc.keepalive_time_ms"]) !== null && _a !== void 0 ? _a : -1;
+			if (options["grpc.enable_channelz"] === 0) {
+				this.channelzEnabled = false;
+				this.channelzTrace = new channelz_1.ChannelzTraceStub();
+				this.callTracker = new channelz_1.ChannelzCallTrackerStub();
+				this.childrenTracker = new channelz_1.ChannelzChildrenTrackerStub();
+				this.streamTracker = new channelz_1.ChannelzCallTrackerStub();
+			} else {
+				this.channelzTrace = new channelz_1.ChannelzTrace();
+				this.callTracker = new channelz_1.ChannelzCallTracker();
+				this.childrenTracker = new channelz_1.ChannelzChildrenTracker();
+				this.streamTracker = new channelz_1.ChannelzCallTracker();
+			}
+			this.channelzRef = (0, channelz_1.registerChannelzSubchannel)(this.subchannelAddressString, () => this.getChannelzInfo(), this.channelzEnabled);
+			this.channelzTrace.addTrace("CT_INFO", "Subchannel created");
+			if (this.traceEnabled) this.trace("Subchannel constructed with options " + JSON.stringify(options, void 0, 2));
+			this.secureConnector = credentials._createSecureConnector(channelTarget, options);
+		}
+		getChannelzInfo() {
+			return {
+				state: this.connectivityState,
+				trace: this.channelzTrace,
+				callTracker: this.callTracker,
+				children: this.childrenTracker.getChildLists(),
+				target: this.subchannelAddressString
+			};
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
+		get refTraceEnabled() {
+			return logging.isTracerEnabled("subchannel_refcount");
+		}
+		trace(text) {
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		refTrace(text) {
+			if (this.refTraceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, "subchannel_refcount", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		handleBackoffTimer() {
+			if (this.continueConnecting) this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.CONNECTING);
+			else this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.IDLE);
+		}
+		/**
+		* Start a backoff timer with the current nextBackoff timeout
+		*/
+		startBackoff() {
+			this.backoffTimeout.runOnce();
+		}
+		stopBackoff() {
+			this.backoffTimeout.stop();
+			this.backoffTimeout.reset();
+		}
+		startConnectingInternal() {
+			let options = this.options;
+			if (options["grpc.keepalive_time_ms"]) {
+				const adjustedKeepaliveTime = Math.min(this.keepaliveTime, KEEPALIVE_MAX_TIME_MS);
+				options = Object.assign(Object.assign({}, options), { "grpc.keepalive_time_ms": adjustedKeepaliveTime });
+			}
+			this.connector.connect(this.subchannelAddress, this.secureConnector, options).then((transport) => {
+				if (this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING], connectivity_state_1.ConnectivityState.READY)) {
+					this.transport = transport;
+					if (this.channelzEnabled) this.childrenTracker.refChild(transport.getChannelzRef());
+					transport.addDisconnectListener((tooManyPings) => {
+						this.transitionToState([connectivity_state_1.ConnectivityState.READY], connectivity_state_1.ConnectivityState.IDLE);
+						if (tooManyPings && this.keepaliveTime > 0) {
+							this.keepaliveTime *= 2;
+							logging.log(constants_1.LogVerbosity.ERROR, `Connection to ${(0, uri_parser_1.uriToString)(this.channelTarget)} at ${this.subchannelAddressString} rejected by server because of excess pings. Increasing ping interval to ${this.keepaliveTime} ms`);
+						}
+					});
+				} else transport.shutdown();
+			}, (error) => {
+				this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING], connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, `${error}`);
+			});
+		}
+		/**
+		* Initiate a state transition from any element of oldStates to the new
+		* state. If the current connectivityState is not in oldStates, do nothing.
+		* @param oldStates The set of states to transition from
+		* @param newState The state to transition to
+		* @returns True if the state changed, false otherwise
+		*/
+		transitionToState(oldStates, newState, errorMessage) {
+			var _a, _b;
+			if (oldStates.indexOf(this.connectivityState) === -1) return false;
+			if (this.traceEnabled) {
+				if (errorMessage) this.trace(connectivity_state_1.ConnectivityState[this.connectivityState] + " -> " + connectivity_state_1.ConnectivityState[newState] + " with error \"" + errorMessage + "\"");
+				else this.trace(connectivity_state_1.ConnectivityState[this.connectivityState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
+			}
+			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Connectivity state change to " + connectivity_state_1.ConnectivityState[newState]);
+			const previousState = this.connectivityState;
+			this.connectivityState = newState;
+			switch (newState) {
+				case connectivity_state_1.ConnectivityState.READY:
+					this.stopBackoff();
+					break;
+				case connectivity_state_1.ConnectivityState.CONNECTING:
+					this.startBackoff();
+					this.startConnectingInternal();
+					this.continueConnecting = false;
+					break;
+				case connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE:
+					if (this.channelzEnabled && this.transport) this.childrenTracker.unrefChild(this.transport.getChannelzRef());
+					(_a = this.transport) === null || _a === void 0 || _a.shutdown();
+					this.transport = null;
+					if (!this.backoffTimeout.isRunning()) process.nextTick(() => {
+						this.handleBackoffTimer();
+					});
+					break;
+				case connectivity_state_1.ConnectivityState.IDLE:
+					if (this.channelzEnabled && this.transport) this.childrenTracker.unrefChild(this.transport.getChannelzRef());
+					(_b = this.transport) === null || _b === void 0 || _b.shutdown();
+					this.transport = null;
+					break;
+				default: throw new Error(`Invalid state: unknown ConnectivityState ${newState}`);
+			}
+			for (const listener of this.stateListeners) listener(this, previousState, newState, this.keepaliveTime, errorMessage);
+			return true;
+		}
+		ref() {
+			if (this.refTraceEnabled) this.refTrace("refcount " + this.refcount + " -> " + (this.refcount + 1));
+			this.refcount += 1;
+		}
+		unref() {
+			if (this.refTraceEnabled) this.refTrace("refcount " + this.refcount + " -> " + (this.refcount - 1));
+			this.refcount -= 1;
+			if (this.refcount === 0) {
+				this.channelzTrace.addTrace("CT_INFO", "Shutting down");
+				(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
+				this.secureConnector.destroy();
+				process.nextTick(() => {
+					this.transitionToState([connectivity_state_1.ConnectivityState.CONNECTING, connectivity_state_1.ConnectivityState.READY], connectivity_state_1.ConnectivityState.IDLE);
+				});
+			}
+		}
+		unrefIfOneRef() {
+			if (this.refcount === 1) {
+				this.unref();
+				return true;
+			}
+			return false;
+		}
+		createCall(metadata, host, method, listener, callId) {
+			if (!this.transport) throw new Error("Cannot create call, subchannel not READY");
+			let statsTracker;
+			if (this.channelzEnabled) {
+				this.callTracker.addCallStarted();
+				this.streamTracker.addCallStarted();
+				statsTracker = { onCallEnd: (status) => {
+					if (status.code === constants_1.Status.OK) this.callTracker.addCallSucceeded();
+					else this.callTracker.addCallFailed();
+				} };
+			} else statsTracker = {};
+			return this.transport.createCall(metadata, host, method, listener, statsTracker, callId);
+		}
+		/**
+		* If the subchannel is currently IDLE, start connecting and switch to the
+		* CONNECTING state. If the subchannel is current in TRANSIENT_FAILURE,
+		* the next time it would transition to IDLE, start connecting again instead.
+		* Otherwise, do nothing.
+		*/
+		startConnecting() {
+			process.nextTick(() => {
+				if (!this.transitionToState([connectivity_state_1.ConnectivityState.IDLE], connectivity_state_1.ConnectivityState.CONNECTING)) {
+					if (this.connectivityState === connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) this.continueConnecting = true;
+				}
+			});
+		}
+		/**
+		* Get the subchannel's current connectivity state.
+		*/
+		getConnectivityState() {
+			return this.connectivityState;
+		}
+		/**
+		* Add a listener function to be called whenever the subchannel's
+		* connectivity state changes.
+		* @param listener
+		*/
+		addConnectivityStateListener(listener) {
+			this.stateListeners.add(listener);
+		}
+		/**
+		* Remove a listener previously added with `addConnectivityStateListener`
+		* @param listener A reference to a function previously passed to
+		*     `addConnectivityStateListener`
+		*/
+		removeConnectivityStateListener(listener) {
+			this.stateListeners.delete(listener);
+		}
+		/**
+		* Reset the backoff timeout, and immediately start connecting if in backoff.
+		*/
+		resetBackoff() {
+			process.nextTick(() => {
+				this.backoffTimeout.reset();
+				this.transitionToState([connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE], connectivity_state_1.ConnectivityState.CONNECTING);
+			});
+		}
+		getAddress() {
+			return this.subchannelAddressString;
+		}
+		getChannelzRef() {
+			return this.channelzRef;
+		}
+		isHealthy() {
+			return true;
+		}
+		addHealthStateWatcher(listener) {}
+		removeHealthStateWatcher(listener) {}
+		getRealSubchannel() {
+			return this;
+		}
+		realSubchannelEquals(other) {
+			return other.getRealSubchannel() === this;
+		}
+		throttleKeepalive(newKeepaliveTime) {
+			if (newKeepaliveTime > this.keepaliveTime) this.keepaliveTime = newKeepaliveTime;
+		}
+		getCallCredentials() {
+			return this.secureConnector.getCallCredentials();
+		}
+		getChannel() {
+			if (!this.subchannelChannel) this.subchannelChannel = new single_subchannel_channel_1.SingleSubchannelChannel(this, this.channelTarget, this.options);
+			return this.subchannelChannel;
+		}
+		addDataWatcher(dataWatcher) {
+			throw new Error("Not implemented");
+		}
+		getOrCreateDataProducer(name, createDataProducer) {
+			const existingProducer = this.dataProducers.get(name);
+			if (existingProducer) return existingProducer;
+			const newProducer = createDataProducer(this);
+			this.dataProducers.set(name, newProducer);
+			return newProducer;
+		}
+		removeDataProducer(name) {
+			this.dataProducers.delete(name);
+		}
+	};
+	exports.Subchannel = Subchannel;
+}));
+// node_modules/@grpc/grpc-js/build/src/environment.js
+var require_environment = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var _a;
+	var _b;
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS = exports.GRPC_NODE_USE_ALTERNATIVE_RESOLVER = void 0;
+	exports.GRPC_NODE_USE_ALTERNATIVE_RESOLVER = ((_a = process.env.GRPC_NODE_USE_ALTERNATIVE_RESOLVER) !== null && _a !== void 0 ? _a : "false") === "true";
+	exports.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS = ((_b = process.env.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) !== null && _b !== void 0 ? _b : "false") === "true";
+}));
+// node_modules/@grpc/grpc-js/build/src/resolver-dns.js
+var require_resolver_dns = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.DEFAULT_PORT = void 0;
+	exports.setup = setup;
+	var resolver_1 = require_resolver();
+	var dns_1 = (/* @__PURE__ */ __require())("dns");
+	var service_config_1 = require_service_config();
+	var constants_1 = require_constants();
+	var call_interface_1 = require_call_interface();
+	var metadata_1 = require_metadata();
+	var logging = require_logging();
+	var constants_2 = require_constants();
+	var uri_parser_1 = require_uri_parser();
+	var net_1 = (/* @__PURE__ */ __require())("net");
+	var backoff_timeout_1 = require_backoff_timeout();
+	var environment_1 = require_environment();
+	var TRACER_NAME = "dns_resolver";
+	function trace(text) {
+		logging.trace(constants_2.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	/**
+	* The default TCP port to connect to if not explicitly specified in the target.
+	*/
+	exports.DEFAULT_PORT = 443;
+	var DEFAULT_MIN_TIME_BETWEEN_RESOLUTIONS_MS = 3e4;
+	/**
+	* Resolver implementation that handles DNS names and IP addresses.
+	*/
+	var DnsResolver = class {
+		constructor(target, listener, channelOptions) {
+			var _a, _b, _c;
+			this.target = target;
+			this.listener = listener;
+			this.pendingLookupPromise = null;
+			this.pendingTxtPromise = null;
+			this.latestLookupResult = null;
+			this.latestServiceConfigResult = null;
+			this.continueResolving = false;
+			this.isNextResolutionTimerRunning = false;
+			this.isServiceConfigEnabled = true;
+			this.returnedIpResult = false;
+			this.alternativeResolver = new dns_1.promises.Resolver();
+			trace("Resolver constructed for target " + (0, uri_parser_1.uriToString)(target));
+			if (target.authority) this.alternativeResolver.setServers([target.authority]);
+			const hostPort = (0, uri_parser_1.splitHostPort)(target.path);
+			if (hostPort === null) {
+				this.ipResult = null;
+				this.dnsHostname = null;
+				this.port = null;
+			} else if ((0, net_1.isIPv4)(hostPort.host) || (0, net_1.isIPv6)(hostPort.host)) {
+				this.ipResult = [{ addresses: [{
+					host: hostPort.host,
+					port: (_a = hostPort.port) !== null && _a !== void 0 ? _a : exports.DEFAULT_PORT
+				}] }];
+				this.dnsHostname = null;
+				this.port = null;
+			} else {
+				this.ipResult = null;
+				this.dnsHostname = hostPort.host;
+				this.port = (_b = hostPort.port) !== null && _b !== void 0 ? _b : exports.DEFAULT_PORT;
+			}
+			this.percentage = Math.random() * 100;
+			if (channelOptions["grpc.service_config_disable_resolution"] === 1) this.isServiceConfigEnabled = false;
+			this.defaultResolutionError = {
+				code: constants_1.Status.UNAVAILABLE,
+				details: `Name resolution failed for target ${(0, uri_parser_1.uriToString)(this.target)}`,
+				metadata: new metadata_1.Metadata()
+			};
+			const backoffOptions = {
+				initialDelay: channelOptions["grpc.initial_reconnect_backoff_ms"],
+				maxDelay: channelOptions["grpc.max_reconnect_backoff_ms"]
+			};
+			this.backoff = new backoff_timeout_1.BackoffTimeout(() => {
+				if (this.continueResolving) this.startResolutionWithBackoff();
+			}, backoffOptions);
+			this.backoff.unref();
+			this.minTimeBetweenResolutionsMs = (_c = channelOptions["grpc.dns_min_time_between_resolutions_ms"]) !== null && _c !== void 0 ? _c : DEFAULT_MIN_TIME_BETWEEN_RESOLUTIONS_MS;
+			this.nextResolutionTimer = setTimeout(() => {}, 0);
+			clearTimeout(this.nextResolutionTimer);
+		}
+		/**
+		* If the target is an IP address, just provide that address as a result.
+		* Otherwise, initiate A, AAAA, and TXT lookups
+		*/
+		startResolution() {
+			if (this.ipResult !== null) {
+				if (!this.returnedIpResult) {
+					trace("Returning IP address for target " + (0, uri_parser_1.uriToString)(this.target));
+					setImmediate(() => {
+						this.listener((0, call_interface_1.statusOrFromValue)(this.ipResult), {}, null, "");
+					});
+					this.returnedIpResult = true;
+				}
+				this.backoff.stop();
+				this.backoff.reset();
+				this.stopNextResolutionTimer();
+				return;
+			}
+			if (this.dnsHostname === null) {
+				trace("Failed to parse DNS address " + (0, uri_parser_1.uriToString)(this.target));
+				setImmediate(() => {
+					this.listener((0, call_interface_1.statusOrFromError)({
+						code: constants_1.Status.UNAVAILABLE,
+						details: `Failed to parse DNS address ${(0, uri_parser_1.uriToString)(this.target)}`
+					}), {}, null, "");
+				});
+				this.stopNextResolutionTimer();
+			} else {
+				if (this.pendingLookupPromise !== null) return;
+				trace("Looking up DNS hostname " + this.dnsHostname);
+				this.latestLookupResult = null;
+				const hostname = this.dnsHostname;
+				this.pendingLookupPromise = this.lookup(hostname);
+				this.pendingLookupPromise.then((addressList) => {
+					if (this.pendingLookupPromise === null) return;
+					this.pendingLookupPromise = null;
+					this.latestLookupResult = (0, call_interface_1.statusOrFromValue)(addressList.map((address) => ({ addresses: [address] })));
+					const allAddressesString = "[" + addressList.map((addr) => addr.host + ":" + addr.port).join(",") + "]";
+					trace("Resolved addresses for target " + (0, uri_parser_1.uriToString)(this.target) + ": " + allAddressesString);
+					const healthStatus = this.listener(this.latestLookupResult, {}, this.latestServiceConfigResult, "");
+					this.handleHealthStatus(healthStatus);
+				}, (err) => {
+					if (this.pendingLookupPromise === null) return;
+					trace("Resolution error for target " + (0, uri_parser_1.uriToString)(this.target) + ": " + err.message);
+					this.pendingLookupPromise = null;
+					this.stopNextResolutionTimer();
+					this.listener((0, call_interface_1.statusOrFromError)(this.defaultResolutionError), {}, this.latestServiceConfigResult, "");
+				});
+				if (this.isServiceConfigEnabled && this.pendingTxtPromise === null) {
+					this.pendingTxtPromise = this.resolveTxt(hostname);
+					this.pendingTxtPromise.then((txtRecord) => {
+						if (this.pendingTxtPromise === null) return;
+						this.pendingTxtPromise = null;
+						let serviceConfig;
+						try {
+							serviceConfig = (0, service_config_1.extractAndSelectServiceConfig)(txtRecord, this.percentage);
+							if (serviceConfig) this.latestServiceConfigResult = (0, call_interface_1.statusOrFromValue)(serviceConfig);
+							else this.latestServiceConfigResult = null;
+						} catch (err) {
+							this.latestServiceConfigResult = (0, call_interface_1.statusOrFromError)({
+								code: constants_1.Status.UNAVAILABLE,
+								details: `Parsing service config failed with error ${err.message}`
+							});
+						}
+						if (this.latestLookupResult !== null) this.listener(this.latestLookupResult, {}, this.latestServiceConfigResult, "");
+					}, (err) => {});
+				}
+			}
+		}
+		/**
+		* The ResolverListener returns a boolean indicating whether the LB policy
+		* accepted the resolution result. A false result on an otherwise successful
+		* resolution should be treated as a resolution failure.
+		* @param healthStatus
+		*/
+		handleHealthStatus(healthStatus) {
+			if (healthStatus) {
+				this.backoff.stop();
+				this.backoff.reset();
+			} else this.continueResolving = true;
+		}
+		async lookup(hostname) {
+			if (environment_1.GRPC_NODE_USE_ALTERNATIVE_RESOLVER) {
+				trace("Using alternative DNS resolver.");
+				const records = await Promise.allSettled([this.alternativeResolver.resolve4(hostname), this.alternativeResolver.resolve6(hostname)]);
+				if (records.every((result) => result.status === "rejected")) throw new Error(records[0].reason);
+				return records.reduce((acc, result) => {
+					return result.status === "fulfilled" ? [...acc, ...result.value] : acc;
+				}, []).map((addr) => ({
+					host: addr,
+					port: +this.port
+				}));
+			}
+			return (await dns_1.promises.lookup(hostname, { all: true })).map((addr) => ({
+				host: addr.address,
+				port: +this.port
+			}));
+		}
+		async resolveTxt(hostname) {
+			if (environment_1.GRPC_NODE_USE_ALTERNATIVE_RESOLVER) {
+				trace("Using alternative DNS resolver.");
+				return this.alternativeResolver.resolveTxt(hostname);
+			}
+			return dns_1.promises.resolveTxt(hostname);
+		}
+		startNextResolutionTimer() {
+			var _a, _b;
+			clearTimeout(this.nextResolutionTimer);
+			this.nextResolutionTimer = setTimeout(() => {
+				this.stopNextResolutionTimer();
+				if (this.continueResolving) this.startResolutionWithBackoff();
+			}, this.minTimeBetweenResolutionsMs);
+			(_b = (_a = this.nextResolutionTimer).unref) === null || _b === void 0 || _b.call(_a);
+			this.isNextResolutionTimerRunning = true;
+		}
+		stopNextResolutionTimer() {
+			clearTimeout(this.nextResolutionTimer);
+			this.isNextResolutionTimerRunning = false;
+		}
+		startResolutionWithBackoff() {
+			if (this.pendingLookupPromise === null) {
+				this.continueResolving = false;
+				this.backoff.runOnce();
+				this.startNextResolutionTimer();
+				this.startResolution();
+			}
+		}
+		updateResolution() {
+			if (this.pendingLookupPromise === null) {
+				if (this.isNextResolutionTimerRunning || this.backoff.isRunning()) {
+					if (this.isNextResolutionTimerRunning) trace("resolution update delayed by \"min time between resolutions\" rate limit");
+					else trace("resolution update delayed by backoff timer until " + this.backoff.getEndTime().toISOString());
+					this.continueResolving = true;
+				} else this.startResolutionWithBackoff();
+			}
+		}
+		/**
+		* Reset the resolver to the same state it had when it was created. In-flight
+		* DNS requests cannot be cancelled, but they are discarded and their results
+		* will be ignored.
+		*/
+		destroy() {
+			this.continueResolving = false;
+			this.backoff.reset();
+			this.backoff.stop();
+			this.stopNextResolutionTimer();
+			this.pendingLookupPromise = null;
+			this.pendingTxtPromise = null;
+			this.latestLookupResult = null;
+			this.latestServiceConfigResult = null;
+			this.returnedIpResult = false;
+		}
+		/**
+		* Get the default authority for the given target. For IP targets, that is
+		* the IP address. For DNS targets, it is the hostname.
+		* @param target
+		*/
+		static getDefaultAuthority(target) {
+			return target.path;
+		}
+	};
+	/**
+	* Set up the DNS resolver class by registering it as the handler for the
+	* "dns:" prefix and as the default resolver.
+	*/
+	function setup() {
+		(0, resolver_1.registerResolver)("dns", DnsResolver);
+		(0, resolver_1.registerDefaultScheme)("dns");
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/http_proxy.js
+var require_http_proxy = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.parseCIDR = parseCIDR;
+	exports.mapProxyName = mapProxyName;
+	exports.getProxiedConnection = getProxiedConnection;
+	var logging_1 = require_logging();
+	var constants_1 = require_constants();
+	var net_1 = (/* @__PURE__ */ __require())("net");
+	var http = (/* @__PURE__ */ __require())("http");
+	var logging = require_logging();
+	var subchannel_address_1 = require_subchannel_address();
+	var uri_parser_1 = require_uri_parser();
+	var url_1 = (/* @__PURE__ */ __require())("url");
+	var resolver_dns_1 = require_resolver_dns();
+	var TRACER_NAME = "proxy";
+	function trace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	function getProxyInfo() {
+		let proxyEnv = "";
+		let envVar = "";
+		if (process.env.grpc_proxy) {
+			envVar = "grpc_proxy";
+			proxyEnv = process.env.grpc_proxy;
+		} else if (process.env.https_proxy) {
+			envVar = "https_proxy";
+			proxyEnv = process.env.https_proxy;
+		} else if (process.env.http_proxy) {
+			envVar = "http_proxy";
+			proxyEnv = process.env.http_proxy;
+		} else return {};
+		let proxyUrl;
+		try {
+			proxyUrl = new url_1.URL(proxyEnv);
+		} catch (e) {
+			(0, logging_1.log)(constants_1.LogVerbosity.ERROR, `cannot parse value of "${envVar}" env var`);
+			return {};
+		}
+		if (proxyUrl.protocol !== "http:") {
+			(0, logging_1.log)(constants_1.LogVerbosity.ERROR, `"${proxyUrl.protocol}" scheme not supported in proxy URI`);
+			return {};
+		}
+		let userCred = null;
+		if (proxyUrl.username) {
+			if (proxyUrl.password) {
+				(0, logging_1.log)(constants_1.LogVerbosity.INFO, "userinfo found in proxy URI");
+				userCred = decodeURIComponent(`${proxyUrl.username}:${proxyUrl.password}`);
+			} else userCred = proxyUrl.username;
+		}
+		const hostname = proxyUrl.hostname;
+		let port = proxyUrl.port;
+		if (port === "") port = "80";
+		const result = { address: `${hostname}:${port}` };
+		if (userCred) result.creds = userCred;
+		trace("Proxy server " + result.address + " set by environment variable " + envVar);
+		return result;
+	}
+	function getNoProxyHostList() {
+		let noProxyStr = process.env.no_grpc_proxy;
+		let envVar = "no_grpc_proxy";
+		if (!noProxyStr) {
+			noProxyStr = process.env.no_proxy;
+			envVar = "no_proxy";
+		}
+		if (noProxyStr) {
+			trace("No proxy server list set by environment variable " + envVar);
+			return noProxyStr.split(",");
+		} else return [];
+	}
+	function parseCIDR(cidrString) {
+		const splitRange = cidrString.split("/");
+		if (splitRange.length !== 2) return null;
+		const prefixLength = parseInt(splitRange[1], 10);
+		if (!(0, net_1.isIPv4)(splitRange[0]) || Number.isNaN(prefixLength) || prefixLength < 0 || prefixLength > 32) return null;
+		return {
+			ip: ipToInt(splitRange[0]),
+			prefixLength
+		};
+	}
+	function ipToInt(ip) {
+		return ip.split(".").reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0);
+	}
+	function isIpInCIDR(cidr, serverHost) {
+		const ip = cidr.ip;
+		const mask = -1 << 32 - cidr.prefixLength;
+		return (ipToInt(serverHost) & mask) === (ip & mask);
+	}
+	function hostMatchesNoProxyList(serverHost) {
+		for (const host of getNoProxyHostList()) {
+			const parsedCIDR = parseCIDR(host);
+			if ((0, net_1.isIPv4)(serverHost) && parsedCIDR && isIpInCIDR(parsedCIDR, serverHost)) return true;
+			else if (serverHost.endsWith(host)) return true;
+		}
+		return false;
+	}
+	function mapProxyName(target, options) {
+		var _a;
+		const noProxyResult = {
+			target,
+			extraOptions: {}
+		};
+		if (((_a = options["grpc.enable_http_proxy"]) !== null && _a !== void 0 ? _a : 1) === 0) return noProxyResult;
+		if (target.scheme === "unix") return noProxyResult;
+		const proxyInfo = getProxyInfo();
+		if (!proxyInfo.address) return noProxyResult;
+		const hostPort = (0, uri_parser_1.splitHostPort)(target.path);
+		if (!hostPort) return noProxyResult;
+		if (hostMatchesNoProxyList(hostPort.host)) {
+			trace("Not using proxy for target in no_proxy list: " + (0, uri_parser_1.uriToString)(target));
+			return noProxyResult;
+		}
+		const extraOptions = { "grpc.http_connect_target": (0, uri_parser_1.uriToString)(target) };
+		if (proxyInfo.creds) extraOptions["grpc.http_connect_creds"] = proxyInfo.creds;
+		return {
+			target: {
+				scheme: "dns",
+				path: proxyInfo.address
+			},
+			extraOptions
+		};
+	}
+	function getProxiedConnection(address, channelOptions) {
+		var _a;
+		if (!("grpc.http_connect_target" in channelOptions)) return Promise.resolve(null);
+		const realTarget = channelOptions["grpc.http_connect_target"];
+		const parsedTarget = (0, uri_parser_1.parseUri)(realTarget);
+		if (parsedTarget === null) return Promise.resolve(null);
+		const splitHostPost = (0, uri_parser_1.splitHostPort)(parsedTarget.path);
+		if (splitHostPost === null) return Promise.resolve(null);
+		const hostPort = `${splitHostPost.host}:${(_a = splitHostPost.port) !== null && _a !== void 0 ? _a : resolver_dns_1.DEFAULT_PORT}`;
+		const options = {
+			method: "CONNECT",
+			path: hostPort
+		};
+		const headers = { Host: hostPort };
+		if ((0, subchannel_address_1.isTcpSubchannelAddress)(address)) {
+			options.host = address.host;
+			options.port = address.port;
+		} else options.socketPath = address.path;
+		if ("grpc.http_connect_creds" in channelOptions) headers["Proxy-Authorization"] = "Basic " + Buffer.from(channelOptions["grpc.http_connect_creds"]).toString("base64");
+		options.headers = headers;
+		const proxyAddressString = (0, subchannel_address_1.subchannelAddressToString)(address);
+		trace("Using proxy " + proxyAddressString + " to connect to " + options.path);
+		return new Promise((resolve, reject) => {
+			const request = http.request(options);
+			request.once("connect", (res, socket, head) => {
+				request.removeAllListeners();
+				socket.removeAllListeners();
+				if (res.statusCode === 200) {
+					trace("Successfully connected to " + options.path + " through proxy " + proxyAddressString);
+					if (head.length > 0) socket.unshift(head);
+					trace("Successfully established a plaintext connection to " + options.path + " through proxy " + proxyAddressString);
+					resolve(socket);
+				} else {
+					(0, logging_1.log)(constants_1.LogVerbosity.ERROR, "Failed to connect to " + options.path + " through proxy " + proxyAddressString + " with status " + res.statusCode);
+					reject();
+				}
+			});
+			request.once("error", (err) => {
+				request.removeAllListeners();
+				(0, logging_1.log)(constants_1.LogVerbosity.ERROR, "Failed to connect to proxy " + proxyAddressString + " with error " + err.message);
+				reject();
+			});
+			request.end();
+		});
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/stream-decoder.js
+var require_stream_decoder = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.StreamDecoder = void 0;
+	var ReadState;
+	(function(ReadState) {
+		ReadState[ReadState["NO_DATA"] = 0] = "NO_DATA";
+		ReadState[ReadState["READING_SIZE"] = 1] = "READING_SIZE";
+		ReadState[ReadState["READING_MESSAGE"] = 2] = "READING_MESSAGE";
+	})(ReadState || (ReadState = {}));
+	var StreamDecoder = class {
+		constructor(maxReadMessageLength) {
+			this.maxReadMessageLength = maxReadMessageLength;
+			this.readState = ReadState.NO_DATA;
+			this.readCompressFlag = Buffer.alloc(1);
+			this.readPartialSize = Buffer.alloc(4);
+			this.readSizeRemaining = 4;
+			this.readMessageSize = 0;
+			this.readPartialMessage = [];
+			this.readMessageRemaining = 0;
+		}
+		write(data) {
+			let readHead = 0;
+			let toRead;
+			const result = [];
+			while (readHead < data.length) switch (this.readState) {
+				case ReadState.NO_DATA:
+					this.readCompressFlag = data.slice(readHead, readHead + 1);
+					readHead += 1;
+					this.readState = ReadState.READING_SIZE;
+					this.readPartialSize.fill(0);
+					this.readSizeRemaining = 4;
+					this.readMessageSize = 0;
+					this.readMessageRemaining = 0;
+					this.readPartialMessage = [];
+					break;
+				case ReadState.READING_SIZE:
+					toRead = Math.min(data.length - readHead, this.readSizeRemaining);
+					data.copy(this.readPartialSize, 4 - this.readSizeRemaining, readHead, readHead + toRead);
+					this.readSizeRemaining -= toRead;
+					readHead += toRead;
+					if (this.readSizeRemaining === 0) {
+						this.readMessageSize = this.readPartialSize.readUInt32BE(0);
+						if (this.maxReadMessageLength !== -1 && this.readMessageSize > this.maxReadMessageLength) throw new Error(`Received message larger than max (${this.readMessageSize} vs ${this.maxReadMessageLength})`);
+						this.readMessageRemaining = this.readMessageSize;
+						if (this.readMessageRemaining > 0) this.readState = ReadState.READING_MESSAGE;
+						else {
+							const message = Buffer.concat([this.readCompressFlag, this.readPartialSize], 5);
+							this.readState = ReadState.NO_DATA;
+							result.push(message);
+						}
+					}
+					break;
+				case ReadState.READING_MESSAGE:
+					toRead = Math.min(data.length - readHead, this.readMessageRemaining);
+					this.readPartialMessage.push(data.slice(readHead, readHead + toRead));
+					this.readMessageRemaining -= toRead;
+					readHead += toRead;
+					if (this.readMessageRemaining === 0) {
+						const framedMessageBuffers = [this.readCompressFlag, this.readPartialSize].concat(this.readPartialMessage);
+						const framedMessage = Buffer.concat(framedMessageBuffers, this.readMessageSize + 5);
+						this.readState = ReadState.NO_DATA;
+						result.push(framedMessage);
+					}
+					break;
+				default: throw new Error("Unexpected read state");
+			}
+			return result;
+		}
+	};
+	exports.StreamDecoder = StreamDecoder;
+}));
+// node_modules/@grpc/grpc-js/build/src/subchannel-call.js
+var require_subchannel_call = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.Http2SubchannelCall = void 0;
+	var http2 = (/* @__PURE__ */ __require())("http2");
+	var os = (/* @__PURE__ */ __require())("os");
+	var constants_1 = require_constants();
+	var metadata_1 = require_metadata();
+	var stream_decoder_1 = require_stream_decoder();
+	var logging = require_logging();
+	var constants_2 = require_constants();
+	var TRACER_NAME = "subchannel_call";
+	/**
+	* Should do approximately the same thing as util.getSystemErrorName but the
+	* TypeScript types don't have that function for some reason so I just made my
+	* own.
+	* @param errno
+	*/
+	function getSystemErrorName(errno) {
+		for (const [name, num] of Object.entries(os.constants.errno)) if (num === errno) return name;
+		return "Unknown system error " + errno;
+	}
+	function mapHttpStatusCode(code) {
+		const details = `Received HTTP status code ${code}`;
+		let mappedStatusCode;
+		switch (code) {
+			case 400:
+				mappedStatusCode = constants_1.Status.INTERNAL;
+				break;
+			case 401:
+				mappedStatusCode = constants_1.Status.UNAUTHENTICATED;
+				break;
+			case 403:
+				mappedStatusCode = constants_1.Status.PERMISSION_DENIED;
+				break;
+			case 404:
+				mappedStatusCode = constants_1.Status.UNIMPLEMENTED;
+				break;
+			case 429:
+			case 502:
+			case 503:
+			case 504:
+				mappedStatusCode = constants_1.Status.UNAVAILABLE;
+				break;
+			default: mappedStatusCode = constants_1.Status.UNKNOWN;
+		}
+		return {
+			code: mappedStatusCode,
+			details,
+			metadata: new metadata_1.Metadata()
+		};
+	}
+	var Http2SubchannelCall = class {
+		constructor(http2Stream, callEventTracker, listener, transport, callId) {
+			var _a;
+			this.http2Stream = http2Stream;
+			this.callEventTracker = callEventTracker;
+			this.listener = listener;
+			this.transport = transport;
+			this.callId = callId;
+			this.isReadFilterPending = false;
+			this.isPushPending = false;
+			this.canPush = false;
+			/**
+			* Indicates that an 'end' event has come from the http2 stream, so there
+			* will be no more data events.
+			*/
+			this.readsClosed = false;
+			this.statusOutput = false;
+			this.unpushedReadMessages = [];
+			this.finalStatus = null;
+			this.internalError = null;
+			this.serverEndedCall = false;
+			this.connectionDropped = false;
+			const maxReceiveMessageLength = (_a = transport.getOptions()["grpc.max_receive_message_length"]) !== null && _a !== void 0 ? _a : constants_1.DEFAULT_MAX_RECEIVE_MESSAGE_LENGTH;
+			this.decoder = new stream_decoder_1.StreamDecoder(maxReceiveMessageLength);
+			http2Stream.on("response", (headers, flags) => {
+				if (this.traceEnabled) {
+					let headersString = "";
+					for (const header of Object.keys(headers)) headersString += "		" + header + ": " + headers[header] + "\n";
+					this.trace("Received server headers:\n" + headersString);
+				}
+				this.httpStatusCode = headers[":status"];
+				if (flags & http2.constants.NGHTTP2_FLAG_END_STREAM) this.handleTrailers(headers);
+				else {
+					let metadata;
+					try {
+						metadata = metadata_1.Metadata.fromHttp2Headers(headers);
+					} catch (error) {
+						this.endCall({
+							code: constants_1.Status.UNKNOWN,
+							details: error.message,
+							metadata: new metadata_1.Metadata()
+						});
+						return;
+					}
+					this.listener.onReceiveMetadata(metadata);
+				}
+			});
+			http2Stream.on("trailers", (headers) => {
+				this.handleTrailers(headers);
+			});
+			http2Stream.on("data", (data) => {
+				if (this.statusOutput) return;
+				if (this.traceEnabled) this.trace("receive HTTP/2 data frame of length " + data.length);
+				let messages;
+				try {
+					messages = this.decoder.write(data);
+				} catch (e) {
+					if (this.httpStatusCode !== void 0 && this.httpStatusCode !== 200) {
+						const mappedStatus = mapHttpStatusCode(this.httpStatusCode);
+						this.cancelWithStatus(mappedStatus.code, mappedStatus.details);
+					} else this.cancelWithStatus(constants_1.Status.RESOURCE_EXHAUSTED, e.message);
+					return;
+				}
+				for (const message of messages) {
+					if (this.traceEnabled) this.trace("parsed message of length " + message.length);
+					this.callEventTracker.addMessageReceived();
+					this.tryPush(message);
+				}
+			});
+			http2Stream.on("end", () => {
+				this.readsClosed = true;
+				this.maybeOutputStatus();
+			});
+			http2Stream.on("close", () => {
+				this.serverEndedCall = true;
+				process.nextTick(() => {
+					var _a;
+					if (this.traceEnabled) this.trace("HTTP/2 stream closed with code " + http2Stream.rstCode);
+					if (((_a = this.finalStatus) === null || _a === void 0 ? void 0 : _a.code) === constants_1.Status.OK) return;
+					let code;
+					let details = "";
+					switch (http2Stream.rstCode) {
+						case http2.constants.NGHTTP2_NO_ERROR:
+							if (this.finalStatus !== null) return;
+							if (this.httpStatusCode && this.httpStatusCode !== 200) {
+								const mappedStatus = mapHttpStatusCode(this.httpStatusCode);
+								code = mappedStatus.code;
+								details = mappedStatus.details;
+							} else {
+								code = constants_1.Status.INTERNAL;
+								details = `Received RST_STREAM with code ${http2Stream.rstCode} (Call ended without gRPC status)`;
+							}
+							break;
+						case http2.constants.NGHTTP2_REFUSED_STREAM:
+							code = constants_1.Status.UNAVAILABLE;
+							details = "Stream refused by server";
+							break;
+						case http2.constants.NGHTTP2_CANCEL:
+							if (this.connectionDropped) {
+								code = constants_1.Status.UNAVAILABLE;
+								details = "Connection dropped";
+							} else {
+								code = constants_1.Status.CANCELLED;
+								details = "Call cancelled";
+							}
+							break;
+						case http2.constants.NGHTTP2_ENHANCE_YOUR_CALM:
+							code = constants_1.Status.RESOURCE_EXHAUSTED;
+							details = "Bandwidth exhausted or memory limit exceeded";
+							break;
+						case http2.constants.NGHTTP2_INADEQUATE_SECURITY:
+							code = constants_1.Status.PERMISSION_DENIED;
+							details = "Protocol not secure enough";
+							break;
+						case http2.constants.NGHTTP2_INTERNAL_ERROR:
+							code = constants_1.Status.INTERNAL;
+							if (this.internalError === null) details = `Received RST_STREAM with code ${http2Stream.rstCode} (Internal server error)`;
+							else if (this.internalError.code === "ECONNRESET" || this.internalError.code === "ETIMEDOUT") {
+								code = constants_1.Status.UNAVAILABLE;
+								details = this.internalError.message;
+							} else details = `Received RST_STREAM with code ${http2Stream.rstCode} triggered by internal client error: ${this.internalError.message}`;
+							break;
+						default:
+							code = constants_1.Status.INTERNAL;
+							details = `Received RST_STREAM with code ${http2Stream.rstCode}`;
+					}
+					this.endCall({
+						code,
+						details,
+						metadata: new metadata_1.Metadata(),
+						rstCode: http2Stream.rstCode
+					});
+				});
+			});
+			http2Stream.on("error", (err) => {
+				if (err.code !== "ERR_HTTP2_STREAM_ERROR") {
+					if (this.traceEnabled) this.trace("Node error event: message=" + err.message + " code=" + err.code + " errno=" + getSystemErrorName(err.errno) + " syscall=" + err.syscall);
+					this.internalError = err;
+				}
+				this.callEventTracker.onStreamEnd(false);
+			});
+		}
+		getDeadlineInfo() {
+			return [`remote_addr=${this.getPeer()}`];
+		}
+		onDisconnect() {
+			this.connectionDropped = true;
+			setImmediate(() => {
+				this.endCall({
+					code: constants_1.Status.UNAVAILABLE,
+					details: "Connection dropped",
+					metadata: new metadata_1.Metadata()
+				});
+			});
+		}
+		outputStatus() {
+			if (!this.statusOutput) {
+				this.statusOutput = true;
+				if (this.traceEnabled) this.trace("ended with status: code=" + this.finalStatus.code + " details=\"" + this.finalStatus.details + "\"");
+				this.callEventTracker.onCallEnd(this.finalStatus);
+				process.nextTick(() => {
+					this.listener.onReceiveStatus(this.finalStatus);
+				});
+				this.http2Stream.resume();
+			}
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
+		trace(text) {
+			if (this.traceEnabled) logging.trace(constants_2.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callId + "] " + text);
+		}
+		/**
+		* On first call, emits a 'status' event with the given StatusObject.
+		* Subsequent calls are no-ops.
+		* @param status The status of the call.
+		*/
+		endCall(status) {
+			if (this.finalStatus === null || this.finalStatus.code === constants_1.Status.OK) {
+				this.finalStatus = status;
+				this.maybeOutputStatus();
+			}
+			this.destroyHttp2Stream();
+		}
+		maybeOutputStatus() {
+			if (this.finalStatus !== null) {
+				if (this.finalStatus.code !== constants_1.Status.OK || this.readsClosed && this.unpushedReadMessages.length === 0 && !this.isReadFilterPending && !this.isPushPending) this.outputStatus();
+			}
+		}
+		push(message) {
+			if (this.traceEnabled) this.trace("pushing to reader message of length " + (message instanceof Buffer ? message.length : null));
+			this.canPush = false;
+			this.isPushPending = true;
+			process.nextTick(() => {
+				this.isPushPending = false;
+				if (this.statusOutput) return;
+				this.listener.onReceiveMessage(message);
+				this.maybeOutputStatus();
+			});
+		}
+		tryPush(messageBytes) {
+			if (this.canPush) {
+				this.http2Stream.pause();
+				this.push(messageBytes);
+			} else {
+				if (this.traceEnabled) this.trace("unpushedReadMessages.push message of length " + messageBytes.length);
+				this.unpushedReadMessages.push(messageBytes);
+			}
+		}
+		handleTrailers(headers) {
+			this.serverEndedCall = true;
+			this.callEventTracker.onStreamEnd(true);
+			if (this.traceEnabled) {
+				let headersString = "";
+				for (const header of Object.keys(headers)) headersString += "		" + header + ": " + headers[header] + "\n";
+				this.trace("Received server trailers:\n" + headersString);
+			}
+			let metadata;
+			try {
+				metadata = metadata_1.Metadata.fromHttp2Headers(headers);
+			} catch (e) {
+				metadata = new metadata_1.Metadata();
+			}
+			const statusValues = metadata.get("grpc-status");
+			let status;
+			if (statusValues.length > 0 && typeof statusValues[0] === "string") {
+				const receivedStatus = Number(statusValues[0]);
+				if (this.traceEnabled) this.trace("received status code " + receivedStatus + " from server");
+				metadata.remove("grpc-status");
+				let details = "";
+				const messageValues = metadata.get("grpc-message");
+				if (messageValues.length > 0 && typeof messageValues[0] === "string") {
+					const messageString = messageValues[0];
+					try {
+						details = decodeURI(messageString);
+					} catch (error) {
+						details = messageString;
+					}
+					metadata.remove("grpc-message");
+					if (this.traceEnabled) this.trace("received status details string \"" + details + "\" from server");
+				}
+				status = {
+					code: receivedStatus,
+					details,
+					metadata
+				};
+			} else if (this.httpStatusCode) {
+				status = mapHttpStatusCode(this.httpStatusCode);
+				status.metadata = metadata;
+			} else status = {
+				code: constants_1.Status.UNKNOWN,
+				details: "No status information received",
+				metadata
+			};
+			this.endCall(status);
+		}
+		destroyHttp2Stream() {
+			var _a;
+			if (this.http2Stream.destroyed) return;
+			if (this.serverEndedCall) {
+				if (!this.http2Stream.writableEnded) this.http2Stream.end();
+			} else {
+				let code;
+				if (((_a = this.finalStatus) === null || _a === void 0 ? void 0 : _a.code) === constants_1.Status.OK) code = http2.constants.NGHTTP2_NO_ERROR;
+				else code = http2.constants.NGHTTP2_CANCEL;
+				if (this.traceEnabled) this.trace("close http2 stream with code " + code);
+				this.http2Stream.close(code);
+			}
+		}
+		cancelWithStatus(status, details) {
+			if (this.traceEnabled) this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
+			this.endCall({
+				code: status,
+				details,
+				metadata: new metadata_1.Metadata()
+			});
+		}
+		getStatus() {
+			return this.finalStatus;
+		}
+		getPeer() {
+			return this.transport.getPeerName();
+		}
+		getCallNumber() {
+			return this.callId;
+		}
+		getAuthContext() {
+			return this.transport.getAuthContext();
+		}
+		startRead() {
+			if (this.finalStatus !== null && this.finalStatus.code !== constants_1.Status.OK) {
+				this.readsClosed = true;
+				this.maybeOutputStatus();
+				return;
+			}
+			this.canPush = true;
+			if (this.unpushedReadMessages.length > 0) {
+				const nextMessage = this.unpushedReadMessages.shift();
+				this.push(nextMessage);
+				return;
+			}
+			this.http2Stream.resume();
+		}
+		sendMessageWithContext(context, message) {
+			if (this.traceEnabled) this.trace("write() called with message of length " + message.length);
+			const cb = (error) => {
+				process.nextTick(() => {
+					var _a;
+					let code = constants_1.Status.UNAVAILABLE;
+					if ((error === null || error === void 0 ? void 0 : error.code) === "ERR_STREAM_WRITE_AFTER_END") code = constants_1.Status.INTERNAL;
+					if (error) this.endCall({
+						code,
+						details: `Write error: ${error.message}`,
+						metadata: new metadata_1.Metadata(),
+						rstCode: this.http2Stream.rstCode
+					});
+					(_a = context.callback) === null || _a === void 0 || _a.call(context);
+				});
+			};
+			if (this.traceEnabled) this.trace("sending data chunk of length " + message.length);
+			this.callEventTracker.addMessageSent();
+			try {
+				this.http2Stream.write(message, cb);
+			} catch (error) {
+				this.endCall({
+					code: constants_1.Status.UNAVAILABLE,
+					details: `Write failed with error ${error.message}`,
+					metadata: new metadata_1.Metadata()
+				});
+			}
+		}
+		halfClose() {
+			this.trace("end() called");
+			if (this.http2Stream.destroyed || this.http2Stream.writableEnded) return;
+			this.trace("calling end() on HTTP/2 stream");
+			this.http2Stream.end();
+		}
+	};
+	exports.Http2SubchannelCall = Http2SubchannelCall;
+}));
+// node_modules/@grpc/grpc-js/build/src/transport.js
+var require_transport = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.Http2SubchannelConnector = void 0;
+	var http2 = (/* @__PURE__ */ __require())("http2");
+	var tls_1 = (/* @__PURE__ */ __require())("tls");
+	var channelz_1 = require_channelz();
+	var constants_1 = require_constants();
+	var http_proxy_1 = require_http_proxy();
+	var logging = require_logging();
+	var resolver_1 = require_resolver();
+	var subchannel_address_1 = require_subchannel_address();
+	var uri_parser_1 = require_uri_parser();
+	var net = (/* @__PURE__ */ __require())("net");
+	var subchannel_call_1 = require_subchannel_call();
+	var call_number_1 = require_call_number();
+	var TRACER_NAME = "transport";
+	var FLOW_CONTROL_TRACER_NAME = "transport_flowctrl";
+	var clientVersion = (init_package(), __toCommonJS(package_exports).default).version;
+	var { HTTP2_HEADER_AUTHORITY, HTTP2_HEADER_CONTENT_TYPE, HTTP2_HEADER_METHOD, HTTP2_HEADER_PATH, HTTP2_HEADER_TE, HTTP2_HEADER_USER_AGENT } = http2.constants;
+	var KEEPALIVE_TIMEOUT_MS = 2e4;
+	var tooManyPingsData = Buffer.from("too_many_pings", "ascii");
+	var Http2Transport = class {
+		constructor(session, subchannelAddress, options, remoteName) {
+			this.session = session;
+			this.options = options;
+			this.remoteName = remoteName;
+			/**
+			* Timer reference indicating when to send the next ping or when the most recent ping will be considered lost.
+			*/
+			this.keepaliveTimer = null;
+			/**
+			* Indicates that the keepalive timer ran out while there were no active
+			* calls, and a ping should be sent the next time a call starts.
+			*/
+			this.pendingSendKeepalivePing = false;
+			this.activeCalls = /* @__PURE__ */ new Set();
+			this.disconnectListeners = [];
+			this.disconnectHandled = false;
+			this.channelzEnabled = true;
+			this.keepalivesSent = 0;
+			this.messagesSent = 0;
+			this.messagesReceived = 0;
+			this.lastMessageSentTimestamp = null;
+			this.lastMessageReceivedTimestamp = null;
+			this.subchannelAddressString = (0, subchannel_address_1.subchannelAddressToString)(subchannelAddress);
+			if (options["grpc.enable_channelz"] === 0) {
+				this.channelzEnabled = false;
+				this.streamTracker = new channelz_1.ChannelzCallTrackerStub();
+			} else this.streamTracker = new channelz_1.ChannelzCallTracker();
+			this.channelzRef = (0, channelz_1.registerChannelzSocket)(this.subchannelAddressString, () => this.getChannelzInfo(), this.channelzEnabled);
+			this.userAgent = [
+				options["grpc.primary_user_agent"],
+				`grpc-node-js/${clientVersion}`,
+				options["grpc.secondary_user_agent"]
+			].filter((e) => e).join(" ");
+			if ("grpc.keepalive_time_ms" in options) this.keepaliveTimeMs = options["grpc.keepalive_time_ms"];
+			else this.keepaliveTimeMs = -1;
+			if ("grpc.keepalive_timeout_ms" in options) this.keepaliveTimeoutMs = options["grpc.keepalive_timeout_ms"];
+			else this.keepaliveTimeoutMs = KEEPALIVE_TIMEOUT_MS;
+			if ("grpc.keepalive_permit_without_calls" in options) this.keepaliveWithoutCalls = options["grpc.keepalive_permit_without_calls"] === 1;
+			else this.keepaliveWithoutCalls = false;
+			session.once("close", () => {
+				this.trace("session closed");
+				this.handleDisconnect();
+			});
+			session.once("goaway", (errorCode, lastStreamID, opaqueData) => {
+				let tooManyPings = false;
+				if (errorCode === http2.constants.NGHTTP2_ENHANCE_YOUR_CALM && opaqueData && opaqueData.equals(tooManyPingsData)) tooManyPings = true;
+				if (this.traceEnabled) this.trace("connection closed by GOAWAY with code " + errorCode + " and data " + (opaqueData === null || opaqueData === void 0 ? void 0 : opaqueData.toString()));
+				this.reportDisconnectToOwner(tooManyPings);
+			});
+			session.once("error", (error) => {
+				if (this.traceEnabled) this.trace("connection closed with error " + error.message);
+				this.handleDisconnect();
+			});
+			session.socket.once("close", (hadError) => {
+				if (this.traceEnabled) this.trace("connection closed. hadError=" + hadError);
+				this.handleDisconnect();
+			});
+			if (this.traceEnabled) {
+				session.on("remoteSettings", (settings) => {
+					this.trace("new settings received" + (this.session !== session ? " on the old connection" : "") + ": " + JSON.stringify(settings));
+				});
+				session.on("localSettings", (settings) => {
+					this.trace("local settings acknowledged by remote" + (this.session !== session ? " on the old connection" : "") + ": " + JSON.stringify(settings));
+				});
+			}
+			if (this.keepaliveWithoutCalls) this.maybeStartKeepalivePingTimer();
+			if (session.socket instanceof tls_1.TLSSocket && session.socket.authorized) this.authContext = {
+				transportSecurityType: "ssl",
+				sslPeerCertificate: session.socket.getPeerCertificate()
+			};
+			else this.authContext = {};
+		}
+		getChannelzInfo() {
+			var _a, _b, _c;
+			const sessionSocket = this.session.socket;
+			const remoteAddress = sessionSocket.remoteAddress ? (0, subchannel_address_1.stringToSubchannelAddress)(sessionSocket.remoteAddress, sessionSocket.remotePort) : null;
+			const localAddress = sessionSocket.localAddress ? (0, subchannel_address_1.stringToSubchannelAddress)(sessionSocket.localAddress, sessionSocket.localPort) : null;
+			let tlsInfo;
+			if (this.session.encrypted) {
+				const tlsSocket = sessionSocket;
+				const cipherInfo = tlsSocket.getCipher();
+				const certificate = tlsSocket.getCertificate();
+				const peerCertificate = tlsSocket.getPeerCertificate();
+				tlsInfo = {
+					cipherSuiteStandardName: (_a = cipherInfo.standardName) !== null && _a !== void 0 ? _a : null,
+					cipherSuiteOtherName: cipherInfo.standardName ? null : cipherInfo.name,
+					localCertificate: certificate && "raw" in certificate ? certificate.raw : null,
+					remoteCertificate: peerCertificate && "raw" in peerCertificate ? peerCertificate.raw : null
+				};
+			} else tlsInfo = null;
+			return {
+				remoteAddress,
+				localAddress,
+				security: tlsInfo,
+				remoteName: this.remoteName,
+				streamsStarted: this.streamTracker.callsStarted,
+				streamsSucceeded: this.streamTracker.callsSucceeded,
+				streamsFailed: this.streamTracker.callsFailed,
+				messagesSent: this.messagesSent,
+				messagesReceived: this.messagesReceived,
+				keepAlivesSent: this.keepalivesSent,
+				lastLocalStreamCreatedTimestamp: this.streamTracker.lastCallStartedTimestamp,
+				lastRemoteStreamCreatedTimestamp: null,
+				lastMessageSentTimestamp: this.lastMessageSentTimestamp,
+				lastMessageReceivedTimestamp: this.lastMessageReceivedTimestamp,
+				localFlowControlWindow: (_b = this.session.state.localWindowSize) !== null && _b !== void 0 ? _b : null,
+				remoteFlowControlWindow: (_c = this.session.state.remoteWindowSize) !== null && _c !== void 0 ? _c : null
+			};
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
+		get keepaliveTraceEnabled() {
+			return logging.isTracerEnabled("keepalive");
+		}
+		get flowControlTraceEnabled() {
+			return logging.isTracerEnabled(FLOW_CONTROL_TRACER_NAME);
+		}
+		get internalsTraceEnabled() {
+			return logging.isTracerEnabled("transport_internals");
+		}
+		trace(text) {
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		keepaliveTrace(text) {
+			if (this.keepaliveTraceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, "keepalive", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		flowControlTrace(text) {
+			if (this.flowControlTraceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, FLOW_CONTROL_TRACER_NAME, "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		internalsTrace(text) {
+			if (this.internalsTraceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, "transport_internals", "(" + this.channelzRef.id + ") " + this.subchannelAddressString + " " + text);
+		}
+		/**
+		* Indicate to the owner of this object that this transport should no longer
+		* be used. That happens if the connection drops, or if the server sends a
+		* GOAWAY.
+		* @param tooManyPings If true, this was triggered by a GOAWAY with data
+		* indicating that the session was closed becaues the client sent too many
+		* pings.
+		* @returns
+		*/
+		reportDisconnectToOwner(tooManyPings) {
+			if (this.disconnectHandled) return;
+			this.disconnectHandled = true;
+			this.disconnectListeners.forEach((listener) => listener(tooManyPings));
+		}
+		/**
+		* Handle connection drops, but not GOAWAYs.
+		*/
+		handleDisconnect() {
+			this.clearKeepaliveTimeout();
+			this.reportDisconnectToOwner(false);
+			for (const call of this.activeCalls) call.onDisconnect();
+			setImmediate(() => {
+				this.session.destroy();
+			});
+		}
+		addDisconnectListener(listener) {
+			this.disconnectListeners.push(listener);
+		}
+		canSendPing() {
+			return !this.session.destroyed && this.keepaliveTimeMs > 0 && (this.keepaliveWithoutCalls || this.activeCalls.size > 0);
+		}
+		maybeSendPing() {
+			var _a, _b;
+			if (!this.canSendPing()) {
+				this.pendingSendKeepalivePing = true;
+				return;
+			}
+			if (this.keepaliveTimer) {
+				console.error("keepaliveTimeout is not null");
+				return;
+			}
+			if (this.channelzEnabled) this.keepalivesSent += 1;
+			if (this.keepaliveTraceEnabled) this.keepaliveTrace("Sending ping with timeout " + this.keepaliveTimeoutMs + "ms");
+			this.keepaliveTimer = setTimeout(() => {
+				this.keepaliveTimer = null;
+				this.keepaliveTrace("Ping timeout passed without response");
+				this.handleDisconnect();
+			}, this.keepaliveTimeoutMs);
+			(_b = (_a = this.keepaliveTimer).unref) === null || _b === void 0 || _b.call(_a);
+			let pingSendError = "";
+			try {
+				if (!this.session.ping((err, duration, payload) => {
+					this.clearKeepaliveTimeout();
+					if (err) {
+						if (this.keepaliveTraceEnabled) this.keepaliveTrace("Ping failed with error " + err.message);
+						this.handleDisconnect();
+					} else {
+						this.keepaliveTrace("Received ping response");
+						this.maybeStartKeepalivePingTimer();
+					}
+				})) pingSendError = "Ping returned false";
+			} catch (e) {
+				pingSendError = (e instanceof Error ? e.message : "") || "Unknown error";
+			}
+			if (pingSendError) {
+				if (this.keepaliveTraceEnabled) this.keepaliveTrace("Ping send failed: " + pingSendError);
+				this.handleDisconnect();
+			}
+		}
+		/**
+		* Starts the keepalive ping timer if appropriate. If the timer already ran
+		* out while there were no active requests, instead send a ping immediately.
+		* If the ping timer is already running or a ping is currently in flight,
+		* instead do nothing and wait for them to resolve.
+		*/
+		maybeStartKeepalivePingTimer() {
+			var _a, _b;
+			if (!this.canSendPing()) return;
+			if (this.pendingSendKeepalivePing) {
+				this.pendingSendKeepalivePing = false;
+				this.maybeSendPing();
+			} else if (!this.keepaliveTimer) {
+				this.keepaliveTrace("Starting keepalive timer for " + this.keepaliveTimeMs + "ms");
+				this.keepaliveTimer = setTimeout(() => {
+					this.keepaliveTimer = null;
+					this.maybeSendPing();
+				}, this.keepaliveTimeMs);
+				(_b = (_a = this.keepaliveTimer).unref) === null || _b === void 0 || _b.call(_a);
+			}
+		}
+		/**
+		* Clears whichever keepalive timeout is currently active, if any.
+		*/
+		clearKeepaliveTimeout() {
+			if (this.keepaliveTimer) {
+				clearTimeout(this.keepaliveTimer);
+				this.keepaliveTimer = null;
+			}
+		}
+		removeActiveCall(call) {
+			this.activeCalls.delete(call);
+			if (this.activeCalls.size === 0) this.session.unref();
+		}
+		addActiveCall(call) {
+			this.activeCalls.add(call);
+			if (this.activeCalls.size === 1) {
+				this.session.ref();
+				if (!this.keepaliveWithoutCalls) this.maybeStartKeepalivePingTimer();
+			}
+		}
+		createCall(metadata, host, method, listener, subchannelCallStatsTracker, callId) {
+			const headers = metadata.toHttp2Headers();
+			headers[HTTP2_HEADER_AUTHORITY] = host;
+			headers[HTTP2_HEADER_USER_AGENT] = this.userAgent;
+			headers[HTTP2_HEADER_CONTENT_TYPE] = "application/grpc";
+			headers[HTTP2_HEADER_METHOD] = "POST";
+			headers[HTTP2_HEADER_PATH] = method;
+			headers[HTTP2_HEADER_TE] = "trailers";
+			let http2Stream;
+			try {
+				http2Stream = this.session.request(headers);
+			} catch (e) {
+				this.handleDisconnect();
+				throw e;
+			}
+			if (this.flowControlTraceEnabled) this.flowControlTrace("local window size: " + this.session.state.localWindowSize + " remote window size: " + this.session.state.remoteWindowSize);
+			if (this.internalsTraceEnabled) this.internalsTrace("session.closed=" + this.session.closed + " session.destroyed=" + this.session.destroyed + " session.socket.destroyed=" + this.session.socket.destroyed);
+			let eventTracker;
+			let call;
+			if (this.channelzEnabled) {
+				this.streamTracker.addCallStarted();
+				eventTracker = {
+					addMessageSent: () => {
+						var _a;
+						this.messagesSent += 1;
+						this.lastMessageSentTimestamp = Date.now();
+						(_a = subchannelCallStatsTracker.addMessageSent) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
+					},
+					addMessageReceived: () => {
+						var _a;
+						this.messagesReceived += 1;
+						this.lastMessageReceivedTimestamp = Date.now();
+						(_a = subchannelCallStatsTracker.addMessageReceived) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
+					},
+					onCallEnd: (status) => {
+						var _a;
+						(_a = subchannelCallStatsTracker.onCallEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, status);
+						this.removeActiveCall(call);
+					},
+					onStreamEnd: (success) => {
+						var _a;
+						if (success) this.streamTracker.addCallSucceeded();
+						else this.streamTracker.addCallFailed();
+						(_a = subchannelCallStatsTracker.onStreamEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, success);
+					}
+				};
+			} else eventTracker = {
+				addMessageSent: () => {
+					var _a;
+					(_a = subchannelCallStatsTracker.addMessageSent) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
+				},
+				addMessageReceived: () => {
+					var _a;
+					(_a = subchannelCallStatsTracker.addMessageReceived) === null || _a === void 0 || _a.call(subchannelCallStatsTracker);
+				},
+				onCallEnd: (status) => {
+					var _a;
+					(_a = subchannelCallStatsTracker.onCallEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, status);
+					this.removeActiveCall(call);
+				},
+				onStreamEnd: (success) => {
+					var _a;
+					(_a = subchannelCallStatsTracker.onStreamEnd) === null || _a === void 0 || _a.call(subchannelCallStatsTracker, success);
+				}
+			};
+			call = new subchannel_call_1.Http2SubchannelCall(http2Stream, eventTracker, listener, this, callId !== null && callId !== void 0 ? callId : (0, call_number_1.getNextCallNumber)());
+			this.addActiveCall(call);
+			return call;
+		}
+		getChannelzRef() {
+			return this.channelzRef;
+		}
+		getPeerName() {
+			return this.subchannelAddressString;
+		}
+		getOptions() {
+			return this.options;
+		}
+		getAuthContext() {
+			return this.authContext;
+		}
+		shutdown() {
+			this.session.close();
+			(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
+		}
+	};
+	var Http2SubchannelConnector = class {
+		constructor(channelTarget) {
+			this.channelTarget = channelTarget;
+			this.session = null;
+			this.isShutdown = false;
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
+		trace(text) {
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, (0, uri_parser_1.uriToString)(this.channelTarget) + " " + text);
+		}
+		createSession(secureConnectResult, address, options) {
+			if (this.isShutdown) return Promise.reject();
+			if (secureConnectResult.socket.closed) return Promise.reject("Connection closed before starting HTTP/2 handshake");
+			return new Promise((resolve, reject) => {
+				var _a, _b, _c, _d, _e, _f, _g, _h;
+				let remoteName = null;
+				let realTarget = this.channelTarget;
+				if ("grpc.http_connect_target" in options) {
+					const parsedTarget = (0, uri_parser_1.parseUri)(options["grpc.http_connect_target"]);
+					if (parsedTarget) {
+						realTarget = parsedTarget;
+						remoteName = (0, uri_parser_1.uriToString)(parsedTarget);
+					}
+				}
+				const scheme = secureConnectResult.secure ? "https" : "http";
+				const targetPath = (0, resolver_1.getDefaultAuthority)(realTarget);
+				const closeHandler = () => {
+					var _a;
+					(_a = this.session) === null || _a === void 0 || _a.destroy();
+					this.session = null;
+					setImmediate(() => {
+						if (!reportedError) {
+							reportedError = true;
+							reject(`${errorMessage.trim()} (${(/* @__PURE__ */ new Date()).toISOString()})`);
+						}
+					});
+				};
+				const errorHandler = (error) => {
+					var _a;
+					(_a = this.session) === null || _a === void 0 || _a.destroy();
+					errorMessage = error.message;
+					if (this.traceEnabled) this.trace("connection failed with error " + errorMessage);
+					if (!reportedError) {
+						reportedError = true;
+						reject(`${errorMessage} (${(/* @__PURE__ */ new Date()).toISOString()})`);
+					}
+				};
+				const sessionOptions = {
+					createConnection: (authority, option) => {
+						return secureConnectResult.socket;
+					},
+					settings: { initialWindowSize: (_d = (_a = options["grpc-node.flow_control_window"]) !== null && _a !== void 0 ? _a : (_c = (_b = http2.getDefaultSettings) === null || _b === void 0 ? void 0 : _b.call(http2)) === null || _c === void 0 ? void 0 : _c.initialWindowSize) !== null && _d !== void 0 ? _d : 65535 },
+					maxSendHeaderBlockLength: Number.MAX_SAFE_INTEGER,
+					maxSessionMemory: (_e = options["grpc-node.max_session_memory"]) !== null && _e !== void 0 ? _e : Number.MAX_SAFE_INTEGER
+				};
+				const session = http2.connect(`${scheme}://${targetPath}`, sessionOptions);
+				const defaultWin = (_h = (_g = (_f = http2.getDefaultSettings) === null || _f === void 0 ? void 0 : _f.call(http2)) === null || _g === void 0 ? void 0 : _g.initialWindowSize) !== null && _h !== void 0 ? _h : 65535;
+				const connWin = options["grpc-node.flow_control_window"];
+				this.session = session;
+				let errorMessage = "Failed to connect";
+				let reportedError = false;
+				session.unref();
+				session.once("remoteSettings", () => {
+					var _a;
+					if (connWin && connWin > defaultWin) try {
+						session.setLocalWindowSize(connWin);
+					} catch (_b) {
+						const delta = connWin - ((_a = session.state.localWindowSize) !== null && _a !== void 0 ? _a : defaultWin);
+						if (delta > 0) session.incrementWindowSize(delta);
+					}
+					session.removeAllListeners();
+					secureConnectResult.socket.removeListener("close", closeHandler);
+					secureConnectResult.socket.removeListener("error", errorHandler);
+					resolve(new Http2Transport(session, address, options, remoteName));
+					this.session = null;
+				});
+				session.once("close", closeHandler);
+				session.once("error", errorHandler);
+				secureConnectResult.socket.once("close", closeHandler);
+				secureConnectResult.socket.once("error", errorHandler);
+			});
+		}
+		tcpConnect(address, options) {
+			return (0, http_proxy_1.getProxiedConnection)(address, options).then((proxiedSocket) => {
+				if (proxiedSocket) return proxiedSocket;
+				else return new Promise((resolve, reject) => {
+					const closeCallback = () => {
+						reject(/* @__PURE__ */ new Error("Socket closed"));
+					};
+					const errorCallback = (error) => {
+						reject(error);
+					};
+					const socket = net.connect(address, () => {
+						socket.removeListener("close", closeCallback);
+						socket.removeListener("error", errorCallback);
+						resolve(socket);
+					});
+					socket.once("close", closeCallback);
+					socket.once("error", errorCallback);
+				});
+			});
+		}
+		async connect(address, secureConnector, options) {
+			if (this.isShutdown) return Promise.reject();
+			let tcpConnection = null;
+			let secureConnectResult = null;
+			const addressString = (0, subchannel_address_1.subchannelAddressToString)(address);
+			try {
+				if (this.traceEnabled) this.trace(addressString + " Waiting for secureConnector to be ready");
+				await secureConnector.waitForReady();
+				if (this.traceEnabled) this.trace(addressString + " secureConnector is ready");
+				tcpConnection = await this.tcpConnect(address, options);
+				tcpConnection.setNoDelay();
+				if (this.traceEnabled) this.trace(addressString + " Established TCP connection");
+				secureConnectResult = await secureConnector.connect(tcpConnection);
+				if (this.traceEnabled) this.trace(addressString + " Established secure connection");
+				return this.createSession(secureConnectResult, address, options);
+			} catch (e) {
+				tcpConnection === null || tcpConnection === void 0 || tcpConnection.destroy();
+				secureConnectResult === null || secureConnectResult === void 0 || secureConnectResult.socket.destroy();
+				throw e;
+			}
+		}
+		shutdown() {
+			var _a;
+			this.isShutdown = true;
+			(_a = this.session) === null || _a === void 0 || _a.close();
+			this.session = null;
+		}
+	};
+	exports.Http2SubchannelConnector = Http2SubchannelConnector;
+}));
+// node_modules/@grpc/grpc-js/build/src/subchannel-pool.js
+var require_subchannel_pool = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.SubchannelPool = void 0;
+	exports.getSubchannelPool = getSubchannelPool;
+	var channel_options_1 = require_channel_options();
+	var subchannel_1 = require_subchannel();
+	var subchannel_address_1 = require_subchannel_address();
+	var uri_parser_1 = require_uri_parser();
+	var transport_1 = require_transport();
+	/**
+	* The amount of time in between checks for dropping subchannels that have no
+	* other references
+	*/
+	var REF_CHECK_INTERVAL = 1e4;
+	var SubchannelPool = class {
+		/**
+		* A pool of subchannels use for making connections. Subchannels with the
+		* exact same parameters will be reused.
+		*/
+		constructor() {
+			this.pool = Object.create(null);
+			/**
+			* A timer of a task performing a periodic subchannel cleanup.
+			*/
+			this.cleanupTimer = null;
+		}
+		/**
+		* Unrefs all unused subchannels and cancels the cleanup task if all
+		* subchannels have been unrefed.
+		*/
+		unrefUnusedSubchannels() {
+			let allSubchannelsUnrefed = true;
+			for (const channelTarget in this.pool) {
+				const refedSubchannels = this.pool[channelTarget].filter((value) => !value.subchannel.unrefIfOneRef());
+				if (refedSubchannels.length > 0) allSubchannelsUnrefed = false;
+				this.pool[channelTarget] = refedSubchannels;
+			}
+			if (allSubchannelsUnrefed && this.cleanupTimer !== null) {
+				clearInterval(this.cleanupTimer);
+				this.cleanupTimer = null;
+			}
+		}
+		/**
+		* Ensures that the cleanup task is spawned.
+		*/
+		ensureCleanupTask() {
+			var _a, _b;
+			if (this.cleanupTimer === null) {
+				this.cleanupTimer = setInterval(() => {
+					this.unrefUnusedSubchannels();
+				}, REF_CHECK_INTERVAL);
+				(_b = (_a = this.cleanupTimer).unref) === null || _b === void 0 || _b.call(_a);
+			}
+		}
+		/**
+		* Get a subchannel if one already exists with exactly matching parameters.
+		* Otherwise, create and save a subchannel with those parameters.
+		* @param channelTarget
+		* @param subchannelTarget
+		* @param channelArguments
+		* @param channelCredentials
+		*/
+		getOrCreateSubchannel(channelTargetUri, subchannelTarget, channelArguments, channelCredentials) {
+			this.ensureCleanupTask();
+			const channelTarget = (0, uri_parser_1.uriToString)(channelTargetUri);
+			if (channelTarget in this.pool) {
+				const subchannelObjArray = this.pool[channelTarget];
+				for (const subchannelObj of subchannelObjArray) if ((0, subchannel_address_1.subchannelAddressEqual)(subchannelTarget, subchannelObj.subchannelAddress) && (0, channel_options_1.channelOptionsEqual)(channelArguments, subchannelObj.channelArguments) && channelCredentials._equals(subchannelObj.channelCredentials)) return subchannelObj.subchannel;
+			}
+			const subchannel = new subchannel_1.Subchannel(channelTargetUri, subchannelTarget, channelArguments, channelCredentials, new transport_1.Http2SubchannelConnector(channelTargetUri));
+			if (!(channelTarget in this.pool)) this.pool[channelTarget] = [];
+			this.pool[channelTarget].push({
+				subchannelAddress: subchannelTarget,
+				channelArguments,
+				channelCredentials,
+				subchannel
+			});
+			subchannel.ref();
+			return subchannel;
+		}
+	};
+	exports.SubchannelPool = SubchannelPool;
+	var globalSubchannelPool = new SubchannelPool();
+	/**
+	* Get either the global subchannel pool, or a new subchannel pool.
+	* @param global
+	*/
+	function getSubchannelPool(global) {
+		if (global) return globalSubchannelPool;
+		else return new SubchannelPool();
+	}
+}));
 // node_modules/@grpc/grpc-js/build/src/load-balancing-call.js
 var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.LoadBalancingCall = void 0;
+	var call_credentials_1 = require_call_credentials();
 	var connectivity_state_1 = require_connectivity_state();
 	var constants_1 = require_constants();
 	var deadline_1 = require_deadline();
 	var metadata_1 = require_metadata();
 	var picker_1 = require_picker();
-	var uri_parser_1 = require_uri_parser();
 	var logging = require_logging();
 	var control_plane_status_1 = require_control_plane_status();
 	var http2 = (/* @__PURE__ */ __require())("http2");
 	var TRACER_NAME = "load_balancing_call";
+	var RESOLVED_EMPTY_METADATA = Promise.resolve(void 0);
 	var LoadBalancingCall = class {
 		constructor(channel, callConfig, methodName, host, credentials, deadline, callNumber) {
-			var _a, _b;
 			this.channel = channel;
 			this.callConfig = callConfig;
 			this.methodName = methodName;
@@ -16763,50 +18440,76 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.metadata = null;
 			this.listener = null;
 			this.onCallEnded = null;
-			const splitPath = this.methodName.split("/");
-			let serviceName = "";
-			if (splitPath.length >= 2) serviceName = splitPath[1];
-			const hostname = (_b = (_a = (0, uri_parser_1.splitHostPort)(this.host)) === null || _a === void 0 ? void 0 : _a.host) !== null && _b !== void 0 ? _b : "localhost";
-			this.serviceUrl = `https://${hostname}/${serviceName}`;
+			this.childStartTime = null;
+			this.serviceUrl = this.channel.getServiceUrl(this.host, this.methodName);
+			this.startTime = Date.now();
+		}
+		getDeadlineInfo() {
+			var _a, _b;
+			const deadlineInfo = [];
+			if (this.childStartTime !== null) {
+				if (this.childStartTime > this.startTime) {
+					if ((_a = this.metadata) === null || _a === void 0 ? void 0 : _a.getOptions().waitForReady) deadlineInfo.push("wait_for_ready");
+					deadlineInfo.push(`LB pick: ${(0, deadline_1.formatDateDifference)(this.startTime, this.childStartTime)}`);
+				}
+				deadlineInfo.push(...this.child.getDeadlineInfo());
+				return deadlineInfo;
+			} else {
+				if ((_b = this.metadata) === null || _b === void 0 ? void 0 : _b.getOptions().waitForReady) deadlineInfo.push("wait_for_ready");
+				deadlineInfo.push("Waiting for LB pick");
+			}
+			return deadlineInfo;
+		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
 		}
 		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
+		}
+		getSubchannelString(subchannel) {
+			return subchannel ? "(" + subchannel.getChannelzRef().id + ") " + subchannel.getAddress() : "" + subchannel;
 		}
 		outputStatus(status, progress) {
 			var _a, _b;
 			if (!this.ended) {
 				this.ended = true;
-				this.trace("ended with status: code=" + status.code + " details=\"" + status.details + "\"");
+				if (this.traceEnabled) this.trace("ended with status: code=" + status.code + " details=\"" + status.details + "\" start time=" + new Date(this.startTime).toISOString());
 				const finalStatus = Object.assign(Object.assign({}, status), { progress });
 				(_a = this.listener) === null || _a === void 0 || _a.onReceiveStatus(finalStatus);
-				(_b = this.onCallEnded) === null || _b === void 0 || _b.call(this, finalStatus.code);
+				(_b = this.onCallEnded) === null || _b === void 0 || _b.call(this, finalStatus.code, finalStatus.details, finalStatus.metadata);
+				this.channel.removeCallFromPickQueue(this);
 			}
+		}
+		generateCallCredentialsMetadata(callCredentials) {
+			return (0, call_credentials_1.isEmptyCallCredentials)(callCredentials) ? RESOLVED_EMPTY_METADATA : callCredentials.generateMetadata({
+				method_name: this.methodName,
+				service_url: this.serviceUrl
+			});
 		}
 		doPick() {
 			var _a, _b;
 			if (this.ended) return;
 			if (!this.metadata) throw new Error("doPick called before start");
 			this.trace("Pick called");
-			const pickResult = this.channel.doPick(this.metadata, this.callConfig.pickInformation);
-			const subchannelString = pickResult.subchannel ? "(" + pickResult.subchannel.getChannelzRef().id + ") " + pickResult.subchannel.getAddress() : "" + pickResult.subchannel;
-			this.trace("Pick result: " + picker_1.PickResultType[pickResult.pickResultType] + " subchannel: " + subchannelString + " status: " + ((_a = pickResult.status) === null || _a === void 0 ? void 0 : _a.code) + " " + ((_b = pickResult.status) === null || _b === void 0 ? void 0 : _b.details));
+			const finalMetadata = this.metadata.clone();
+			const pickResult = this.channel.doPick(finalMetadata, this.callConfig.pickInformation);
+			if (this.traceEnabled) this.trace("Pick result: " + picker_1.PickResultType[pickResult.pickResultType] + " subchannel: " + this.getSubchannelString(pickResult.subchannel) + " status: " + ((_a = pickResult.status) === null || _a === void 0 ? void 0 : _a.code) + " " + ((_b = pickResult.status) === null || _b === void 0 ? void 0 : _b.details));
 			switch (pickResult.pickResultType) {
 				case picker_1.PickResultType.COMPLETE:
-					this.credentials.generateMetadata({ service_url: this.serviceUrl }).then((credsMetadata) => {
-						var _a, _b, _c;
+					this.generateCallCredentialsMetadata(this.credentials.compose(pickResult.subchannel.getCallCredentials())).then((credsMetadata) => {
+						var _a;
 						if (this.ended) {
 							this.trace("Credentials metadata generation finished after call ended");
 							return;
 						}
-						const finalMetadata = this.metadata.clone();
-						finalMetadata.merge(credsMetadata);
+						if (credsMetadata) finalMetadata.merge(credsMetadata);
 						if (finalMetadata.get("authorization").length > 1) this.outputStatus({
 							code: constants_1.Status.INTERNAL,
 							details: "\"authorization\" metadata cannot have multiple values",
 							metadata: new metadata_1.Metadata()
 						}, "PROCESSED");
 						if (pickResult.subchannel.getConnectivityState() !== connectivity_state_1.ConnectivityState.READY) {
-							this.trace("Picked subchannel " + subchannelString + " has state " + connectivity_state_1.ConnectivityState[pickResult.subchannel.getConnectivityState()] + " after getting credentials metadata. Retrying pick");
+							if (this.traceEnabled) this.trace("Picked subchannel " + this.getSubchannelString(pickResult.subchannel) + " has state " + connectivity_state_1.ConnectivityState[pickResult.subchannel.getConnectivityState()] + " after getting credentials metadata. Retrying pick");
 							this.doPick();
 							return;
 						}
@@ -16826,9 +18529,10 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 									if (status.rstCode === http2.constants.NGHTTP2_REFUSED_STREAM) this.outputStatus(status, "REFUSED");
 									else this.outputStatus(status, "PROCESSED");
 								}
-							});
+							}, this.callNumber);
+							this.childStartTime = Date.now();
 						} catch (error) {
-							this.trace("Failed to start call on picked subchannel " + subchannelString + " with error " + error.message);
+							if (this.traceEnabled) this.trace("Failed to start call on picked subchannel " + this.getSubchannelString(pickResult.subchannel) + " with error " + error.message);
 							this.outputStatus({
 								code: constants_1.Status.INTERNAL,
 								details: "Failed to start HTTP/2 stream with error " + error.message,
@@ -16836,10 +18540,9 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 							}, "NOT_STARTED");
 							return;
 						}
-						(_b = (_a = this.callConfig).onCommitted) === null || _b === void 0 || _b.call(_a);
-						(_c = pickResult.onCallStarted) === null || _c === void 0 || _c.call(pickResult);
+						(_a = pickResult.onCallStarted) === null || _a === void 0 || _a.call(pickResult);
 						this.onCallEnded = pickResult.onCallEnded;
-						this.trace("Created child call [" + this.child.getCallNumber() + "]");
+						if (this.traceEnabled) this.trace("Created child call [" + this.child.getCallNumber() + "]");
 						if (this.readPending) this.child.startRead();
 						if (this.pendingMessage) this.child.sendMessageWithContext(this.pendingMessage.context, this.pendingMessage.message);
 						if (this.pendingHalfClose) this.child.halfClose();
@@ -16880,7 +18583,7 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		cancelWithStatus(status, details) {
 			var _a;
-			this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
+			if (this.traceEnabled) this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
 			(_a = this.child) === null || _a === void 0 || _a.cancelWithStatus(status, details);
 			this.outputStatus({
 				code: status,
@@ -16899,7 +18602,7 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.doPick();
 		}
 		sendMessageWithContext(context, message) {
-			this.trace("write() called with message of length " + message.length);
+			if (this.traceEnabled) this.trace("write() called with message of length " + message.length);
 			if (this.child) this.child.sendMessageWithContext(context, message);
 			else this.pendingMessage = {
 				context,
@@ -16922,6 +18625,10 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		getCallNumber() {
 			return this.callNumber;
 		}
+		getAuthContext() {
+			if (this.child) return this.child.getAuthContext();
+			else return null;
+		}
 	};
 	exports.LoadBalancingCall = LoadBalancingCall;
 }));
@@ -16929,6 +18636,7 @@ var require_load_balancing_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.ResolvingCall = void 0;
+	var call_credentials_1 = require_call_credentials();
 	var constants_1 = require_constants();
 	var deadline_1 = require_deadline();
 	var metadata_1 = require_metadata();
@@ -16936,11 +18644,10 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var control_plane_status_1 = require_control_plane_status();
 	var TRACER_NAME = "resolving_call";
 	var ResolvingCall = class {
-		constructor(channel, method, options, filterStackFactory, credentials, callNumber) {
+		constructor(channel, method, options, filterStackFactory, callNumber) {
 			this.channel = channel;
 			this.method = method;
 			this.filterStackFactory = filterStackFactory;
-			this.credentials = credentials;
 			this.callNumber = callNumber;
 			this.child = null;
 			this.readPending = false;
@@ -16953,8 +18660,17 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.metadata = null;
 			this.listener = null;
 			this.statusWatchers = [];
-			this.deadlineTimer = setTimeout(() => {}, 0);
+			this.deadlineTimer = null;
 			this.filterStack = null;
+			this.deadlineStartTime = null;
+			this.configReceivedTime = null;
+			this.childStartTime = null;
+			/**
+			* Credentials configured for this specific call. Does not include
+			* call credentials associated with the channel credentials used to create
+			* the channel.
+			*/
+			this.credentials = call_credentials_1.CallCredentials.createEmpty();
 			this.deadline = options.deadline;
 			this.host = options.host;
 			if (options.parentCall) {
@@ -16962,24 +18678,46 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 					this.cancelWithStatus(constants_1.Status.CANCELLED, "Cancelled by parent call");
 				});
 				if (options.flags & constants_1.Propagate.DEADLINE) {
-					this.trace("Propagating deadline from parent: " + options.parentCall.getDeadline());
+					if (this.traceEnabled) this.trace("Propagating deadline from parent: " + options.parentCall.getDeadline());
 					this.deadline = (0, deadline_1.minDeadline)(this.deadline, options.parentCall.getDeadline());
 				}
 			}
 			this.trace("Created");
 			this.runDeadlineTimer();
 		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
 		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
 		}
 		runDeadlineTimer() {
-			clearTimeout(this.deadlineTimer);
-			this.trace("Deadline: " + (0, deadline_1.deadlineToString)(this.deadline));
+			if (this.deadlineTimer) {
+				clearTimeout(this.deadlineTimer);
+				this.deadlineTimer = null;
+			}
+			this.deadlineStartTime = Date.now();
+			if (this.traceEnabled) this.trace("Deadline: " + (0, deadline_1.deadlineToString)(this.deadline));
 			const timeout = (0, deadline_1.getRelativeTimeout)(this.deadline);
 			if (timeout !== 1e400) {
-				this.trace("Deadline will be reached in " + timeout + "ms");
+				if (this.traceEnabled) this.trace("Deadline will be reached in " + timeout + "ms");
 				const handleDeadline = () => {
-					this.cancelWithStatus(constants_1.Status.DEADLINE_EXCEEDED, "Deadline exceeded");
+					this.deadlineTimer = null;
+					if (this.deadlineStartTime === null) {
+						this.cancelWithStatus(constants_1.Status.DEADLINE_EXCEEDED, "Deadline exceeded");
+						return;
+					}
+					const deadlineInfo = [];
+					const deadlineEndTime = Date.now();
+					deadlineInfo.push(`Deadline exceeded after ${(0, deadline_1.formatDateDifference)(this.deadlineStartTime, deadlineEndTime)}`);
+					if (this.configReceivedTime !== null) {
+						if (this.configReceivedTime > this.deadlineStartTime) deadlineInfo.push(`name resolution: ${(0, deadline_1.formatDateDifference)(this.deadlineStartTime, this.configReceivedTime)}`);
+						if (this.childStartTime !== null) {
+							if (this.childStartTime > this.configReceivedTime) deadlineInfo.push(`metadata filters: ${(0, deadline_1.formatDateDifference)(this.configReceivedTime, this.childStartTime)}`);
+						} else deadlineInfo.push("waiting for metadata filters");
+					} else deadlineInfo.push("waiting for name resolution");
+					if (this.child) deadlineInfo.push(...this.child.getDeadlineInfo());
+					this.cancelWithStatus(constants_1.Status.DEADLINE_EXCEEDED, deadlineInfo.join(","));
 				};
 				if (timeout <= 0) process.nextTick(handleDeadline);
 				else this.deadlineTimer = setTimeout(handleDeadline, timeout);
@@ -16989,9 +18727,12 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (!this.ended) {
 				this.ended = true;
 				if (!this.filterStack) this.filterStack = this.filterStackFactory.createFilter();
-				clearTimeout(this.deadlineTimer);
+				if (this.deadlineTimer) {
+					clearTimeout(this.deadlineTimer);
+					this.deadlineTimer = null;
+				}
 				const filteredStatus = this.filterStack.receiveTrailers(status);
-				this.trace("ended with status: code=" + filteredStatus.code + " details=\"" + filteredStatus.details + "\"");
+				if (this.traceEnabled) this.trace("ended with status: code=" + filteredStatus.code + " details=\"" + filteredStatus.details + "\"");
 				this.statusWatchers.forEach((watcher) => watcher(filteredStatus));
 				process.nextTick(() => {
 					var _a;
@@ -17011,7 +18752,8 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				child.sendMessageWithContext(context, filteredMessage.message);
 				if (this.pendingHalfClose) child.halfClose();
 			}, (status) => {
-				this.cancelWithStatus(status.code, status.details);
+				var _a, _b;
+				this.cancelWithStatus((_a = status.code) !== null && _a !== void 0 ? _a : constants_1.Status.INTERNAL, (_b = status.details) !== null && _b !== void 0 ? _b : "Failed to write message");
 			});
 		}
 		getConfig() {
@@ -17026,6 +18768,7 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				else this.outputStatus(configResult.error);
 				return;
 			}
+			this.configReceivedTime = Date.now();
 			const config = configResult.config;
 			if (config.status !== constants_1.Status.OK) {
 				const { code, details } = (0, control_plane_status_1.restrictControlPlaneStatusCode)(config.status, "Failed to route call to method " + this.method);
@@ -17037,17 +18780,17 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				return;
 			}
 			if (config.methodConfig.timeout) {
-				const configDeadline = /* @__PURE__ */ new Date();
-				configDeadline.setSeconds(configDeadline.getSeconds() + config.methodConfig.timeout.seconds);
-				configDeadline.setMilliseconds(configDeadline.getMilliseconds() + config.methodConfig.timeout.nanos / 1e6);
+				const timeoutMs = Math.floor(config.methodConfig.timeout.seconds * 1e3 + config.methodConfig.timeout.nanos / 1e6);
+				const configDeadline = Date.now() + timeoutMs;
 				this.deadline = (0, deadline_1.minDeadline)(this.deadline, configDeadline);
 				this.runDeadlineTimer();
 			}
 			this.filterStackFactory.push(config.dynamicFilterFactories);
 			this.filterStack = this.filterStackFactory.createFilter();
 			this.filterStack.sendMetadata(Promise.resolve(this.metadata)).then((filteredMetadata) => {
-				this.child = this.channel.createInnerCall(config, this.method, this.host, this.credentials, this.deadline);
-				this.trace("Created child [" + this.child.getCallNumber() + "]");
+				this.child = this.channel.createRetryingCall(config, this.method, this.host, this.credentials, this.deadline, this.callNumber);
+				if (this.traceEnabled) this.trace("Created child [" + this.child.getCallNumber() + "]");
+				this.childStartTime = Date.now();
 				this.child.start(filteredMetadata, {
 					onReceiveMetadata: (metadata) => {
 						this.trace("Received metadata");
@@ -17085,7 +18828,7 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		cancelWithStatus(status, details) {
 			var _a;
-			this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
+			if (this.traceEnabled) this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
 			(_a = this.child) === null || _a === void 0 || _a.cancelWithStatus(status, details);
 			this.outputStatus({
 				code: status,
@@ -17104,7 +18847,7 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.getConfig();
 		}
 		sendMessageWithContext(context, message) {
-			this.trace("write() called with message of length " + message.length);
+			if (this.traceEnabled) this.trace("write() called with message of length " + message.length);
 			if (this.child) this.sendMessageOnChild(context, message);
 			else this.pendingMessage = {
 				context,
@@ -17122,13 +18865,17 @@ var require_resolving_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			else this.pendingHalfClose = true;
 		}
 		setCredentials(credentials) {
-			this.credentials = this.credentials.compose(credentials);
+			this.credentials = credentials;
 		}
 		addStatusWatcher(watcher) {
 			this.statusWatchers.push(watcher);
 		}
 		getCallNumber() {
 			return this.callNumber;
+		}
+		getAuthContext() {
+			if (this.child) return this.child.getAuthContext();
+			else return null;
 		}
 	};
 	exports.ResolvingCall = ResolvingCall;
@@ -17138,8 +18885,10 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.RetryingCall = exports.MessageBufferTracker = exports.RetryThrottler = void 0;
 	var constants_1 = require_constants();
+	var deadline_1 = require_deadline();
 	var metadata_1 = require_metadata();
 	var logging = require_logging();
+	var call_number_1 = require_call_number();
 	var TRACER_NAME = "retrying_call";
 	var RetryThrottler = class {
 		constructor(maxTokens, tokenRatio, previousRetryThrottler) {
@@ -17149,10 +18898,10 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			else this.tokens = maxTokens;
 		}
 		addCallSucceeded() {
-			this.tokens = Math.max(this.tokens + this.tokenRatio, this.maxTokens);
+			this.tokens = Math.min(this.tokens + this.tokenRatio, this.maxTokens);
 		}
 		addCallFailed() {
-			this.tokens = Math.min(this.tokens - 1, 0);
+			this.tokens = Math.max(this.tokens - 1, 0);
 		}
 		canRetryCall() {
 			return this.tokens > this.maxTokens / 2;
@@ -17192,8 +18941,10 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.MessageBufferTracker = MessageBufferTracker;
 	var PREVIONS_RPC_ATTEMPTS_METADATA_KEY = "grpc-previous-rpc-attempts";
+	var DEFAULT_MAX_ATTEMPTS_LIMIT = 5;
 	var RetryingCall = class {
 		constructor(channel, callConfig, methodName, host, credentials, deadline, callNumber, bufferTracker, retryThrottler) {
+			var _a;
 			this.channel = channel;
 			this.callConfig = callConfig;
 			this.methodName = methodName;
@@ -17226,24 +18977,48 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			*/
 			this.attempts = 0;
 			this.hedgingTimer = null;
+			this.retryTimer = null;
 			this.committedCallIndex = null;
 			this.initialRetryBackoffSec = 0;
 			this.nextRetryBackoffSec = 0;
-			if (callConfig.methodConfig.retryPolicy) {
+			const maxAttemptsLimit = (_a = channel.getOptions()["grpc-node.retry_max_attempts_limit"]) !== null && _a !== void 0 ? _a : DEFAULT_MAX_ATTEMPTS_LIMIT;
+			if (channel.getOptions()["grpc.enable_retries"] === 0) {
+				this.state = "NO_RETRY";
+				this.maxAttempts = 1;
+			} else if (callConfig.methodConfig.retryPolicy) {
 				this.state = "RETRY";
 				const retryPolicy = callConfig.methodConfig.retryPolicy;
 				this.nextRetryBackoffSec = this.initialRetryBackoffSec = Number(retryPolicy.initialBackoff.substring(0, retryPolicy.initialBackoff.length - 1));
-			} else if (callConfig.methodConfig.hedgingPolicy) this.state = "HEDGING";
-			else this.state = "TRANSPARENT_ONLY";
+				this.maxAttempts = Math.min(retryPolicy.maxAttempts, maxAttemptsLimit);
+			} else if (callConfig.methodConfig.hedgingPolicy) {
+				this.state = "HEDGING";
+				this.maxAttempts = Math.min(callConfig.methodConfig.hedgingPolicy.maxAttempts, maxAttemptsLimit);
+			} else {
+				this.state = "TRANSPARENT_ONLY";
+				this.maxAttempts = 1;
+			}
+			this.startTime = Date.now();
+		}
+		getDeadlineInfo() {
+			if (this.underlyingCalls.length === 0) return [];
+			const deadlineInfo = [];
+			const latestCall = this.underlyingCalls[this.underlyingCalls.length - 1];
+			if (this.underlyingCalls.length > 1) deadlineInfo.push(`previous attempts: ${this.underlyingCalls.length - 1}`);
+			if (latestCall.startTime > this.startTime) deadlineInfo.push(`time to current attempt start: ${(0, deadline_1.formatDateDifference)(this.startTime, latestCall.startTime)}`);
+			deadlineInfo.push(...latestCall.call.getDeadlineInfo());
+			return deadlineInfo;
 		}
 		getCallNumber() {
 			return this.callNumber;
 		}
+		get traceEnabled() {
+			return logging.isTracerEnabled(TRACER_NAME);
+		}
 		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
+			if (this.traceEnabled) logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "[" + this.callNumber + "] " + text);
 		}
 		reportStatus(statusObject) {
-			this.trace("ended with status: code=" + statusObject.code + " details=\"" + statusObject.details + "\"");
+			if (this.traceEnabled) this.trace("ended with status: code=" + statusObject.code + " details=\"" + statusObject.details + "\" start time=" + new Date(this.startTime).toISOString());
 			this.bufferTracker.freeAll(this.callNumber);
 			this.writeBufferOffset = this.writeBufferOffset + this.writeBuffer.length;
 			this.writeBuffer = [];
@@ -17257,7 +19032,16 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			});
 		}
 		cancelWithStatus(status, details) {
-			this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
+			if (this.traceEnabled) this.trace("cancelWithStatus code: " + status + " details: \"" + details + "\"");
+			this.state = "NO_RETRY";
+			if (this.retryTimer) {
+				clearTimeout(this.retryTimer);
+				this.retryTimer = null;
+			}
+			if (this.hedgingTimer) {
+				clearTimeout(this.hedgingTimer);
+				this.hedgingTimer = null;
+			}
 			this.reportStatus({
 				code: status,
 				details,
@@ -17281,7 +19065,9 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		clearSentMessages() {
 			if (this.state !== "COMMITTED") return;
-			const earliestNeededMessageIndex = this.underlyingCalls[this.committedCallIndex].nextMessageToSend;
+			let earliestNeededMessageIndex;
+			if (this.underlyingCalls[this.committedCallIndex].state === "COMPLETED") earliestNeededMessageIndex = this.getNextBufferIndex();
+			else earliestNeededMessageIndex = this.underlyingCalls[this.committedCallIndex].nextMessageToSend;
 			for (let messageIndex = this.writeBufferOffset; messageIndex < earliestNeededMessageIndex; messageIndex++) {
 				const bufferEntry = this.getBufferEntry(messageIndex);
 				if (bufferEntry.allocated) this.bufferTracker.free(bufferEntry.message.message.length, this.callNumber);
@@ -17290,10 +19076,11 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.writeBufferOffset = earliestNeededMessageIndex;
 		}
 		commitCall(index) {
+			var _a, _b;
 			if (this.state === "COMMITTED") return;
-			if (this.underlyingCalls[index].state === "COMPLETED") return;
-			this.trace("Committing call [" + this.underlyingCalls[index].call.getCallNumber() + "] at index " + index);
+			if (this.traceEnabled) this.trace("Committing call [" + this.underlyingCalls[index].call.getCallNumber() + "] at index " + index);
 			this.state = "COMMITTED";
+			(_b = (_a = this.callConfig).onCommitted) === null || _b === void 0 || _b.call(_a);
 			this.committedCallIndex = index;
 			for (let i = 0; i < this.underlyingCalls.length; i++) {
 				if (i === index) continue;
@@ -17315,13 +19102,19 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			else this.commitCall(callWithMostMessages);
 		}
 		isStatusCodeInList(list, code) {
-			return list.some((value) => value === code || value.toString().toLowerCase() === constants_1.Status[code].toLowerCase());
+			return list.some((value) => {
+				var _a;
+				return value === code || value.toString().toLowerCase() === ((_a = constants_1.Status[code]) === null || _a === void 0 ? void 0 : _a.toLowerCase());
+			});
+		}
+		getNextRetryJitter() {
+			return Math.random() * (1.2 - .8) + .8;
 		}
 		getNextRetryBackoffMs() {
 			var _a;
 			const retryPolicy = (_a = this.callConfig) === null || _a === void 0 ? void 0 : _a.methodConfig.retryPolicy;
 			if (!retryPolicy) return 0;
-			const nextBackoffMs = Math.random() * this.nextRetryBackoffSec * 1e3;
+			const nextBackoffMs = this.getNextRetryJitter() * this.nextRetryBackoffSec * 1e3;
 			const maxBackoffSec = Number(retryPolicy.maxBackoff.substring(0, retryPolicy.maxBackoff.length - 1));
 			this.nextRetryBackoffSec = Math.min(this.nextRetryBackoffSec * retryPolicy.backoffMultiplier, maxBackoffSec);
 			return nextBackoffMs;
@@ -17331,8 +19124,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				callback(false);
 				return;
 			}
-			const retryPolicy = this.callConfig.methodConfig.retryPolicy;
-			if (this.attempts >= Math.min(retryPolicy.maxAttempts, 5)) {
+			if (this.attempts >= this.maxAttempts) {
 				callback(false);
 				return;
 			}
@@ -17346,8 +19138,9 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				retryDelayMs = pushback;
 				this.nextRetryBackoffSec = this.initialRetryBackoffSec;
 			}
-			setTimeout(() => {
+			this.retryTimer = setTimeout(() => {
 				var _a, _b;
+				this.retryTimer = null;
 				if (this.state !== "RETRY") {
 					callback(false);
 					return;
@@ -17356,6 +19149,9 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 					callback(true);
 					this.attempts += 1;
 					this.startNewAttempt();
+				} else {
+					this.trace("Retry attempt denied by throttling policy");
+					callback(false);
 				}
 			}, retryDelayMs);
 		}
@@ -17368,6 +19164,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			var _a, _b, _c;
 			switch (this.state) {
 				case "COMMITTED":
+				case "NO_RETRY":
 				case "TRANSPARENT_ONLY":
 					this.commitCall(callIndex);
 					this.reportStatus(status);
@@ -17421,10 +19218,15 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		handleChildStatus(status, callIndex) {
 			var _a;
 			if (this.underlyingCalls[callIndex].state === "COMPLETED") return;
-			this.trace("state=" + this.state + " handling status with progress " + status.progress + " from child [" + this.underlyingCalls[callIndex].call.getCallNumber() + "] in state " + this.underlyingCalls[callIndex].state);
+			if (this.traceEnabled) this.trace("state=" + this.state + " handling status with progress " + status.progress + " from child [" + this.underlyingCalls[callIndex].call.getCallNumber() + "] in state " + this.underlyingCalls[callIndex].state);
 			this.underlyingCalls[callIndex].state = "COMPLETED";
 			if (status.code === constants_1.Status.OK) {
 				(_a = this.retryThrottler) === null || _a === void 0 || _a.addCallSucceeded();
+				this.commitCall(callIndex);
+				this.reportStatus(status);
+				return;
+			}
+			if (this.state === "NO_RETRY") {
 				this.commitCall(callIndex);
 				this.reportStatus(status);
 				return;
@@ -17455,8 +19257,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		maybeStartHedgingAttempt() {
 			if (this.state !== "HEDGING") return;
 			if (!this.callConfig.methodConfig.hedgingPolicy) return;
-			const hedgingPolicy = this.callConfig.methodConfig.hedgingPolicy;
-			if (this.attempts >= Math.min(hedgingPolicy.maxAttempts, 5)) return;
+			if (this.attempts >= this.maxAttempts) return;
 			this.attempts += 1;
 			this.startNewAttempt();
 			this.maybeStartHedgingTimer();
@@ -17467,7 +19268,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (this.state !== "HEDGING") return;
 			if (!this.callConfig.methodConfig.hedgingPolicy) return;
 			const hedgingPolicy = this.callConfig.methodConfig.hedgingPolicy;
-			if (this.attempts >= Math.min(hedgingPolicy.maxAttempts, 5)) return;
+			if (this.attempts >= this.maxAttempts) return;
 			const hedgingDelayString = (_a = hedgingPolicy.hedgingDelay) !== null && _a !== void 0 ? _a : "0s";
 			const hedgingDelaySec = Number(hedgingDelayString.substring(0, hedgingDelayString.length - 1));
 			this.hedgingTimer = setTimeout(() => {
@@ -17476,33 +19277,38 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			(_c = (_b = this.hedgingTimer).unref) === null || _c === void 0 || _c.call(_b);
 		}
 		startNewAttempt() {
-			const child = this.channel.createLoadBalancingCall(this.callConfig, this.methodName, this.host, this.credentials, this.deadline);
-			this.trace("Created child call [" + child.getCallNumber() + "] for attempt " + this.attempts);
+			const childCallNumber = this.underlyingCalls.length > 0 ? (0, call_number_1.getNextCallNumber)() : this.callNumber;
+			const child = this.channel.createLoadBalancingCall(this.callConfig, this.methodName, this.host, this.credentials, this.deadline, childCallNumber);
+			if (this.traceEnabled) this.trace("Created child call [" + child.getCallNumber() + "] for attempt " + this.attempts);
 			const index = this.underlyingCalls.length;
 			this.underlyingCalls.push({
 				state: "ACTIVE",
 				call: child,
-				nextMessageToSend: 0
+				nextMessageToSend: 0,
+				startTime: Date.now()
 			});
 			const previousAttempts = this.attempts - 1;
-			const initialMetadata = this.initialMetadata.clone();
-			if (previousAttempts > 0) initialMetadata.set(PREVIONS_RPC_ATTEMPTS_METADATA_KEY, `${previousAttempts}`);
+			let initialMetadata = this.initialMetadata;
+			if (previousAttempts > 0) {
+				initialMetadata = initialMetadata.clone();
+				initialMetadata.set(PREVIONS_RPC_ATTEMPTS_METADATA_KEY, `${previousAttempts}`);
+			}
 			let receivedMetadata = false;
 			child.start(initialMetadata, {
 				onReceiveMetadata: (metadata) => {
-					this.trace("Received metadata from child [" + child.getCallNumber() + "]");
+					if (this.traceEnabled) this.trace("Received metadata from child [" + child.getCallNumber() + "]");
 					this.commitCall(index);
 					receivedMetadata = true;
 					if (previousAttempts > 0) metadata.set(PREVIONS_RPC_ATTEMPTS_METADATA_KEY, `${previousAttempts}`);
 					if (this.underlyingCalls[index].state === "ACTIVE") this.listener.onReceiveMetadata(metadata);
 				},
 				onReceiveMessage: (message) => {
-					this.trace("Received message from child [" + child.getCallNumber() + "]");
+					if (this.traceEnabled) this.trace("Received message from child [" + child.getCallNumber() + "]");
 					this.commitCall(index);
 					if (this.underlyingCalls[index].state === "ACTIVE") this.listener.onReceiveMessage(message);
 				},
 				onReceiveStatus: (status) => {
-					this.trace("Received status from child [" + child.getCallNumber() + "]");
+					if (this.traceEnabled) this.trace("Received status from child [" + child.getCallNumber() + "]");
 					if (!receivedMetadata && previousAttempts > 0) status.metadata.set(PREVIONS_RPC_ATTEMPTS_METADATA_KEY, `${previousAttempts}`);
 					this.handleChildStatus(status, index);
 				}
@@ -17518,25 +19324,30 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.startNewAttempt();
 			this.maybeStartHedgingTimer();
 		}
-		handleChildWriteCompleted(childIndex) {
+		handleChildWriteCompleted(childIndex, messageIndex) {
 			var _a, _b;
-			const childCall = this.underlyingCalls[childIndex];
-			const messageIndex = childCall.nextMessageToSend;
 			(_b = (_a = this.getBufferEntry(messageIndex)).callback) === null || _b === void 0 || _b.call(_a);
 			this.clearSentMessages();
+			const childCall = this.underlyingCalls[childIndex];
 			childCall.nextMessageToSend += 1;
 			this.sendNextChildMessage(childIndex);
 		}
 		sendNextChildMessage(childIndex) {
 			const childCall = this.underlyingCalls[childIndex];
 			if (childCall.state === "COMPLETED") return;
-			if (this.getBufferEntry(childCall.nextMessageToSend)) {
-				const bufferEntry = this.getBufferEntry(childCall.nextMessageToSend);
+			const messageIndex = childCall.nextMessageToSend;
+			if (this.getBufferEntry(messageIndex)) {
+				const bufferEntry = this.getBufferEntry(messageIndex);
 				switch (bufferEntry.entryType) {
 					case "MESSAGE":
 						childCall.call.sendMessageWithContext({ callback: (error) => {
-							this.handleChildWriteCompleted(childIndex);
+							this.handleChildWriteCompleted(childIndex, messageIndex);
 						} }, bufferEntry.message.message);
+						if (this.getBufferEntry(messageIndex + 1).entryType === "HALF_CLOSE") {
+							if (this.traceEnabled) this.trace("Sending halfClose immediately after message to child [" + childCall.call.getCallNumber() + "] - optimizing for unary/final message");
+							childCall.nextMessageToSend += 1;
+							childCall.call.halfClose();
+						}
 						break;
 					case "HALF_CLOSE":
 						childCall.nextMessageToSend += 1;
@@ -17545,8 +19356,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			}
 		}
 		sendMessageWithContext(context, message) {
-			var _a;
-			this.trace("write() called with message of length " + message.length);
+			if (this.traceEnabled) this.trace("write() called with message of length " + message.length);
 			const writeObj = {
 				message,
 				flags: context.flags
@@ -17559,9 +19369,12 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 			};
 			this.writeBuffer.push(bufferEntry);
 			if (bufferEntry.allocated) {
-				(_a = context.callback) === null || _a === void 0 || _a.call(context);
+				process.nextTick(() => {
+					var _a;
+					(_a = context.callback) === null || _a === void 0 || _a.call(context);
+				});
 				for (const [callIndex, call] of this.underlyingCalls.entries()) if (call.state === "ACTIVE" && call.nextMessageToSend === messageIndex) call.call.sendMessageWithContext({ callback: (error) => {
-					this.handleChildWriteCompleted(callIndex);
+					this.handleChildWriteCompleted(callIndex, messageIndex);
 				} }, message);
 			} else {
 				this.commitCallWithMostMessages();
@@ -17569,7 +19382,7 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				const call = this.underlyingCalls[this.committedCallIndex];
 				bufferEntry.callback = context.callback;
 				if (call.state === "ACTIVE" && call.nextMessageToSend === messageIndex) call.call.sendMessageWithContext({ callback: (error) => {
-					this.handleChildWriteCompleted(this.committedCallIndex);
+					this.handleChildWriteCompleted(this.committedCallIndex, messageIndex);
 				} }, message);
 			}
 		}
@@ -17585,9 +19398,12 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				entryType: "HALF_CLOSE",
 				allocated: false
 			});
-			for (const call of this.underlyingCalls) if ((call === null || call === void 0 ? void 0 : call.state) === "ACTIVE" && call.nextMessageToSend === halfCloseIndex) {
-				call.nextMessageToSend += 1;
-				call.call.halfClose();
+			for (const call of this.underlyingCalls) if ((call === null || call === void 0 ? void 0 : call.state) === "ACTIVE") {
+				if (call.nextMessageToSend === halfCloseIndex || call.nextMessageToSend === halfCloseIndex - 1) {
+					if (this.traceEnabled) this.trace("Sending halfClose immediately to child [" + call.call.getCallNumber() + "] - all messages already sent");
+					call.nextMessageToSend += 1;
+					call.call.halfClose();
+				}
 			}
 		}
 		setCredentials(newCredentials) {
@@ -17599,6 +19415,10 @@ var require_retrying_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		getHost() {
 			return this.host;
 		}
+		getAuthContext() {
+			if (this.committedCallIndex !== null) return this.underlyingCalls[this.committedCallIndex].call.getAuthContext();
+			else return null;
+		}
 	};
 	exports.RetryingCall = RetryingCall;
 }));
@@ -17609,6 +19429,16 @@ var require_subchannel_interface = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var BaseSubchannelWrapper = class {
 		constructor(child) {
 			this.child = child;
+			this.healthy = true;
+			this.healthListeners = /* @__PURE__ */ new Set();
+			this.refcount = 0;
+			this.dataWatchers = /* @__PURE__ */ new Set();
+			child.addHealthStateWatcher((childHealthy) => {
+				if (this.healthy) this.updateHealthListeners();
+			});
+		}
+		updateHealthListeners() {
+			for (const listener of this.healthListeners) listener(this.isHealthy());
 		}
 		getConnectivityState() {
 			return this.child.getConnectivityState();
@@ -17630,12 +19460,37 @@ var require_subchannel_interface = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		ref() {
 			this.child.ref();
+			this.refcount += 1;
 		}
 		unref() {
 			this.child.unref();
+			this.refcount -= 1;
+			if (this.refcount === 0) this.destroy();
+		}
+		destroy() {
+			for (const watcher of this.dataWatchers) watcher.destroy();
 		}
 		getChannelzRef() {
 			return this.child.getChannelzRef();
+		}
+		isHealthy() {
+			return this.healthy && this.child.isHealthy();
+		}
+		addHealthStateWatcher(listener) {
+			this.healthListeners.add(listener);
+		}
+		removeHealthStateWatcher(listener) {
+			this.healthListeners.delete(listener);
+		}
+		addDataWatcher(dataWatcher) {
+			dataWatcher.setSubchannel(this.getRealSubchannel());
+			this.dataWatchers.add(dataWatcher);
+		}
+		setHealthy(healthy) {
+			if (healthy !== this.healthy) {
+				this.healthy = healthy;
+				if (this.child.isHealthy()) this.updateHealthListeners();
+			}
 		}
 		getRealSubchannel() {
 			return this.child.getRealSubchannel();
@@ -17643,17 +19498,24 @@ var require_subchannel_interface = /* @__PURE__ */ __commonJSMin(((exports) => {
 		realSubchannelEquals(other) {
 			return this.getRealSubchannel() === other.getRealSubchannel();
 		}
+		getCallCredentials() {
+			return this.child.getCallCredentials();
+		}
+		getChannel() {
+			return this.child.getChannel();
+		}
 	};
 	exports.BaseSubchannelWrapper = BaseSubchannelWrapper;
 }));
 // node_modules/@grpc/grpc-js/build/src/internal-channel.js
 var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.InternalChannel = void 0;
+	exports.InternalChannel = exports.SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX = void 0;
 	var channel_credentials_1 = require_channel_credentials();
 	var resolving_load_balancer_1 = require_resolving_load_balancer();
 	var subchannel_pool_1 = require_subchannel_pool();
 	var picker_1 = require_picker();
+	var metadata_1 = require_metadata();
 	var constants_1 = require_constants();
 	var filter_stack_1 = require_filter_stack();
 	var compression_filter_1 = require_compression_filter();
@@ -17687,9 +19549,12 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.subchannelStateListener = (subchannel, previousState, newState, keepaliveTime) => {
 				channel.throttleKeepalive(keepaliveTime);
 			};
-			childSubchannel.addConnectivityStateListener(this.subchannelStateListener);
 		}
 		ref() {
+			if (this.refCount === 0) {
+				this.child.addConnectivityStateListener(this.subchannelStateListener);
+				this.channel.addWrappedSubchannel(this);
+			}
 			this.child.ref();
 			this.refCount += 1;
 		}
@@ -17702,9 +19567,45 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			}
 		}
 	};
-	var InternalChannel = class {
+	var ShutdownPicker = class {
+		pick(pickArgs) {
+			return {
+				pickResultType: picker_1.PickResultType.DROP,
+				status: {
+					code: constants_1.Status.UNAVAILABLE,
+					details: "Channel closed before call started",
+					metadata: new metadata_1.Metadata()
+				},
+				subchannel: null,
+				onCallStarted: null,
+				onCallEnded: null
+			};
+		}
+	};
+	exports.SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX = "grpc.internal.no_subchannel";
+	var ChannelzInfoTracker = class {
+		constructor(target) {
+			this.target = target;
+			this.trace = new channelz_1.ChannelzTrace();
+			this.callTracker = new channelz_1.ChannelzCallTracker();
+			this.childrenTracker = new channelz_1.ChannelzChildrenTracker();
+			this.state = connectivity_state_1.ConnectivityState.IDLE;
+		}
+		getChannelzInfoCallback() {
+			return () => {
+				return {
+					target: this.target,
+					state: this.state,
+					trace: this.trace,
+					callTracker: this.callTracker,
+					children: this.childrenTracker.getChildLists()
+				};
+			};
+		}
+	};
+	var InternalChannel = class InternalChannel {
 		constructor(target, credentials, options) {
-			var _a, _b, _c, _d, _e, _f, _g, _h;
+			var _a, _b, _c, _d, _e, _f;
 			this.credentials = credentials;
 			this.options = options;
 			this.connectivityState = connectivity_state_1.ConnectivityState.IDLE;
@@ -17714,8 +19615,17 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			* first time the resolver returns a result, which includes the ConfigSelector.
 			*/
 			this.configSelectionQueue = [];
-			this.pickQueue = [];
+			this.pickQueue = /* @__PURE__ */ new Set();
 			this.connectivityStateWatchers = [];
+			/**
+			* This timer does not do anything on its own. Its purpose is to hold the
+			* event loop open while there are any pending calls for the channel that
+			* have not yet been assigned to specific subchannels. In other words,
+			* the invariant is that callRefTimer is reffed if and only if pickQueue
+			* is non-empty. In addition, the timer is null while the state is IDLE or
+			* SHUTDOWN and there are no pending calls.
+			*/
+			this.callRefTimer = null;
 			this.configSelector = null;
 			/**
 			* This is the error from the name resolver if it failed most recently. It
@@ -17729,47 +19639,54 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			this.callCount = 0;
 			this.idleTimer = null;
 			this.channelzEnabled = true;
-			this.callTracker = new channelz_1.ChannelzCallTracker();
-			this.childrenTracker = new channelz_1.ChannelzChildrenTracker();
+			/**
+			* Randomly generated ID to be passed to the config selector, for use by
+			* ring_hash in xDS. An integer distributed approximately uniformly between
+			* 0 and MAX_SAFE_INTEGER.
+			*/
+			this.randomChannelId = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+			/**
+			* Two-level cache mapping host to method name to precomputed service URL
+			* (`https://${hostname}/${serviceName}`) used by call credentials. Nested
+			* maps avoid intermediate composite key string allocations on the hot path.
+			*/
+			this.serviceUrlCache = /* @__PURE__ */ new Map();
 			if (typeof target !== "string") throw new TypeError("Channel target must be a string");
 			if (!(credentials instanceof channel_credentials_1.ChannelCredentials)) throw new TypeError("Channel credentials must be a ChannelCredentials object");
 			if (options) {
 				if (typeof options !== "object") throw new TypeError("Channel options must be an object");
 			}
-			this.originalTarget = target;
+			this.channelzInfoTracker = new ChannelzInfoTracker(target);
 			const originalTargetUri = (0, uri_parser_1.parseUri)(target);
 			if (originalTargetUri === null) throw new Error(`Could not parse target name "${target}"`);
 			const defaultSchemeMapResult = (0, resolver_1.mapUriDefaultScheme)(originalTargetUri);
 			if (defaultSchemeMapResult === null) throw new Error(`Could not find a default scheme for target name "${target}"`);
-			this.callRefTimer = setInterval(() => {}, MAX_TIMEOUT_TIME);
-			(_b = (_a = this.callRefTimer).unref) === null || _b === void 0 || _b.call(_a);
 			if (this.options["grpc.enable_channelz"] === 0) this.channelzEnabled = false;
-			this.channelzTrace = new channelz_1.ChannelzTrace();
-			this.channelzRef = (0, channelz_1.registerChannelzChannel)(target, () => this.getChannelzInfo(), this.channelzEnabled);
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Channel created");
+			this.channelzRef = (0, channelz_1.registerChannelzChannel)(target, this.channelzInfoTracker.getChannelzInfoCallback(), this.channelzEnabled);
+			if (this.channelzEnabled) this.channelzInfoTracker.trace.addTrace("CT_INFO", "Channel created");
 			if (this.options["grpc.default_authority"]) this.defaultAuthority = this.options["grpc.default_authority"];
 			else this.defaultAuthority = (0, resolver_1.getDefaultAuthority)(defaultSchemeMapResult);
 			const proxyMapResult = (0, http_proxy_1.mapProxyName)(defaultSchemeMapResult, options);
 			this.target = proxyMapResult.target;
 			this.options = Object.assign({}, this.options, proxyMapResult.extraOptions);
-			this.subchannelPool = (0, subchannel_pool_1.getSubchannelPool)(((_c = options["grpc.use_local_subchannel_pool"]) !== null && _c !== void 0 ? _c : 0) === 0);
-			this.retryBufferTracker = new retrying_call_1.MessageBufferTracker((_d = options["grpc.retry_buffer_size"]) !== null && _d !== void 0 ? _d : DEFAULT_RETRY_BUFFER_SIZE_BYTES, (_e = options["grpc.per_rpc_retry_buffer_size"]) !== null && _e !== void 0 ? _e : DEFAULT_PER_RPC_RETRY_BUFFER_SIZE_BYTES);
-			this.keepaliveTime = (_f = options["grpc.keepalive_time_ms"]) !== null && _f !== void 0 ? _f : -1;
-			this.idleTimeoutMs = Math.max((_g = options["grpc.client_idle_timeout_ms"]) !== null && _g !== void 0 ? _g : DEFAULT_IDLE_TIMEOUT_MS, MIN_IDLE_TIMEOUT_MS);
+			this.subchannelPool = (0, subchannel_pool_1.getSubchannelPool)(((_a = this.options["grpc.use_local_subchannel_pool"]) !== null && _a !== void 0 ? _a : 0) === 0);
+			this.retryBufferTracker = new retrying_call_1.MessageBufferTracker((_b = this.options["grpc.retry_buffer_size"]) !== null && _b !== void 0 ? _b : DEFAULT_RETRY_BUFFER_SIZE_BYTES, (_c = this.options["grpc.per_rpc_retry_buffer_size"]) !== null && _c !== void 0 ? _c : DEFAULT_PER_RPC_RETRY_BUFFER_SIZE_BYTES);
+			this.keepaliveTime = (_d = this.options["grpc.keepalive_time_ms"]) !== null && _d !== void 0 ? _d : -1;
+			this.idleTimeoutMs = Math.max((_e = this.options["grpc.client_idle_timeout_ms"]) !== null && _e !== void 0 ? _e : DEFAULT_IDLE_TIMEOUT_MS, MIN_IDLE_TIMEOUT_MS);
 			const channelControlHelper = {
 				createSubchannel: (subchannelAddress, subchannelArgs) => {
-					const subchannel = this.subchannelPool.getOrCreateSubchannel(this.target, subchannelAddress, Object.assign({}, this.options, subchannelArgs), this.credentials);
+					const finalSubchannelArgs = {};
+					for (const [key, value] of Object.entries(subchannelArgs)) if (!key.startsWith(exports.SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX)) finalSubchannelArgs[key] = value;
+					const subchannel = this.subchannelPool.getOrCreateSubchannel(this.target, subchannelAddress, finalSubchannelArgs, this.credentials);
 					subchannel.throttleKeepalive(this.keepaliveTime);
-					if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Created subchannel or used existing subchannel", subchannel.getChannelzRef());
-					const wrappedSubchannel = new ChannelSubchannelWrapper(subchannel, this);
-					this.wrappedSubchannels.add(wrappedSubchannel);
-					return wrappedSubchannel;
+					if (this.channelzEnabled) this.channelzInfoTracker.trace.addTrace("CT_INFO", "Created subchannel or used existing subchannel", subchannel.getChannelzRef());
+					return new ChannelSubchannelWrapper(subchannel, this);
 				},
 				updateState: (connectivityState, picker) => {
 					this.currentPicker = picker;
-					const queueCopy = this.pickQueue.slice();
-					this.pickQueue = [];
-					if (queueCopy.length > 0) this.callRefTimerUnref();
+					const queueCopy = this.pickQueue;
+					this.pickQueue = /* @__PURE__ */ new Set();
+					if (queueCopy.size > 0) this.callRefTimerUnref();
 					for (const call of queueCopy) call.doPick();
 					this.updateState(connectivityState);
 				},
@@ -17777,16 +19694,18 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 					throw new Error("Resolving load balancer should never call requestReresolution");
 				},
 				addChannelzChild: (child) => {
-					if (this.channelzEnabled) this.childrenTracker.refChild(child);
+					if (this.channelzEnabled) this.channelzInfoTracker.childrenTracker.refChild(child);
 				},
 				removeChannelzChild: (child) => {
-					if (this.channelzEnabled) this.childrenTracker.unrefChild(child);
+					if (this.channelzEnabled) this.channelzInfoTracker.childrenTracker.unrefChild(child);
 				}
 			};
-			this.resolvingLoadBalancer = new resolving_load_balancer_1.ResolvingLoadBalancer(this.target, channelControlHelper, options, (serviceConfig, configSelector) => {
+			this.resolvingLoadBalancer = new resolving_load_balancer_1.ResolvingLoadBalancer(this.target, channelControlHelper, this.options, (serviceConfig, configSelector) => {
+				var _a;
 				if (serviceConfig.retryThrottling) RETRY_THROTTLER_MAP.set(this.getTarget(), new retrying_call_1.RetryThrottler(serviceConfig.retryThrottling.maxTokens, serviceConfig.retryThrottling.tokenRatio, RETRY_THROTTLER_MAP.get(this.getTarget())));
 				else RETRY_THROTTLER_MAP.delete(this.getTarget());
-				if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Address resolution succeeded");
+				if (this.channelzEnabled) this.channelzInfoTracker.trace.addTrace("CT_INFO", "Address resolution succeeded");
+				(_a = this.configSelector) === null || _a === void 0 || _a.unref();
 				this.configSelector = configSelector;
 				this.currentResolutionError = null;
 				process.nextTick(() => {
@@ -17796,7 +19715,7 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 					for (const call of localQueue) call.getConfig();
 				});
 			}, (status) => {
-				if (this.channelzEnabled) this.channelzTrace.addTrace("CT_WARNING", "Address resolution failed with code " + status.code + " and details \"" + status.details + "\"");
+				if (this.channelzEnabled) this.channelzInfoTracker.trace.addTrace("CT_WARNING", "Address resolution failed with code " + status.code + " and details \"" + status.details + "\"");
 				if (this.configSelectionQueue.length > 0) this.trace("Name resolution failed with calls queued for config selection");
 				if (this.configSelector === null) this.currentResolutionError = Object.assign(Object.assign({}, (0, control_plane_status_1.restrictControlPlaneStatusCode)(status.code, status.details)), { metadata: status.metadata });
 				const localQueue = this.configSelectionQueue;
@@ -17805,35 +19724,32 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 				for (const call of localQueue) call.reportResolverError(status);
 			});
 			this.filterStackFactory = new filter_stack_1.FilterStackFactory([new compression_filter_1.CompressionFilterFactory(this, this.options)]);
-			this.trace("Channel constructed with options " + JSON.stringify(options, void 0, 2));
-			const error = /* @__PURE__ */ new Error();
-			(0, logging_1.trace)(constants_1.LogVerbosity.DEBUG, "channel_stacktrace", "(" + this.channelzRef.id + ") Channel constructed \n" + ((_h = error.stack) === null || _h === void 0 ? void 0 : _h.substring(error.stack.indexOf("\n") + 1)));
-			this.lastActivityTimestamp = /* @__PURE__ */ new Date();
+			if (this.traceEnabled) this.trace("Channel constructed with options " + JSON.stringify(options, void 0, 2));
+			if ((0, logging_1.isTracerEnabled)("channel_stacktrace")) {
+				const error = /* @__PURE__ */ new Error();
+				(0, logging_1.trace)(constants_1.LogVerbosity.DEBUG, "channel_stacktrace", "(" + this.channelzRef.id + ") Channel constructed \n" + ((_f = error.stack) === null || _f === void 0 ? void 0 : _f.substring(error.stack.indexOf("\n") + 1)));
+			}
+			this.lastActivityTimestamp = Date.now();
 		}
-		getChannelzInfo() {
-			return {
-				target: this.originalTarget,
-				state: this.connectivityState,
-				trace: this.channelzTrace,
-				callTracker: this.callTracker,
-				children: this.childrenTracker.getChildLists()
-			};
+		get traceEnabled() {
+			return (0, logging_1.isTracerEnabled)("channel");
 		}
 		trace(text, verbosityOverride) {
-			(0, logging_1.trace)(verbosityOverride !== null && verbosityOverride !== void 0 ? verbosityOverride : constants_1.LogVerbosity.DEBUG, "channel", "(" + this.channelzRef.id + ") " + (0, uri_parser_1.uriToString)(this.target) + " " + text);
+			if (this.traceEnabled) (0, logging_1.trace)(verbosityOverride !== null && verbosityOverride !== void 0 ? verbosityOverride : constants_1.LogVerbosity.DEBUG, "channel", "(" + this.channelzRef.id + ") " + (0, uri_parser_1.uriToString)(this.target) + " " + text);
 		}
 		callRefTimerRef() {
 			var _a, _b, _c, _d;
+			if (!this.callRefTimer) this.callRefTimer = setInterval(() => {}, MAX_TIMEOUT_TIME);
 			if (!((_b = (_a = this.callRefTimer).hasRef) === null || _b === void 0 ? void 0 : _b.call(_a))) {
-				this.trace("callRefTimer.ref | configSelectionQueue.length=" + this.configSelectionQueue.length + " pickQueue.length=" + this.pickQueue.length);
+				if (this.traceEnabled) this.trace("callRefTimer.ref | configSelectionQueue.length=" + this.configSelectionQueue.length + " pickQueue.length=" + this.pickQueue.size);
 				(_d = (_c = this.callRefTimer).ref) === null || _d === void 0 || _d.call(_c);
 			}
 		}
 		callRefTimerUnref() {
-			var _a, _b;
-			if (!this.callRefTimer.hasRef || this.callRefTimer.hasRef()) {
-				this.trace("callRefTimer.unref | configSelectionQueue.length=" + this.configSelectionQueue.length + " pickQueue.length=" + this.pickQueue.length);
-				(_b = (_a = this.callRefTimer).unref) === null || _b === void 0 || _b.call(_a);
+			var _a, _b, _c;
+			if (!((_a = this.callRefTimer) === null || _a === void 0 ? void 0 : _a.hasRef) || this.callRefTimer.hasRef()) {
+				if (this.traceEnabled) this.trace("callRefTimer.unref | configSelectionQueue.length=" + this.configSelectionQueue.length + " pickQueue.length=" + this.pickQueue.size);
+				(_c = (_b = this.callRefTimer) === null || _b === void 0 ? void 0 : _b.unref) === null || _c === void 0 || _c.call(_b);
 			}
 		}
 		removeConnectivityStateWatcher(watcherObject) {
@@ -17842,8 +19758,9 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 		}
 		updateState(newState) {
 			(0, logging_1.trace)(constants_1.LogVerbosity.DEBUG, "connectivity_state", "(" + this.channelzRef.id + ") " + (0, uri_parser_1.uriToString)(this.target) + " " + connectivity_state_1.ConnectivityState[this.connectivityState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Connectivity state change to " + connectivity_state_1.ConnectivityState[newState]);
+			if (this.channelzEnabled) this.channelzInfoTracker.trace.addTrace("CT_INFO", "Connectivity state change to " + connectivity_state_1.ConnectivityState[newState]);
 			this.connectivityState = newState;
+			this.channelzInfoTracker.state = newState;
 			const watchersCopy = this.connectivityStateWatchers.slice();
 			for (const watcherObject of watchersCopy) if (newState !== watcherObject.currentState) {
 				if (watcherObject.timer) clearTimeout(watcherObject.timer);
@@ -17858,6 +19775,9 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 				for (const wrappedSubchannel of this.wrappedSubchannels) wrappedSubchannel.throttleKeepalive(newKeepaliveTime);
 			}
 		}
+		addWrappedSubchannel(wrappedSubchannel) {
+			this.wrappedSubchannels.add(wrappedSubchannel);
+		}
 		removeWrappedSubchannel(wrappedSubchannel) {
 			this.wrappedSubchannels.delete(wrappedSubchannel);
 		}
@@ -17868,14 +19788,18 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			});
 		}
 		queueCallForPick(call) {
-			this.pickQueue.push(call);
+			this.pickQueue.add(call);
 			this.callRefTimerRef();
 		}
+		removeCallFromPickQueue(call) {
+			this.pickQueue.delete(call);
+			if (this.pickQueue.size === 0) this.callRefTimerUnref();
+		}
 		getConfig(method, metadata) {
-			this.resolvingLoadBalancer.exitIdle();
+			if (this.connectivityState !== connectivity_state_1.ConnectivityState.SHUTDOWN) this.resolvingLoadBalancer.exitIdle();
 			if (this.configSelector) return {
 				type: "SUCCESS",
-				config: this.configSelector(method, metadata)
+				config: this.configSelector.invoke(method, metadata, this.randomChannelId)
 			};
 			else if (this.currentResolutionError) return {
 				type: "ERROR",
@@ -17895,6 +19819,10 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 				clearTimeout(this.idleTimer);
 				this.idleTimer = null;
 			}
+			if (this.callRefTimer) {
+				clearInterval(this.callRefTimer);
+				this.callRefTimer = null;
+			}
 		}
 		startIdleTimeout(timeoutMs) {
 			var _a, _b;
@@ -17903,7 +19831,7 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 					this.startIdleTimeout(this.idleTimeoutMs);
 					return;
 				}
-				const timeSinceLastActivity = (/* @__PURE__ */ new Date()).valueOf() - this.lastActivityTimestamp.valueOf();
+				const timeSinceLastActivity = Date.now() - this.lastActivityTimestamp;
 				if (timeSinceLastActivity >= this.idleTimeoutMs) {
 					this.trace("Idle timer triggered after " + this.idleTimeoutMs + "ms of inactivity");
 					this.enterIdle();
@@ -17915,42 +19843,60 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (this.connectivityState !== connectivity_state_1.ConnectivityState.SHUTDOWN && !this.idleTimer) this.startIdleTimeout(this.idleTimeoutMs);
 		}
 		onCallStart() {
-			if (this.channelzEnabled) this.callTracker.addCallStarted();
+			if (this.channelzEnabled) this.channelzInfoTracker.callTracker.addCallStarted();
 			this.callCount += 1;
 		}
 		onCallEnd(status) {
 			if (this.channelzEnabled) {
-				if (status.code === constants_1.Status.OK) this.callTracker.addCallSucceeded();
-				else this.callTracker.addCallFailed();
+				if (status.code === constants_1.Status.OK) this.channelzInfoTracker.callTracker.addCallSucceeded();
+				else this.channelzInfoTracker.callTracker.addCallFailed();
 			}
 			this.callCount -= 1;
-			this.lastActivityTimestamp = /* @__PURE__ */ new Date();
+			this.lastActivityTimestamp = Date.now();
 			this.maybeStartIdleTimer();
 		}
-		createLoadBalancingCall(callConfig, method, host, credentials, deadline) {
-			const callNumber = (0, call_number_1.getNextCallNumber)();
-			this.trace("createLoadBalancingCall [" + callNumber + "] method=\"" + method + "\"");
-			return new load_balancing_call_1.LoadBalancingCall(this, callConfig, method, host, credentials, deadline, callNumber);
+		/**
+		* Returns the precomputed service URL (`https://${hostname}/${serviceName}`)
+		* for the given host and method, using a bounded cache to avoid parsing on
+		* every RPC.
+		*/
+		getServiceUrl(host, methodName) {
+			let methodMap = this.serviceUrlCache.get(host);
+			if (methodMap === void 0) {
+				if (this.serviceUrlCache.size < InternalChannel.MAX_CACHED_HOSTS) {
+					methodMap = /* @__PURE__ */ new Map();
+					this.serviceUrlCache.set(host, methodMap);
+				}
+			}
+			if (methodMap !== void 0) {
+				const serviceUrl = methodMap.get(methodName);
+				if (serviceUrl !== void 0) return serviceUrl;
+				const computedServiceUrl = (0, uri_parser_1.computeServiceUrl)(host, methodName);
+				if (methodMap.size < InternalChannel.MAX_METHODS_PER_HOST) methodMap.set(methodName, computedServiceUrl);
+				return computedServiceUrl;
+			}
+			return (0, uri_parser_1.computeServiceUrl)(host, methodName);
 		}
-		createRetryingCall(callConfig, method, host, credentials, deadline) {
-			const callNumber = (0, call_number_1.getNextCallNumber)();
-			this.trace("createRetryingCall [" + callNumber + "] method=\"" + method + "\"");
-			return new retrying_call_1.RetryingCall(this, callConfig, method, host, credentials, deadline, callNumber, this.retryBufferTracker, RETRY_THROTTLER_MAP.get(this.getTarget()));
+		createLoadBalancingCall(callConfig, method, host, credentials, deadline, callNumber) {
+			const finalCallNumber = callNumber !== null && callNumber !== void 0 ? callNumber : (0, call_number_1.getNextCallNumber)();
+			if (this.traceEnabled) this.trace("createLoadBalancingCall [" + finalCallNumber + "] method=\"" + method + "\"");
+			return new load_balancing_call_1.LoadBalancingCall(this, callConfig, method, host, credentials, deadline, finalCallNumber);
 		}
-		createInnerCall(callConfig, method, host, credentials, deadline) {
-			if (this.options["grpc.enable_retries"] === 0) return this.createLoadBalancingCall(callConfig, method, host, credentials, deadline);
-			else return this.createRetryingCall(callConfig, method, host, credentials, deadline);
+		createRetryingCall(callConfig, method, host, credentials, deadline, callNumber) {
+			const finalCallNumber = callNumber !== null && callNumber !== void 0 ? callNumber : (0, call_number_1.getNextCallNumber)();
+			if (this.traceEnabled) this.trace("createRetryingCall [" + finalCallNumber + "] method=\"" + method + "\"");
+			return new retrying_call_1.RetryingCall(this, callConfig, method, host, credentials, deadline, finalCallNumber, this.retryBufferTracker, RETRY_THROTTLER_MAP.get(this.getTarget()));
 		}
 		createResolvingCall(method, deadline, host, parentCall, propagateFlags) {
 			const callNumber = (0, call_number_1.getNextCallNumber)();
-			this.trace("createResolvingCall [" + callNumber + "] method=\"" + method + "\", deadline=" + (0, deadline_1.deadlineToString)(deadline));
+			if (this.traceEnabled) this.trace("createResolvingCall [" + callNumber + "] method=\"" + method + "\", deadline=" + (0, deadline_1.deadlineToString)(deadline));
 			const finalOptions = {
 				deadline,
 				flags: propagateFlags !== null && propagateFlags !== void 0 ? propagateFlags : constants_1.Propagate.DEFAULTS,
 				host: host !== null && host !== void 0 ? host : this.defaultAuthority,
 				parentCall
 			};
-			const call = new resolving_call_1.ResolvingCall(this, method, finalOptions, this.filterStackFactory.clone(), this.credentials._getCallCredentials(), callNumber);
+			const call = new resolving_call_1.ResolvingCall(this, method, finalOptions, this.filterStackFactory.clone(), callNumber);
 			this.onCallStart();
 			call.addStatusWatcher((status) => {
 				this.onCallEnd(status);
@@ -17958,12 +19904,21 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return call;
 		}
 		close() {
+			var _a;
 			this.resolvingLoadBalancer.destroy();
 			this.updateState(connectivity_state_1.ConnectivityState.SHUTDOWN);
-			clearInterval(this.callRefTimer);
+			this.currentPicker = new ShutdownPicker();
+			for (const call of this.configSelectionQueue) call.cancelWithStatus(constants_1.Status.UNAVAILABLE, "Channel closed before call started");
+			this.configSelectionQueue = [];
+			for (const call of this.pickQueue) call.cancelWithStatus(constants_1.Status.UNAVAILABLE, "Channel closed before call started");
+			this.pickQueue.clear();
+			if (this.callRefTimer) clearInterval(this.callRefTimer);
 			if (this.idleTimer) clearTimeout(this.idleTimer);
 			if (this.channelzEnabled) (0, channelz_1.unregisterChannelzRef)(this.channelzRef);
 			this.subchannelPool.unrefUnusedSubchannels();
+			(_a = this.configSelector) === null || _a === void 0 || _a.unref();
+			this.configSelector = null;
+			this.serviceUrlCache.clear();
 		}
 		getTarget() {
 			return (0, uri_parser_1.uriToString)(this.target);
@@ -17972,7 +19927,7 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			const connectivityState = this.connectivityState;
 			if (tryToConnect) {
 				this.resolvingLoadBalancer.exitIdle();
-				this.lastActivityTimestamp = /* @__PURE__ */ new Date();
+				this.lastActivityTimestamp = Date.now();
 				this.maybeStartIdleTimer();
 			}
 			return connectivityState;
@@ -18013,8 +19968,19 @@ var require_internal_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 			if (this.connectivityState === connectivity_state_1.ConnectivityState.SHUTDOWN) throw new Error("Channel has been shut down");
 			return this.createResolvingCall(method, deadline, host, parentCall, propagateFlags);
 		}
+		getOptions() {
+			return this.options;
+		}
 	};
 	exports.InternalChannel = InternalChannel;
+	/**
+	* Maximum number of distinct hosts to cache service URLs for on this channel.
+	*/
+	InternalChannel.MAX_CACHED_HOSTS = 5;
+	/**
+	* Maximum number of distinct method paths to cache per host.
+	*/
+	InternalChannel.MAX_METHODS_PER_HOST = 100;
 }));
 // node_modules/@grpc/grpc-js/build/src/channel.js
 var require_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -18062,20 +20028,1013 @@ var require_channel = /* @__PURE__ */ __commonJSMin(((exports) => {
 // node_modules/@grpc/grpc-js/build/src/server-call.js
 var require_server_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.Http2ServerCallStream = exports.ServerDuplexStreamImpl = exports.ServerWritableStreamImpl = exports.ServerReadableStreamImpl = exports.ServerUnaryCallImpl = void 0;
+	exports.ServerDuplexStreamImpl = exports.ServerWritableStreamImpl = exports.ServerReadableStreamImpl = exports.ServerUnaryCallImpl = void 0;
+	exports.serverErrorToStatus = serverErrorToStatus;
 	var events_1 = (/* @__PURE__ */ __require())("events");
-	var http2 = (/* @__PURE__ */ __require())("http2");
 	var stream_1 = (/* @__PURE__ */ __require())("stream");
-	var zlib = (/* @__PURE__ */ __require())("zlib");
 	var constants_1 = require_constants();
 	var metadata_1 = require_metadata();
+	function serverErrorToStatus(error, overrideTrailers) {
+		var _a;
+		const status = {
+			code: constants_1.Status.UNKNOWN,
+			details: "message" in error ? error.message : "Unknown Error",
+			metadata: (_a = overrideTrailers !== null && overrideTrailers !== void 0 ? overrideTrailers : error.metadata) !== null && _a !== void 0 ? _a : null
+		};
+		if ("code" in error && typeof error.code === "number" && Number.isInteger(error.code)) {
+			status.code = error.code;
+			if ("details" in error && typeof error.details === "string") status.details = error.details;
+		}
+		return status;
+	}
+	var ServerUnaryCallImpl = class extends events_1.EventEmitter {
+		constructor(path, call, metadata, request) {
+			super();
+			this.path = path;
+			this.call = call;
+			this.metadata = metadata;
+			this.request = request;
+			this.cancelled = false;
+		}
+		getPeer() {
+			return this.call.getPeer();
+		}
+		sendMetadata(responseMetadata) {
+			this.call.sendMetadata(responseMetadata);
+		}
+		getDeadline() {
+			return this.call.getDeadline();
+		}
+		getPath() {
+			return this.path;
+		}
+		getHost() {
+			return this.call.getHost();
+		}
+		getAuthContext() {
+			return this.call.getAuthContext();
+		}
+		getMetricsRecorder() {
+			return this.call.getMetricsRecorder();
+		}
+	};
+	exports.ServerUnaryCallImpl = ServerUnaryCallImpl;
+	var ServerReadableStreamImpl = class extends stream_1.Readable {
+		constructor(path, call, metadata) {
+			super({ objectMode: true });
+			this.path = path;
+			this.call = call;
+			this.metadata = metadata;
+			this.cancelled = false;
+		}
+		_read(size) {
+			this.call.startRead();
+		}
+		getPeer() {
+			return this.call.getPeer();
+		}
+		sendMetadata(responseMetadata) {
+			this.call.sendMetadata(responseMetadata);
+		}
+		getDeadline() {
+			return this.call.getDeadline();
+		}
+		getPath() {
+			return this.path;
+		}
+		getHost() {
+			return this.call.getHost();
+		}
+		getAuthContext() {
+			return this.call.getAuthContext();
+		}
+		getMetricsRecorder() {
+			return this.call.getMetricsRecorder();
+		}
+	};
+	exports.ServerReadableStreamImpl = ServerReadableStreamImpl;
+	var ServerWritableStreamImpl = class extends stream_1.Writable {
+		constructor(path, call, metadata, request) {
+			super({ objectMode: true });
+			this.path = path;
+			this.call = call;
+			this.metadata = metadata;
+			this.request = request;
+			this.pendingStatus = {
+				code: constants_1.Status.OK,
+				details: "OK"
+			};
+			this.cancelled = false;
+			this.trailingMetadata = new metadata_1.Metadata();
+			this.on("error", (err) => {
+				this.pendingStatus = serverErrorToStatus(err);
+				this.end();
+			});
+		}
+		getPeer() {
+			return this.call.getPeer();
+		}
+		sendMetadata(responseMetadata) {
+			this.call.sendMetadata(responseMetadata);
+		}
+		getDeadline() {
+			return this.call.getDeadline();
+		}
+		getPath() {
+			return this.path;
+		}
+		getHost() {
+			return this.call.getHost();
+		}
+		getAuthContext() {
+			return this.call.getAuthContext();
+		}
+		getMetricsRecorder() {
+			return this.call.getMetricsRecorder();
+		}
+		_write(chunk, encoding, callback) {
+			this.call.sendMessage(chunk, callback);
+		}
+		_final(callback) {
+			var _a;
+			callback(null);
+			this.call.sendStatus(Object.assign(Object.assign({}, this.pendingStatus), { metadata: (_a = this.pendingStatus.metadata) !== null && _a !== void 0 ? _a : this.trailingMetadata }));
+		}
+		end(metadata) {
+			if (metadata) this.trailingMetadata = metadata;
+			return super.end();
+		}
+	};
+	exports.ServerWritableStreamImpl = ServerWritableStreamImpl;
+	var ServerDuplexStreamImpl = class extends stream_1.Duplex {
+		constructor(path, call, metadata) {
+			super({ objectMode: true });
+			this.path = path;
+			this.call = call;
+			this.metadata = metadata;
+			this.pendingStatus = {
+				code: constants_1.Status.OK,
+				details: "OK"
+			};
+			this.cancelled = false;
+			this.trailingMetadata = new metadata_1.Metadata();
+			this.on("error", (err) => {
+				this.pendingStatus = serverErrorToStatus(err);
+				this.end();
+			});
+		}
+		getPeer() {
+			return this.call.getPeer();
+		}
+		sendMetadata(responseMetadata) {
+			this.call.sendMetadata(responseMetadata);
+		}
+		getDeadline() {
+			return this.call.getDeadline();
+		}
+		getPath() {
+			return this.path;
+		}
+		getHost() {
+			return this.call.getHost();
+		}
+		getAuthContext() {
+			return this.call.getAuthContext();
+		}
+		getMetricsRecorder() {
+			return this.call.getMetricsRecorder();
+		}
+		_read(size) {
+			this.call.startRead();
+		}
+		_write(chunk, encoding, callback) {
+			this.call.sendMessage(chunk, callback);
+		}
+		_final(callback) {
+			var _a;
+			callback(null);
+			this.call.sendStatus(Object.assign(Object.assign({}, this.pendingStatus), { metadata: (_a = this.pendingStatus.metadata) !== null && _a !== void 0 ? _a : this.trailingMetadata }));
+		}
+		end(metadata) {
+			if (metadata) this.trailingMetadata = metadata;
+			return super.end();
+		}
+	};
+	exports.ServerDuplexStreamImpl = ServerDuplexStreamImpl;
+}));
+// node_modules/@grpc/grpc-js/build/src/server-credentials.js
+var require_server_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.ServerCredentials = void 0;
+	exports.createCertificateProviderServerCredentials = createCertificateProviderServerCredentials;
+	exports.createServerCredentialsWithInterceptors = createServerCredentialsWithInterceptors;
+	var tls_helpers_1 = require_tls_helpers();
+	var ServerCredentials = class {
+		constructor(serverConstructorOptions, contextOptions) {
+			this.serverConstructorOptions = serverConstructorOptions;
+			this.watchers = /* @__PURE__ */ new Set();
+			this.latestContextOptions = null;
+			this.latestContextOptions = contextOptions !== null && contextOptions !== void 0 ? contextOptions : null;
+		}
+		_addWatcher(watcher) {
+			this.watchers.add(watcher);
+		}
+		_removeWatcher(watcher) {
+			this.watchers.delete(watcher);
+		}
+		getWatcherCount() {
+			return this.watchers.size;
+		}
+		updateSecureContextOptions(options) {
+			this.latestContextOptions = options;
+			for (const watcher of this.watchers) watcher(this.latestContextOptions);
+		}
+		_isSecure() {
+			return this.serverConstructorOptions !== null;
+		}
+		_getSecureContextOptions() {
+			return this.latestContextOptions;
+		}
+		_getConstructorOptions() {
+			return this.serverConstructorOptions;
+		}
+		_getInterceptors() {
+			return [];
+		}
+		static createInsecure() {
+			return new InsecureServerCredentials();
+		}
+		static createSsl(rootCerts, keyCertPairs, checkClientCertificate = false) {
+			var _a;
+			if (rootCerts !== null && !Buffer.isBuffer(rootCerts)) throw new TypeError("rootCerts must be null or a Buffer");
+			if (!Array.isArray(keyCertPairs)) throw new TypeError("keyCertPairs must be an array");
+			if (typeof checkClientCertificate !== "boolean") throw new TypeError("checkClientCertificate must be a boolean");
+			const cert = [];
+			const key = [];
+			for (let i = 0; i < keyCertPairs.length; i++) {
+				const pair = keyCertPairs[i];
+				if (pair === null || typeof pair !== "object") throw new TypeError(`keyCertPair[${i}] must be an object`);
+				if (!Buffer.isBuffer(pair.private_key)) throw new TypeError(`keyCertPair[${i}].private_key must be a Buffer`);
+				if (!Buffer.isBuffer(pair.cert_chain)) throw new TypeError(`keyCertPair[${i}].cert_chain must be a Buffer`);
+				cert.push(pair.cert_chain);
+				key.push(pair.private_key);
+			}
+			return new SecureServerCredentials({
+				requestCert: checkClientCertificate,
+				ciphers: tls_helpers_1.CIPHER_SUITES
+			}, {
+				ca: (_a = rootCerts !== null && rootCerts !== void 0 ? rootCerts : (0, tls_helpers_1.getDefaultRootsData)()) !== null && _a !== void 0 ? _a : void 0,
+				cert,
+				key
+			});
+		}
+	};
+	exports.ServerCredentials = ServerCredentials;
+	var InsecureServerCredentials = class InsecureServerCredentials extends ServerCredentials {
+		constructor() {
+			super(null);
+		}
+		_getSettings() {
+			return null;
+		}
+		_equals(other) {
+			return other instanceof InsecureServerCredentials;
+		}
+	};
+	var SecureServerCredentials = class SecureServerCredentials extends ServerCredentials {
+		constructor(constructorOptions, contextOptions) {
+			super(constructorOptions, contextOptions);
+			this.options = Object.assign(Object.assign({}, constructorOptions), contextOptions);
+		}
+		/**
+		* Checks equality by checking the options that are actually set by
+		* createSsl.
+		* @param other
+		* @returns
+		*/
+		_equals(other) {
+			if (this === other) return true;
+			if (!(other instanceof SecureServerCredentials)) return false;
+			if (Buffer.isBuffer(this.options.ca) && Buffer.isBuffer(other.options.ca)) {
+				if (!this.options.ca.equals(other.options.ca)) return false;
+			} else if (this.options.ca !== other.options.ca) return false;
+			if (Array.isArray(this.options.cert) && Array.isArray(other.options.cert)) {
+				if (this.options.cert.length !== other.options.cert.length) return false;
+				for (let i = 0; i < this.options.cert.length; i++) {
+					const thisCert = this.options.cert[i];
+					const otherCert = other.options.cert[i];
+					if (Buffer.isBuffer(thisCert) && Buffer.isBuffer(otherCert)) {
+						if (!thisCert.equals(otherCert)) return false;
+					} else if (thisCert !== otherCert) return false;
+				}
+			} else if (this.options.cert !== other.options.cert) return false;
+			if (Array.isArray(this.options.key) && Array.isArray(other.options.key)) {
+				if (this.options.key.length !== other.options.key.length) return false;
+				for (let i = 0; i < this.options.key.length; i++) {
+					const thisKey = this.options.key[i];
+					const otherKey = other.options.key[i];
+					if (Buffer.isBuffer(thisKey) && Buffer.isBuffer(otherKey)) {
+						if (!thisKey.equals(otherKey)) return false;
+					} else if (thisKey !== otherKey) return false;
+				}
+			} else if (this.options.key !== other.options.key) return false;
+			if (this.options.requestCert !== other.options.requestCert) return false;
+			return true;
+		}
+	};
+	var CertificateProviderServerCredentials = class CertificateProviderServerCredentials extends ServerCredentials {
+		constructor(identityCertificateProvider, caCertificateProvider, requireClientCertificate) {
+			super({
+				requestCert: caCertificateProvider !== null,
+				rejectUnauthorized: requireClientCertificate,
+				ciphers: tls_helpers_1.CIPHER_SUITES
+			});
+			this.identityCertificateProvider = identityCertificateProvider;
+			this.caCertificateProvider = caCertificateProvider;
+			this.requireClientCertificate = requireClientCertificate;
+			this.latestCaUpdate = null;
+			this.latestIdentityUpdate = null;
+			this.caCertificateUpdateListener = this.handleCaCertificateUpdate.bind(this);
+			this.identityCertificateUpdateListener = this.handleIdentityCertitificateUpdate.bind(this);
+		}
+		_addWatcher(watcher) {
+			var _a;
+			if (this.getWatcherCount() === 0) {
+				(_a = this.caCertificateProvider) === null || _a === void 0 || _a.addCaCertificateListener(this.caCertificateUpdateListener);
+				this.identityCertificateProvider.addIdentityCertificateListener(this.identityCertificateUpdateListener);
+			}
+			super._addWatcher(watcher);
+		}
+		_removeWatcher(watcher) {
+			var _a;
+			super._removeWatcher(watcher);
+			if (this.getWatcherCount() === 0) {
+				(_a = this.caCertificateProvider) === null || _a === void 0 || _a.removeCaCertificateListener(this.caCertificateUpdateListener);
+				this.identityCertificateProvider.removeIdentityCertificateListener(this.identityCertificateUpdateListener);
+			}
+		}
+		_equals(other) {
+			if (this === other) return true;
+			if (!(other instanceof CertificateProviderServerCredentials)) return false;
+			return this.caCertificateProvider === other.caCertificateProvider && this.identityCertificateProvider === other.identityCertificateProvider && this.requireClientCertificate === other.requireClientCertificate;
+		}
+		calculateSecureContextOptions() {
+			var _a;
+			if (this.latestIdentityUpdate === null) return null;
+			if (this.caCertificateProvider !== null && this.latestCaUpdate === null) return null;
+			return {
+				ca: (_a = this.latestCaUpdate) === null || _a === void 0 ? void 0 : _a.caCertificate,
+				cert: [this.latestIdentityUpdate.certificate],
+				key: [this.latestIdentityUpdate.privateKey]
+			};
+		}
+		finalizeUpdate() {
+			const secureContextOptions = this.calculateSecureContextOptions();
+			this.updateSecureContextOptions(secureContextOptions);
+		}
+		handleCaCertificateUpdate(update) {
+			this.latestCaUpdate = update;
+			this.finalizeUpdate();
+		}
+		handleIdentityCertitificateUpdate(update) {
+			this.latestIdentityUpdate = update;
+			this.finalizeUpdate();
+		}
+	};
+	function createCertificateProviderServerCredentials(caCertificateProvider, identityCertificateProvider, requireClientCertificate) {
+		return new CertificateProviderServerCredentials(caCertificateProvider, identityCertificateProvider, requireClientCertificate);
+	}
+	var InterceptorServerCredentials = class InterceptorServerCredentials extends ServerCredentials {
+		constructor(childCredentials, interceptors) {
+			super({});
+			this.childCredentials = childCredentials;
+			this.interceptors = interceptors;
+		}
+		_isSecure() {
+			return this.childCredentials._isSecure();
+		}
+		_equals(other) {
+			if (!(other instanceof InterceptorServerCredentials)) return false;
+			if (!this.childCredentials._equals(other.childCredentials)) return false;
+			if (this.interceptors.length !== other.interceptors.length) return false;
+			for (let i = 0; i < this.interceptors.length; i++) if (this.interceptors[i] !== other.interceptors[i]) return false;
+			return true;
+		}
+		_getInterceptors() {
+			return this.interceptors;
+		}
+		_addWatcher(watcher) {
+			this.childCredentials._addWatcher(watcher);
+		}
+		_removeWatcher(watcher) {
+			this.childCredentials._removeWatcher(watcher);
+		}
+		_getConstructorOptions() {
+			return this.childCredentials._getConstructorOptions();
+		}
+		_getSecureContextOptions() {
+			return this.childCredentials._getSecureContextOptions();
+		}
+	};
+	function createServerCredentialsWithInterceptors(credentials, interceptors) {
+		return new InterceptorServerCredentials(credentials, interceptors);
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/duration.js
+var require_duration = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.durationMessageToDuration = durationMessageToDuration;
+	exports.msToDuration = msToDuration;
+	exports.durationToMs = durationToMs;
+	exports.isDuration = isDuration;
+	exports.isDurationMessage = isDurationMessage;
+	exports.parseDuration = parseDuration;
+	exports.durationToString = durationToString;
+	function durationMessageToDuration(message) {
+		return {
+			seconds: Number.parseInt(message.seconds),
+			nanos: message.nanos
+		};
+	}
+	function msToDuration(millis) {
+		return {
+			seconds: millis / 1e3 | 0,
+			nanos: millis % 1e3 * 1e6 | 0
+		};
+	}
+	function durationToMs(duration) {
+		return duration.seconds * 1e3 + duration.nanos / 1e6 | 0;
+	}
+	function isDuration(value) {
+		return typeof value.seconds === "number" && typeof value.nanos === "number";
+	}
+	function isDurationMessage(value) {
+		return typeof value.seconds === "string" && typeof value.nanos === "number";
+	}
+	var durationRegex = /^(\d+)(?:\.(\d+))?s$/;
+	function parseDuration(value) {
+		const match = value.match(durationRegex);
+		if (!match) return null;
+		return {
+			seconds: Number.parseInt(match[1], 10),
+			nanos: match[2] ? Number.parseInt(match[2].padEnd(9, "0"), 10) : 0
+		};
+	}
+	function durationToString(duration) {
+		if (duration.nanos === 0) return `${duration.seconds}s`;
+		let scaleFactor;
+		if (duration.nanos % 1e6 === 0) scaleFactor = 1e6;
+		else if (duration.nanos % 1e3 === 0) scaleFactor = 1e3;
+		else scaleFactor = 1;
+		return `${duration.seconds}.${duration.nanos / scaleFactor}s`;
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/orca.js
+var require_orca = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var __dirname = import.meta.dirname;
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.OrcaOobMetricsSubchannelWrapper = exports.GRPC_METRICS_HEADER = exports.ServerMetricRecorder = exports.PerRequestMetricRecorder = void 0;
+	exports.createOrcaClient = createOrcaClient;
+	exports.createMetricsReader = createMetricsReader;
+	var make_client_1 = require_make_client();
+	var duration_1 = require_duration();
+	var channel_credentials_1 = require_channel_credentials();
+	var subchannel_interface_1 = require_subchannel_interface();
+	var constants_1 = require_constants();
+	var backoff_timeout_1 = require_backoff_timeout();
+	var connectivity_state_1 = require_connectivity_state();
+	function loadOrcaProto() {
+		const loadedProto = (0, require_src$1().loadSync)("xds/service/orca/v3/orca.proto", {
+			keepCase: true,
+			longs: String,
+			enums: String,
+			defaults: true,
+			oneofs: true,
+			includeDirs: [`${__dirname}/../../proto/xds`, `${__dirname}/../../proto/protoc-gen-validate`]
+		});
+		return (0, make_client_1.loadPackageDefinition)(loadedProto);
+	}
+	/**
+	* ORCA metrics recorder for a single request
+	*/
+	var PerRequestMetricRecorder = class {
+		constructor() {
+			this.message = {};
+		}
+		/**
+		* Records a request cost metric measurement for the call.
+		* @param name
+		* @param value
+		*/
+		recordRequestCostMetric(name, value) {
+			if (!this.message.request_cost) this.message.request_cost = {};
+			this.message.request_cost[name] = value;
+		}
+		/**
+		* Records a request cost metric measurement for the call.
+		* @param name
+		* @param value
+		*/
+		recordUtilizationMetric(name, value) {
+			if (!this.message.utilization) this.message.utilization = {};
+			this.message.utilization[name] = value;
+		}
+		/**
+		* Records an opaque named metric measurement for the call.
+		* @param name
+		* @param value
+		*/
+		recordNamedMetric(name, value) {
+			if (!this.message.named_metrics) this.message.named_metrics = {};
+			this.message.named_metrics[name] = value;
+		}
+		/**
+		* Records the CPU utilization metric measurement for the call.
+		* @param value
+		*/
+		recordCPUUtilizationMetric(value) {
+			this.message.cpu_utilization = value;
+		}
+		/**
+		* Records the memory utilization metric measurement for the call.
+		* @param value
+		*/
+		recordMemoryUtilizationMetric(value) {
+			this.message.mem_utilization = value;
+		}
+		/**
+		* Records the memory utilization metric measurement for the call.
+		* @param value
+		*/
+		recordApplicationUtilizationMetric(value) {
+			this.message.application_utilization = value;
+		}
+		/**
+		* Records the queries per second measurement.
+		* @param value
+		*/
+		recordQpsMetric(value) {
+			this.message.rps_fractional = value;
+		}
+		/**
+		* Records the errors per second measurement.
+		* @param value
+		*/
+		recordEpsMetric(value) {
+			this.message.eps = value;
+		}
+		serialize() {
+			return loadOrcaProto().xds.data.orca.v3.OrcaLoadReport.serialize(this.message);
+		}
+	};
+	exports.PerRequestMetricRecorder = PerRequestMetricRecorder;
+	var DEFAULT_REPORT_INTERVAL_MS = 3e4;
+	var ServerMetricRecorder = class {
+		constructor() {
+			this.message = {};
+			this.serviceImplementation = { StreamCoreMetrics: (call) => {
+				const reportInterval = call.request.report_interval ? (0, duration_1.durationToMs)((0, duration_1.durationMessageToDuration)(call.request.report_interval)) : DEFAULT_REPORT_INTERVAL_MS;
+				const reportTimer = setInterval(() => {
+					call.write(this.message);
+				}, reportInterval);
+				call.on("cancelled", () => {
+					clearInterval(reportTimer);
+				});
+			} };
+		}
+		putUtilizationMetric(name, value) {
+			if (!this.message.utilization) this.message.utilization = {};
+			this.message.utilization[name] = value;
+		}
+		setAllUtilizationMetrics(metrics) {
+			this.message.utilization = Object.assign({}, metrics);
+		}
+		deleteUtilizationMetric(name) {
+			var _a;
+			(_a = this.message.utilization) === null || _a === void 0 || delete _a[name];
+		}
+		setCpuUtilizationMetric(value) {
+			this.message.cpu_utilization = value;
+		}
+		deleteCpuUtilizationMetric() {
+			delete this.message.cpu_utilization;
+		}
+		setApplicationUtilizationMetric(value) {
+			this.message.application_utilization = value;
+		}
+		deleteApplicationUtilizationMetric() {
+			delete this.message.application_utilization;
+		}
+		setQpsMetric(value) {
+			this.message.rps_fractional = value;
+		}
+		deleteQpsMetric() {
+			delete this.message.rps_fractional;
+		}
+		setEpsMetric(value) {
+			this.message.eps = value;
+		}
+		deleteEpsMetric() {
+			delete this.message.eps;
+		}
+		addToServer(server) {
+			const serviceDefinition = loadOrcaProto().xds.service.orca.v3.OpenRcaService.service;
+			server.addService(serviceDefinition, this.serviceImplementation);
+		}
+	};
+	exports.ServerMetricRecorder = ServerMetricRecorder;
+	function createOrcaClient(channel) {
+		return new (loadOrcaProto()).xds.service.orca.v3.OpenRcaService("unused", channel_credentials_1.ChannelCredentials.createInsecure(), { channelOverride: channel });
+	}
+	exports.GRPC_METRICS_HEADER = "endpoint-load-metrics-bin";
+	var PARSED_LOAD_REPORT_KEY = "grpc_orca_load_report";
+	/**
+	* Create an onCallEnded callback for use in a picker.
+	* @param listener The listener to handle metrics, whenever they are provided.
+	* @param previousOnCallEnded The previous onCallEnded callback to propagate
+	* to, if applicable.
+	* @returns
+	*/
+	function createMetricsReader(listener, previousOnCallEnded) {
+		return (code, details, metadata) => {
+			let parsedLoadReport = metadata.getOpaque(PARSED_LOAD_REPORT_KEY);
+			if (parsedLoadReport) listener(parsedLoadReport);
+			else {
+				const serializedLoadReport = metadata.get(exports.GRPC_METRICS_HEADER);
+				if (serializedLoadReport.length > 0) {
+					parsedLoadReport = loadOrcaProto().xds.data.orca.v3.OrcaLoadReport.deserialize(serializedLoadReport[0]);
+					listener(parsedLoadReport);
+					metadata.setOpaque(PARSED_LOAD_REPORT_KEY, parsedLoadReport);
+				}
+			}
+			if (previousOnCallEnded) previousOnCallEnded(code, details, metadata);
+		};
+	}
+	var DATA_PRODUCER_KEY = "orca_oob_metrics";
+	var OobMetricsDataWatcher = class {
+		constructor(metricsListener, intervalMs) {
+			this.metricsListener = metricsListener;
+			this.intervalMs = intervalMs;
+			this.dataProducer = null;
+		}
+		setSubchannel(subchannel) {
+			const producer = subchannel.getOrCreateDataProducer(DATA_PRODUCER_KEY, createOobMetricsDataProducer);
+			this.dataProducer = producer;
+			producer.addDataWatcher(this);
+		}
+		destroy() {
+			var _a;
+			(_a = this.dataProducer) === null || _a === void 0 || _a.removeDataWatcher(this);
+		}
+		getInterval() {
+			return this.intervalMs;
+		}
+		onMetricsUpdate(metrics) {
+			this.metricsListener(metrics);
+		}
+	};
+	var OobMetricsDataProducer = class {
+		constructor(subchannel) {
+			this.subchannel = subchannel;
+			this.dataWatchers = /* @__PURE__ */ new Set();
+			this.orcaSupported = true;
+			this.metricsCall = null;
+			this.currentInterval = 1e400;
+			this.backoffTimer = new backoff_timeout_1.BackoffTimeout(() => this.updateMetricsSubscription());
+			this.subchannelStateListener = () => this.updateMetricsSubscription();
+			const channel = subchannel.getChannel();
+			this.client = createOrcaClient(channel);
+			subchannel.addConnectivityStateListener(this.subchannelStateListener);
+		}
+		addDataWatcher(dataWatcher) {
+			this.dataWatchers.add(dataWatcher);
+			this.updateMetricsSubscription();
+		}
+		removeDataWatcher(dataWatcher) {
+			var _a;
+			this.dataWatchers.delete(dataWatcher);
+			if (this.dataWatchers.size === 0) {
+				this.subchannel.removeDataProducer(DATA_PRODUCER_KEY);
+				(_a = this.metricsCall) === null || _a === void 0 || _a.cancel();
+				this.metricsCall = null;
+				this.client.close();
+				this.subchannel.removeConnectivityStateListener(this.subchannelStateListener);
+			} else this.updateMetricsSubscription();
+		}
+		updateMetricsSubscription() {
+			var _a;
+			if (this.dataWatchers.size === 0 || !this.orcaSupported || this.subchannel.getConnectivityState() !== connectivity_state_1.ConnectivityState.READY) return;
+			const newInterval = Math.min(...Array.from(this.dataWatchers).map((watcher) => watcher.getInterval()));
+			if (!this.metricsCall || newInterval !== this.currentInterval) {
+				(_a = this.metricsCall) === null || _a === void 0 || _a.cancel();
+				this.currentInterval = newInterval;
+				const metricsCall = this.client.streamCoreMetrics({ report_interval: (0, duration_1.msToDuration)(newInterval) });
+				this.metricsCall = metricsCall;
+				metricsCall.on("data", (report) => {
+					this.dataWatchers.forEach((watcher) => {
+						watcher.onMetricsUpdate(report);
+					});
+				});
+				metricsCall.on("error", (error) => {
+					this.metricsCall = null;
+					if (error.code === constants_1.Status.UNIMPLEMENTED) {
+						this.orcaSupported = false;
+						return;
+					}
+					if (error.code === constants_1.Status.CANCELLED) return;
+					this.backoffTimer.runOnce();
+				});
+			}
+		}
+	};
+	var OrcaOobMetricsSubchannelWrapper = class extends subchannel_interface_1.BaseSubchannelWrapper {
+		constructor(child, metricsListener, intervalMs) {
+			super(child);
+			this.addDataWatcher(new OobMetricsDataWatcher(metricsListener, intervalMs));
+		}
+		getWrappedSubchannel() {
+			return this.child;
+		}
+	};
+	exports.OrcaOobMetricsSubchannelWrapper = OrcaOobMetricsSubchannelWrapper;
+	function createOobMetricsDataProducer(subchannel) {
+		return new OobMetricsDataProducer(subchannel);
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/server-interceptors.js
+var require_server_interceptors = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.BaseServerInterceptingCall = exports.ServerInterceptingCall = exports.ResponderBuilder = exports.ServerListenerBuilder = void 0;
+	exports.isInterceptingServerListener = isInterceptingServerListener;
+	exports.getServerInterceptingCall = getServerInterceptingCall;
+	var metadata_1 = require_metadata();
+	var constants_1 = require_constants();
+	var http2 = (/* @__PURE__ */ __require())("http2");
+	var error_1 = require_error();
+	var zlib = (/* @__PURE__ */ __require())("zlib");
 	var stream_decoder_1 = require_stream_decoder();
 	var logging = require_logging();
-	var error_1 = require_error();
+	var tls_1 = (/* @__PURE__ */ __require())("tls");
+	var orca_1 = require_orca();
+	var environment_1 = require_environment();
 	var TRACER_NAME = "server_call";
 	function trace(text) {
 		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
 	}
+	var ServerListenerBuilder = class {
+		constructor() {
+			this.metadata = void 0;
+			this.message = void 0;
+			this.halfClose = void 0;
+			this.cancel = void 0;
+		}
+		withOnReceiveMetadata(onReceiveMetadata) {
+			this.metadata = onReceiveMetadata;
+			return this;
+		}
+		withOnReceiveMessage(onReceiveMessage) {
+			this.message = onReceiveMessage;
+			return this;
+		}
+		withOnReceiveHalfClose(onReceiveHalfClose) {
+			this.halfClose = onReceiveHalfClose;
+			return this;
+		}
+		withOnCancel(onCancel) {
+			this.cancel = onCancel;
+			return this;
+		}
+		build() {
+			return {
+				onReceiveMetadata: this.metadata,
+				onReceiveMessage: this.message,
+				onReceiveHalfClose: this.halfClose,
+				onCancel: this.cancel
+			};
+		}
+	};
+	exports.ServerListenerBuilder = ServerListenerBuilder;
+	function isInterceptingServerListener(listener) {
+		return listener.onReceiveMetadata !== void 0 && listener.onReceiveMetadata.length === 1;
+	}
+	var InterceptingServerListenerImpl = class {
+		constructor(listener, nextListener) {
+			this.listener = listener;
+			this.nextListener = nextListener;
+			/**
+			* Once the call is cancelled, ignore all other events.
+			*/
+			this.cancelled = false;
+			this.processingMetadata = false;
+			this.hasPendingMessage = false;
+			this.pendingMessage = null;
+			this.processingMessage = false;
+			this.hasPendingHalfClose = false;
+		}
+		processPendingMessage() {
+			if (this.hasPendingMessage) {
+				this.nextListener.onReceiveMessage(this.pendingMessage);
+				this.pendingMessage = null;
+				this.hasPendingMessage = false;
+			}
+		}
+		processPendingHalfClose() {
+			if (this.hasPendingHalfClose) {
+				this.nextListener.onReceiveHalfClose();
+				this.hasPendingHalfClose = false;
+			}
+		}
+		onReceiveMetadata(metadata) {
+			if (this.cancelled) return;
+			this.processingMetadata = true;
+			this.listener.onReceiveMetadata(metadata, (interceptedMetadata) => {
+				this.processingMetadata = false;
+				if (this.cancelled) return;
+				this.nextListener.onReceiveMetadata(interceptedMetadata);
+				this.processPendingMessage();
+				this.processPendingHalfClose();
+			});
+		}
+		onReceiveMessage(message) {
+			if (this.cancelled) return;
+			this.processingMessage = true;
+			this.listener.onReceiveMessage(message, (msg) => {
+				this.processingMessage = false;
+				if (this.cancelled) return;
+				if (this.processingMetadata) {
+					this.pendingMessage = msg;
+					this.hasPendingMessage = true;
+				} else {
+					this.nextListener.onReceiveMessage(msg);
+					this.processPendingHalfClose();
+				}
+			});
+		}
+		onReceiveHalfClose() {
+			if (this.cancelled) return;
+			this.listener.onReceiveHalfClose(() => {
+				if (this.cancelled) return;
+				if (this.processingMetadata || this.processingMessage) this.hasPendingHalfClose = true;
+				else this.nextListener.onReceiveHalfClose();
+			});
+		}
+		onCancel() {
+			this.cancelled = true;
+			this.listener.onCancel();
+			this.nextListener.onCancel();
+		}
+	};
+	var ResponderBuilder = class {
+		constructor() {
+			this.start = void 0;
+			this.metadata = void 0;
+			this.message = void 0;
+			this.status = void 0;
+		}
+		withStart(start) {
+			this.start = start;
+			return this;
+		}
+		withSendMetadata(sendMetadata) {
+			this.metadata = sendMetadata;
+			return this;
+		}
+		withSendMessage(sendMessage) {
+			this.message = sendMessage;
+			return this;
+		}
+		withSendStatus(sendStatus) {
+			this.status = sendStatus;
+			return this;
+		}
+		build() {
+			return {
+				start: this.start,
+				sendMetadata: this.metadata,
+				sendMessage: this.message,
+				sendStatus: this.status
+			};
+		}
+	};
+	exports.ResponderBuilder = ResponderBuilder;
+	var defaultServerListener = {
+		onReceiveMetadata: (metadata, next) => {
+			next(metadata);
+		},
+		onReceiveMessage: (message, next) => {
+			next(message);
+		},
+		onReceiveHalfClose: (next) => {
+			next();
+		},
+		onCancel: () => {}
+	};
+	var defaultResponder = {
+		start: (next) => {
+			next();
+		},
+		sendMetadata: (metadata, next) => {
+			next(metadata);
+		},
+		sendMessage: (message, next) => {
+			next(message);
+		},
+		sendStatus: (status, next) => {
+			next(status);
+		}
+	};
+	var ServerInterceptingCall = class {
+		constructor(nextCall, responder) {
+			var _a, _b, _c, _d;
+			this.nextCall = nextCall;
+			this.processingMetadata = false;
+			this.sentMetadata = false;
+			this.processingMessage = false;
+			this.pendingMessage = null;
+			this.pendingMessageCallback = null;
+			this.pendingStatus = null;
+			this.responder = {
+				start: (_a = responder === null || responder === void 0 ? void 0 : responder.start) !== null && _a !== void 0 ? _a : defaultResponder.start,
+				sendMetadata: (_b = responder === null || responder === void 0 ? void 0 : responder.sendMetadata) !== null && _b !== void 0 ? _b : defaultResponder.sendMetadata,
+				sendMessage: (_c = responder === null || responder === void 0 ? void 0 : responder.sendMessage) !== null && _c !== void 0 ? _c : defaultResponder.sendMessage,
+				sendStatus: (_d = responder === null || responder === void 0 ? void 0 : responder.sendStatus) !== null && _d !== void 0 ? _d : defaultResponder.sendStatus
+			};
+		}
+		processPendingMessage() {
+			if (this.pendingMessageCallback) {
+				this.nextCall.sendMessage(this.pendingMessage, this.pendingMessageCallback);
+				this.pendingMessage = null;
+				this.pendingMessageCallback = null;
+			}
+		}
+		processPendingStatus() {
+			if (this.pendingStatus) {
+				this.nextCall.sendStatus(this.pendingStatus);
+				this.pendingStatus = null;
+			}
+		}
+		start(listener) {
+			this.responder.start((interceptedListener) => {
+				var _a, _b, _c, _d;
+				const finalInterceptingListener = new InterceptingServerListenerImpl({
+					onReceiveMetadata: (_a = interceptedListener === null || interceptedListener === void 0 ? void 0 : interceptedListener.onReceiveMetadata) !== null && _a !== void 0 ? _a : defaultServerListener.onReceiveMetadata,
+					onReceiveMessage: (_b = interceptedListener === null || interceptedListener === void 0 ? void 0 : interceptedListener.onReceiveMessage) !== null && _b !== void 0 ? _b : defaultServerListener.onReceiveMessage,
+					onReceiveHalfClose: (_c = interceptedListener === null || interceptedListener === void 0 ? void 0 : interceptedListener.onReceiveHalfClose) !== null && _c !== void 0 ? _c : defaultServerListener.onReceiveHalfClose,
+					onCancel: (_d = interceptedListener === null || interceptedListener === void 0 ? void 0 : interceptedListener.onCancel) !== null && _d !== void 0 ? _d : defaultServerListener.onCancel
+				}, listener);
+				this.nextCall.start(finalInterceptingListener);
+			});
+		}
+		sendMetadata(metadata) {
+			this.processingMetadata = true;
+			this.sentMetadata = true;
+			this.responder.sendMetadata(metadata, (interceptedMetadata) => {
+				this.processingMetadata = false;
+				this.nextCall.sendMetadata(interceptedMetadata);
+				this.processPendingMessage();
+				this.processPendingStatus();
+			});
+		}
+		sendMessage(message, callback) {
+			this.processingMessage = true;
+			if (!this.sentMetadata) this.sendMetadata(new metadata_1.Metadata());
+			this.responder.sendMessage(message, (interceptedMessage) => {
+				this.processingMessage = false;
+				if (this.processingMetadata) {
+					this.pendingMessage = interceptedMessage;
+					this.pendingMessageCallback = callback;
+				} else this.nextCall.sendMessage(interceptedMessage, callback);
+			});
+		}
+		sendStatus(status) {
+			this.responder.sendStatus(status, (interceptedStatus) => {
+				if (this.processingMetadata || this.processingMessage) this.pendingStatus = interceptedStatus;
+				else this.nextCall.sendStatus(interceptedStatus);
+			});
+		}
+		startRead() {
+			this.nextCall.startRead();
+		}
+		getPeer() {
+			return this.nextCall.getPeer();
+		}
+		getDeadline() {
+			return this.nextCall.getDeadline();
+		}
+		getHost() {
+			return this.nextCall.getHost();
+		}
+		getAuthContext() {
+			return this.nextCall.getAuthContext();
+		}
+		getConnectionInfo() {
+			return this.nextCall.getConnectionInfo();
+		}
+		getMetricsRecorder() {
+			return this.nextCall.getMetricsRecorder();
+		}
+	};
+	exports.ServerInterceptingCall = ServerInterceptingCall;
 	var GRPC_ACCEPT_ENCODING_HEADER = "grpc-accept-encoding";
 	var GRPC_ENCODING_HEADER = "grpc-encoding";
 	var GRPC_MESSAGE_HEADER = "grpc-message";
@@ -18099,193 +21058,139 @@ var require_server_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		[http2.constants.HTTP2_HEADER_CONTENT_TYPE]: "application/grpc+proto"
 	};
 	var defaultResponseOptions = { waitForTrailers: true };
-	var ServerUnaryCallImpl = class extends events_1.EventEmitter {
-		constructor(call, metadata, request) {
-			super();
-			this.call = call;
-			this.metadata = metadata;
-			this.request = request;
-			this.cancelled = false;
-			this.call.setupSurfaceCall(this);
-		}
-		getPeer() {
-			return this.call.getPeer();
-		}
-		sendMetadata(responseMetadata) {
-			this.call.sendMetadata(responseMetadata);
-		}
-		getDeadline() {
-			return this.call.getDeadline();
-		}
-		getPath() {
-			return this.call.getPath();
-		}
-	};
-	exports.ServerUnaryCallImpl = ServerUnaryCallImpl;
-	var ServerReadableStreamImpl = class extends stream_1.Readable {
-		constructor(call, metadata, deserialize, encoding) {
-			super({ objectMode: true });
-			this.call = call;
-			this.metadata = metadata;
-			this.deserialize = deserialize;
-			this.cancelled = false;
-			this.call.setupSurfaceCall(this);
-			this.call.setupReadable(this, encoding);
-		}
-		_read(size) {
-			if (!this.call.consumeUnpushedMessages(this)) return;
-			this.call.resume();
-		}
-		getPeer() {
-			return this.call.getPeer();
-		}
-		sendMetadata(responseMetadata) {
-			this.call.sendMetadata(responseMetadata);
-		}
-		getDeadline() {
-			return this.call.getDeadline();
-		}
-		getPath() {
-			return this.call.getPath();
-		}
-	};
-	exports.ServerReadableStreamImpl = ServerReadableStreamImpl;
-	var ServerWritableStreamImpl = class extends stream_1.Writable {
-		constructor(call, metadata, serialize, request) {
-			super({ objectMode: true });
-			this.call = call;
-			this.metadata = metadata;
-			this.serialize = serialize;
-			this.request = request;
-			this.cancelled = false;
-			this.trailingMetadata = new metadata_1.Metadata();
-			this.call.setupSurfaceCall(this);
-			this.on("error", (err) => {
-				this.call.sendError(err);
-				this.end();
-			});
-		}
-		getPeer() {
-			return this.call.getPeer();
-		}
-		sendMetadata(responseMetadata) {
-			this.call.sendMetadata(responseMetadata);
-		}
-		getDeadline() {
-			return this.call.getDeadline();
-		}
-		getPath() {
-			return this.call.getPath();
-		}
-		_write(chunk, encoding, callback) {
-			try {
-				const response = this.call.serializeMessage(chunk);
-				if (!this.call.write(response)) {
-					this.call.once("drain", callback);
-					return;
-				}
-			} catch (err) {
-				this.emit("error", {
-					details: (0, error_1.getErrorMessage)(err),
-					code: constants_1.Status.INTERNAL
-				});
-			}
-			callback();
-		}
-		_final(callback) {
-			this.call.sendStatus({
-				code: constants_1.Status.OK,
-				details: "OK",
-				metadata: this.trailingMetadata
-			});
-			callback(null);
-		}
-		end(metadata) {
-			if (metadata) this.trailingMetadata = metadata;
-			return super.end();
-		}
-	};
-	exports.ServerWritableStreamImpl = ServerWritableStreamImpl;
-	var ServerDuplexStreamImpl = class extends stream_1.Duplex {
-		constructor(call, metadata, serialize, deserialize, encoding) {
-			super({ objectMode: true });
-			this.call = call;
-			this.metadata = metadata;
-			this.serialize = serialize;
-			this.deserialize = deserialize;
-			this.cancelled = false;
-			this.trailingMetadata = new metadata_1.Metadata();
-			this.call.setupSurfaceCall(this);
-			this.call.setupReadable(this, encoding);
-			this.on("error", (err) => {
-				this.call.sendError(err);
-				this.end();
-			});
-		}
-		getPeer() {
-			return this.call.getPeer();
-		}
-		sendMetadata(responseMetadata) {
-			this.call.sendMetadata(responseMetadata);
-		}
-		getDeadline() {
-			return this.call.getDeadline();
-		}
-		getPath() {
-			return this.call.getPath();
-		}
-		end(metadata) {
-			if (metadata) this.trailingMetadata = metadata;
-			return super.end();
-		}
-	};
-	exports.ServerDuplexStreamImpl = ServerDuplexStreamImpl;
-	ServerDuplexStreamImpl.prototype._read = ServerReadableStreamImpl.prototype._read;
-	ServerDuplexStreamImpl.prototype._write = ServerWritableStreamImpl.prototype._write;
-	ServerDuplexStreamImpl.prototype._final = ServerWritableStreamImpl.prototype._final;
-	var Http2ServerCallStream = class extends events_1.EventEmitter {
-		constructor(stream, handler, options) {
-			super();
+	var BaseServerInterceptingCall = class {
+		constructor(stream, headers, callEventTracker, handler, options) {
+			var _a, _b;
 			this.stream = stream;
+			this.callEventTracker = callEventTracker;
 			this.handler = handler;
-			this.cancelled = false;
+			this.listener = null;
 			this.deadlineTimer = null;
-			this.statusSent = false;
 			this.deadline = 1e400;
-			this.wantTrailers = false;
-			this.metadataSent = false;
-			this.canPush = false;
-			this.isPushPending = false;
-			this.bufferedMessages = [];
-			this.messagesToPush = [];
 			this.maxSendMessageSize = constants_1.DEFAULT_MAX_SEND_MESSAGE_LENGTH;
 			this.maxReceiveMessageSize = constants_1.DEFAULT_MAX_RECEIVE_MESSAGE_LENGTH;
+			this.cancelled = false;
+			this.metadataSent = false;
+			this.wantTrailers = false;
+			this.cancelNotified = false;
+			this.incomingEncoding = "identity";
+			this.readQueue = [];
+			this.isReadPending = false;
+			this.receivedHalfClose = false;
+			this.streamEnded = false;
+			this.metricsRecorder = new orca_1.PerRequestMetricRecorder();
 			this.stream.once("close", () => {
 				var _a;
 				trace("Request to method " + ((_a = this.handler) === null || _a === void 0 ? void 0 : _a.path) + " stream closed with rstCode " + this.stream.rstCode);
-				if (!this.statusSent) {
-					this.cancelled = true;
-					this.emit("cancelled", "cancelled");
-					this.emit("streamEnd", false);
-					this.sendStatus({
+				if (this.callEventTracker && !this.streamEnded) {
+					this.streamEnded = true;
+					this.callEventTracker.onStreamEnd(false);
+					this.callEventTracker.onCallEnd({
 						code: constants_1.Status.CANCELLED,
-						details: "Cancelled by client",
+						details: "Stream closed before sending status",
 						metadata: null
 					});
-					if (this.deadlineTimer) clearTimeout(this.deadlineTimer);
 				}
+				this.notifyOnCancel();
 			});
-			this.stream.on("drain", () => {
-				this.emit("drain");
+			this.stream.on("data", (data) => {
+				this.handleDataFrame(data);
+			});
+			this.stream.pause();
+			this.stream.on("end", () => {
+				this.handleEndEvent();
 			});
 			if ("grpc.max_send_message_length" in options) this.maxSendMessageSize = options["grpc.max_send_message_length"];
 			if ("grpc.max_receive_message_length" in options) this.maxReceiveMessageSize = options["grpc.max_receive_message_length"];
+			this.host = (_a = headers[":authority"]) !== null && _a !== void 0 ? _a : headers.host;
+			this.decoder = new stream_decoder_1.StreamDecoder(this.maxReceiveMessageSize);
+			const metadata = metadata_1.Metadata.fromHttp2Headers(headers);
+			if (logging.isTracerEnabled(TRACER_NAME)) trace("Request to " + this.handler.path + " received headers " + JSON.stringify(metadata.toJSON()));
+			const timeoutHeader = metadata.get(GRPC_TIMEOUT_HEADER);
+			if (timeoutHeader.length > 0) this.handleTimeoutHeader(timeoutHeader[0]);
+			const encodingHeader = metadata.get(GRPC_ENCODING_HEADER);
+			if (encodingHeader.length > 0) this.incomingEncoding = encodingHeader[0];
+			metadata.remove(GRPC_TIMEOUT_HEADER);
+			metadata.remove(GRPC_ENCODING_HEADER);
+			metadata.remove(GRPC_ACCEPT_ENCODING_HEADER);
+			metadata.remove(http2.constants.HTTP2_HEADER_ACCEPT_ENCODING);
+			metadata.remove(http2.constants.HTTP2_HEADER_TE);
+			metadata.remove(http2.constants.HTTP2_HEADER_CONTENT_TYPE);
+			this.metadata = metadata;
+			const socket = (_b = stream.session) === null || _b === void 0 ? void 0 : _b.socket;
+			this.connectionInfo = {
+				localAddress: socket === null || socket === void 0 ? void 0 : socket.localAddress,
+				localPort: socket === null || socket === void 0 ? void 0 : socket.localPort,
+				remoteAddress: socket === null || socket === void 0 ? void 0 : socket.remoteAddress,
+				remotePort: socket === null || socket === void 0 ? void 0 : socket.remotePort
+			};
+			this.shouldSendMetrics = !!options["grpc.server_call_metric_recording"];
+		}
+		handleTimeoutHeader(timeoutHeader) {
+			const match = timeoutHeader.toString().match(DEADLINE_REGEX);
+			if (match === null) {
+				const status = {
+					code: constants_1.Status.INTERNAL,
+					details: `Invalid ${GRPC_TIMEOUT_HEADER} value "${timeoutHeader}"`,
+					metadata: null
+				};
+				process.nextTick(() => {
+					this.sendStatus(status);
+				});
+				return;
+			}
+			const timeout = +match[1] * deadlineUnitsToMs[match[2]] | 0;
+			this.deadline = Date.now() + timeout;
+			this.deadlineTimer = setTimeout(() => {
+				const status = {
+					code: constants_1.Status.DEADLINE_EXCEEDED,
+					details: "Deadline exceeded",
+					metadata: null
+				};
+				this.sendStatus(status);
+			}, timeout);
 		}
 		checkCancelled() {
-			if (this.stream.destroyed || this.stream.closed) this.cancelled = true;
+			if (!this.cancelled && (this.stream.destroyed || this.stream.closed)) {
+				this.notifyOnCancel();
+				this.cancelled = true;
+			}
 			return this.cancelled;
 		}
-		getDecompressedMessage(message, encoding) {
+		notifyOnCancel() {
+			if (this.cancelNotified) return;
+			this.cancelNotified = true;
+			this.cancelled = true;
+			process.nextTick(() => {
+				var _a;
+				(_a = this.listener) === null || _a === void 0 || _a.onCancel();
+			});
+			if (this.deadlineTimer) clearTimeout(this.deadlineTimer);
+			this.stream.resume();
+		}
+		/**
+		* A server handler can start sending messages without explicitly sending
+		* metadata. In that case, we need to send headers before sending any
+		* messages. This function does that if necessary.
+		*/
+		maybeSendMetadata() {
+			if (!this.metadataSent) this.sendMetadata(new metadata_1.Metadata());
+		}
+		/**
+		* Serialize a message to a length-delimited byte string.
+		* @param value
+		* @returns
+		*/
+		serializeMessage(value) {
+			const messageBuffer = this.handler.serialize(value);
+			const byteLength = messageBuffer.byteLength;
+			const output = Buffer.allocUnsafe(byteLength + 5);
+			output.writeUInt8(0, 0);
+			output.writeUInt32BE(byteLength, 1);
+			messageBuffer.copy(output, 5);
+			return output;
+		}
+		decompressMessage(message, encoding) {
 			const messageContents = message.subarray(5);
 			if (encoding === "identity") return messageContents;
 			else if (encoding === "deflate" || encoding === "gzip") {
@@ -18323,295 +21228,176 @@ var require_server_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 				details: `Received message compressed with unsupported encoding "${encoding}"`
 			});
 		}
-		sendMetadata(customMetadata) {
+		async decompressAndMaybePush(queueEntry) {
+			if (queueEntry.type !== "COMPRESSED") throw new Error(`Invalid queue entry type: ${queueEntry.type}`);
+			const compressedMessageEncoding = queueEntry.compressedMessage.readUInt8(0) === 1 ? this.incomingEncoding : "identity";
+			let decompressedMessage;
+			try {
+				decompressedMessage = await this.decompressMessage(queueEntry.compressedMessage, compressedMessageEncoding);
+			} catch (err) {
+				this.sendStatus(err);
+				return;
+			}
+			try {
+				queueEntry.parsedMessage = this.handler.deserialize(decompressedMessage);
+			} catch (err) {
+				let details;
+				if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Error deserializing request: ${err.message}`;
+				else details = "Error deserializing request";
+				this.sendStatus({
+					code: constants_1.Status.INTERNAL,
+					details
+				});
+				return;
+			}
+			queueEntry.type = "READABLE";
+			this.maybePushNextMessage();
+		}
+		maybePushNextMessage() {
+			if (this.listener && this.isReadPending && this.readQueue.length > 0 && this.readQueue[0].type !== "COMPRESSED") {
+				this.isReadPending = false;
+				const nextQueueEntry = this.readQueue.shift();
+				if (nextQueueEntry.type === "READABLE") this.listener.onReceiveMessage(nextQueueEntry.parsedMessage);
+				else this.listener.onReceiveHalfClose();
+			}
+		}
+		handleDataFrame(data) {
+			var _a;
+			if (this.checkCancelled()) return;
+			trace("Request to " + this.handler.path + " received data frame of size " + data.length);
+			let rawMessages;
+			try {
+				rawMessages = this.decoder.write(data);
+			} catch (e) {
+				this.sendStatus({
+					code: constants_1.Status.RESOURCE_EXHAUSTED,
+					details: e.message
+				});
+				return;
+			}
+			for (const messageBytes of rawMessages) {
+				this.stream.pause();
+				const queueEntry = {
+					type: "COMPRESSED",
+					compressedMessage: messageBytes,
+					parsedMessage: null
+				};
+				this.readQueue.push(queueEntry);
+				this.decompressAndMaybePush(queueEntry);
+				(_a = this.callEventTracker) === null || _a === void 0 || _a.addMessageReceived();
+			}
+		}
+		handleEndEvent() {
+			this.readQueue.push({
+				type: "HALF_CLOSE",
+				compressedMessage: null,
+				parsedMessage: null
+			});
+			this.receivedHalfClose = true;
+			this.maybePushNextMessage();
+		}
+		start(listener) {
+			trace("Request to " + this.handler.path + " start called");
+			if (this.checkCancelled()) return;
+			this.listener = listener;
+			listener.onReceiveMetadata(this.metadata);
+		}
+		sendMetadata(metadata) {
 			if (this.checkCancelled()) return;
 			if (this.metadataSent) return;
 			this.metadataSent = true;
-			const custom = customMetadata ? customMetadata.toHttp2Headers() : null;
+			const custom = metadata ? metadata.toHttp2Headers() : null;
 			const headers = Object.assign(Object.assign(Object.assign({}, defaultResponseHeaders), defaultCompressionHeaders), custom);
 			this.stream.respond(headers, defaultResponseOptions);
 		}
-		receiveMetadata(headers) {
-			const metadata = metadata_1.Metadata.fromHttp2Headers(headers);
-			if (logging.isTracerEnabled(TRACER_NAME)) trace("Request to " + this.handler.path + " received headers " + JSON.stringify(metadata.toJSON()));
-			const timeoutHeader = metadata.get(GRPC_TIMEOUT_HEADER);
-			if (timeoutHeader.length > 0) {
-				const match = timeoutHeader[0].toString().match(DEADLINE_REGEX);
-				if (match === null) {
-					const err = /* @__PURE__ */ new Error("Invalid deadline");
-					err.code = constants_1.Status.OUT_OF_RANGE;
-					this.sendError(err);
-					return metadata;
-				}
-				const timeout = +match[1] * deadlineUnitsToMs[match[2]] | 0;
-				const now = /* @__PURE__ */ new Date();
-				this.deadline = now.setMilliseconds(now.getMilliseconds() + timeout);
-				this.deadlineTimer = setTimeout(handleExpiredDeadline, timeout, this);
-				metadata.remove(GRPC_TIMEOUT_HEADER);
-			}
-			metadata.remove(http2.constants.HTTP2_HEADER_ACCEPT_ENCODING);
-			metadata.remove(http2.constants.HTTP2_HEADER_TE);
-			metadata.remove(http2.constants.HTTP2_HEADER_CONTENT_TYPE);
-			metadata.remove("grpc-accept-encoding");
-			return metadata;
-		}
-		receiveUnaryMessage(encoding) {
-			return new Promise((resolve, reject) => {
-				const { stream } = this;
-				let receivedLength = 0;
-				const call = this;
-				const body = [];
-				const limit = this.maxReceiveMessageSize;
-				this.stream.on("data", onData);
-				this.stream.on("end", onEnd);
-				this.stream.on("error", onEnd);
-				function onData(chunk) {
-					receivedLength += chunk.byteLength;
-					if (limit !== -1 && receivedLength > limit) {
-						stream.removeListener("data", onData);
-						stream.removeListener("end", onEnd);
-						stream.removeListener("error", onEnd);
-						reject({
-							code: constants_1.Status.RESOURCE_EXHAUSTED,
-							details: `Received message larger than max (${receivedLength} vs. ${limit})`
-						});
-						return;
-					}
-					body.push(chunk);
-				}
-				function onEnd(err) {
-					stream.removeListener("data", onData);
-					stream.removeListener("end", onEnd);
-					stream.removeListener("error", onEnd);
-					if (err !== void 0) {
-						reject({
-							code: constants_1.Status.INTERNAL,
-							details: err.message
-						});
-						return;
-					}
-					if (receivedLength === 0) {
-						reject({
-							code: constants_1.Status.INTERNAL,
-							details: "received empty unary message"
-						});
-						return;
-					}
-					call.emit("receiveMessage");
-					const requestBytes = Buffer.concat(body, receivedLength);
-					const compressedMessageEncoding = requestBytes.readUInt8(0) === 1 ? encoding : "identity";
-					const decompressedMessage = call.getDecompressedMessage(requestBytes, compressedMessageEncoding);
-					if (Buffer.isBuffer(decompressedMessage)) {
-						resolve(call.deserializeMessageWithInternalError(decompressedMessage));
-						return;
-					}
-					decompressedMessage.then((decompressed) => resolve(call.deserializeMessageWithInternalError(decompressed)), (err) => reject(err.code ? err : {
-						code: constants_1.Status.INTERNAL,
-						details: `Received "grpc-encoding" header "${encoding}" but ${encoding} decompression failed`
-					}));
-				}
-			});
-		}
-		async deserializeMessageWithInternalError(buffer) {
-			try {
-				return this.deserializeMessage(buffer);
-			} catch (err) {
-				throw {
-					details: (0, error_1.getErrorMessage)(err),
-					code: constants_1.Status.INTERNAL
-				};
-			}
-		}
-		serializeMessage(value) {
-			const messageBuffer = this.handler.serialize(value);
-			const byteLength = messageBuffer.byteLength;
-			const output = Buffer.allocUnsafe(byteLength + 5);
-			output.writeUInt8(0, 0);
-			output.writeUInt32BE(byteLength, 1);
-			messageBuffer.copy(output, 5);
-			return output;
-		}
-		deserializeMessage(bytes) {
-			return this.handler.deserialize(bytes);
-		}
-		async sendUnaryMessage(err, value, metadata, flags) {
+		sendMessage(message, callback) {
 			if (this.checkCancelled()) return;
-			if (metadata === void 0) metadata = null;
-			if (err) {
-				if (!Object.prototype.hasOwnProperty.call(err, "metadata") && metadata) err.metadata = metadata;
-				this.sendError(err);
-				return;
-			}
+			let response;
 			try {
-				const response = this.serializeMessage(value);
-				this.write(response);
+				response = this.serializeMessage(message);
+			} catch (e) {
+				let details;
+				if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Error serializing response: ${(0, error_1.getErrorMessage)(e)}`;
+				else details = "Error serializing response";
 				this.sendStatus({
-					code: constants_1.Status.OK,
-					details: "OK",
-					metadata
-				});
-			} catch (err) {
-				this.sendError({
-					details: (0, error_1.getErrorMessage)(err),
-					code: constants_1.Status.INTERNAL
-				});
-			}
-		}
-		sendStatus(statusObj) {
-			var _a, _b;
-			this.emit("callEnd", statusObj.code);
-			this.emit("streamEnd", statusObj.code === constants_1.Status.OK);
-			if (this.checkCancelled()) return;
-			trace("Request to method " + ((_a = this.handler) === null || _a === void 0 ? void 0 : _a.path) + " ended with status code: " + constants_1.Status[statusObj.code] + " details: " + statusObj.details);
-			if (this.deadlineTimer) clearTimeout(this.deadlineTimer);
-			if (this.stream.headersSent) {
-				if (!this.wantTrailers) {
-					this.wantTrailers = true;
-					this.stream.once("wantTrailers", () => {
-						var _a;
-						const trailersToSend = Object.assign({
-							[GRPC_STATUS_HEADER]: statusObj.code,
-							[GRPC_MESSAGE_HEADER]: encodeURI(statusObj.details)
-						}, (_a = statusObj.metadata) === null || _a === void 0 ? void 0 : _a.toHttp2Headers());
-						this.stream.sendTrailers(trailersToSend);
-						this.statusSent = true;
-					});
-					this.stream.end();
-				}
-			} else {
-				const trailersToSend = Object.assign(Object.assign({
-					[GRPC_STATUS_HEADER]: statusObj.code,
-					[GRPC_MESSAGE_HEADER]: encodeURI(statusObj.details)
-				}, defaultResponseHeaders), (_b = statusObj.metadata) === null || _b === void 0 ? void 0 : _b.toHttp2Headers());
-				this.stream.respond(trailersToSend, { endStream: true });
-				this.statusSent = true;
-			}
-		}
-		sendError(error) {
-			const status = {
-				code: constants_1.Status.UNKNOWN,
-				details: "message" in error ? error.message : "Unknown Error",
-				metadata: "metadata" in error && error.metadata !== void 0 ? error.metadata : null
-			};
-			if ("code" in error && typeof error.code === "number" && Number.isInteger(error.code)) {
-				status.code = error.code;
-				if ("details" in error && typeof error.details === "string") status.details = error.details;
-			}
-			this.sendStatus(status);
-		}
-		write(chunk) {
-			if (this.checkCancelled()) return;
-			if (this.maxSendMessageSize !== -1 && chunk.length > this.maxSendMessageSize) {
-				this.sendError({
-					code: constants_1.Status.RESOURCE_EXHAUSTED,
-					details: `Sent message larger than max (${chunk.length} vs. ${this.maxSendMessageSize})`
+					code: constants_1.Status.INTERNAL,
+					details,
+					metadata: null
 				});
 				return;
 			}
-			this.sendMetadata();
-			this.emit("sendMessage");
-			return this.stream.write(chunk);
-		}
-		resume() {
-			this.stream.resume();
-		}
-		setupSurfaceCall(call) {
-			this.once("cancelled", (reason) => {
-				call.cancelled = true;
-				call.emit("cancelled", reason);
-			});
-			this.once("callEnd", (status) => call.emit("callEnd", status));
-		}
-		setupReadable(readable, encoding) {
-			const decoder = new stream_decoder_1.StreamDecoder(this.maxReceiveMessageSize);
-			let readsDone = false;
-			let pendingMessageProcessing = false;
-			let pushedEnd = false;
-			const maybePushEnd = async () => {
-				if (!pushedEnd && readsDone && !pendingMessageProcessing) {
-					pushedEnd = true;
-					await this.pushOrBufferMessage(readable, null);
-				}
-			};
-			this.stream.on("data", async (data) => {
-				let messages;
-				try {
-					messages = decoder.write(data);
-				} catch (e) {
-					this.sendError({
-						code: constants_1.Status.RESOURCE_EXHAUSTED,
-						details: e.message
+			if (this.maxSendMessageSize !== -1 && response.length - 5 > this.maxSendMessageSize) {
+				this.sendStatus({
+					code: constants_1.Status.RESOURCE_EXHAUSTED,
+					details: `Sent message larger than max (${response.length} vs. ${this.maxSendMessageSize})`,
+					metadata: null
+				});
+				return;
+			}
+			this.maybeSendMetadata();
+			trace("Request to " + this.handler.path + " sent data frame of size " + response.length);
+			this.stream.write(response, (error) => {
+				var _a;
+				if (error) {
+					let details;
+					if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Error writing message: ${(0, error_1.getErrorMessage)(error)}`;
+					else details = "Internal server error";
+					this.sendStatus({
+						code: constants_1.Status.INTERNAL,
+						details,
+						metadata: null
 					});
 					return;
 				}
-				pendingMessageProcessing = true;
-				this.stream.pause();
-				for (const message of messages) {
-					this.emit("receiveMessage");
-					const compressedMessageEncoding = message.readUInt8(0) === 1 ? encoding : "identity";
-					let decompressedMessage;
-					try {
-						decompressedMessage = await this.getDecompressedMessage(message, compressedMessageEncoding);
-					} catch (e) {
-						this.sendError(e);
-						return;
-					}
-					if (!decompressedMessage) return;
-					await this.pushOrBufferMessage(readable, decompressedMessage);
-				}
-				pendingMessageProcessing = false;
-				this.stream.resume();
-				await maybePushEnd();
-			});
-			this.stream.once("end", async () => {
-				readsDone = true;
-				await maybePushEnd();
+				(_a = this.callEventTracker) === null || _a === void 0 || _a.addMessageSent();
+				callback();
 			});
 		}
-		consumeUnpushedMessages(readable) {
-			this.canPush = true;
-			while (this.messagesToPush.length > 0) {
-				const nextMessage = this.messagesToPush.shift();
-				const canPush = readable.push(nextMessage);
-				if (nextMessage === null || canPush === false) {
-					this.canPush = false;
-					break;
+		sendStatus(status) {
+			var _a, _b, _c;
+			if (this.checkCancelled()) return;
+			trace("Request to method " + ((_a = this.handler) === null || _a === void 0 ? void 0 : _a.path) + " ended with status code: " + constants_1.Status[status.code] + " details: " + status.details);
+			const statusMetadata = (_c = (_b = status.metadata) === null || _b === void 0 ? void 0 : _b.clone()) !== null && _c !== void 0 ? _c : new metadata_1.Metadata();
+			if (this.shouldSendMetrics) statusMetadata.set(orca_1.GRPC_METRICS_HEADER, this.metricsRecorder.serialize());
+			if (this.metadataSent) {
+				if (!this.wantTrailers) {
+					this.wantTrailers = true;
+					this.stream.once("wantTrailers", () => {
+						if (this.callEventTracker && !this.streamEnded) {
+							this.streamEnded = true;
+							this.callEventTracker.onStreamEnd(true);
+							this.callEventTracker.onCallEnd(status);
+						}
+						const trailersToSend = Object.assign({
+							[GRPC_STATUS_HEADER]: status.code,
+							[GRPC_MESSAGE_HEADER]: encodeURI(status.details)
+						}, statusMetadata.toHttp2Headers());
+						this.stream.sendTrailers(trailersToSend);
+						this.notifyOnCancel();
+					});
+					this.stream.end();
+				} else this.notifyOnCancel();
+			} else {
+				if (this.callEventTracker && !this.streamEnded) {
+					this.streamEnded = true;
+					this.callEventTracker.onStreamEnd(true);
+					this.callEventTracker.onCallEnd(status);
 				}
+				const trailersToSend = Object.assign(Object.assign({
+					[GRPC_STATUS_HEADER]: status.code,
+					[GRPC_MESSAGE_HEADER]: encodeURI(status.details)
+				}, defaultResponseHeaders), statusMetadata.toHttp2Headers());
+				this.stream.respond(trailersToSend, { endStream: true });
+				this.notifyOnCancel();
 			}
-			return this.canPush;
 		}
-		async pushOrBufferMessage(readable, messageBytes) {
-			if (this.isPushPending) this.bufferedMessages.push(messageBytes);
-			else await this.pushMessage(readable, messageBytes);
-		}
-		async pushMessage(readable, messageBytes) {
-			if (messageBytes === null) {
-				trace("Received end of stream");
-				if (this.canPush) readable.push(null);
-				else this.messagesToPush.push(null);
-				return;
-			}
-			trace("Received message of length " + messageBytes.length);
-			this.isPushPending = true;
-			try {
-				const deserialized = await this.deserializeMessage(messageBytes);
-				if (this.canPush) {
-					if (!readable.push(deserialized)) {
-						this.canPush = false;
-						this.stream.pause();
-					}
-				} else this.messagesToPush.push(deserialized);
-			} catch (error) {
-				this.bufferedMessages.length = 0;
-				let code = (0, error_1.getErrorCode)(error);
-				if (code === null || code < constants_1.Status.OK || code > constants_1.Status.UNAUTHENTICATED) code = constants_1.Status.INTERNAL;
-				readable.emit("error", {
-					details: (0, error_1.getErrorMessage)(error),
-					code
-				});
-			}
-			this.isPushPending = false;
-			if (this.bufferedMessages.length > 0) await this.pushMessage(readable, this.bufferedMessages.shift());
+		startRead() {
+			trace("Request to " + this.handler.path + " startRead called");
+			if (this.checkCancelled()) return;
+			this.isReadPending = true;
+			if (this.readQueue.length === 0) {
+				if (!this.receivedHalfClose) this.stream.resume();
+			} else this.maybePushNextMessage();
 		}
 		getPeer() {
 			var _a;
@@ -18624,78 +21410,87 @@ var require_server_call = /* @__PURE__ */ __commonJSMin(((exports) => {
 		getDeadline() {
 			return this.deadline;
 		}
-		getPath() {
-			return this.handler.path;
+		getHost() {
+			return this.host;
+		}
+		getAuthContext() {
+			var _a;
+			if (!(((_a = this.stream.session) === null || _a === void 0 ? void 0 : _a.socket) instanceof tls_1.TLSSocket)) return {};
+			if (!this.stream.session.socket.authorized) return {};
+			const peerCertificate = this.stream.session.socket.getPeerCertificate();
+			return {
+				transportSecurityType: "ssl",
+				sslPeerCertificate: peerCertificate.raw ? peerCertificate : void 0
+			};
+		}
+		getConnectionInfo() {
+			return this.connectionInfo;
+		}
+		getMetricsRecorder() {
+			return this.metricsRecorder;
 		}
 	};
-	exports.Http2ServerCallStream = Http2ServerCallStream;
-	function handleExpiredDeadline(call) {
-		const err = /* @__PURE__ */ new Error("Deadline exceeded");
-		err.code = constants_1.Status.DEADLINE_EXCEEDED;
-		call.sendError(err);
-		call.cancelled = true;
-		call.emit("cancelled", "deadline");
+	exports.BaseServerInterceptingCall = BaseServerInterceptingCall;
+	function getServerInterceptingCall(interceptors, stream, headers, callEventTracker, handler, options) {
+		const methodDefinition = {
+			path: handler.path,
+			requestStream: handler.type === "clientStream" || handler.type === "bidi",
+			responseStream: handler.type === "serverStream" || handler.type === "bidi",
+			requestDeserialize: handler.deserialize,
+			responseSerialize: handler.serialize
+		};
+		const baseCall = new BaseServerInterceptingCall(stream, headers, callEventTracker, handler, options);
+		return interceptors.reduce((call, interceptor) => {
+			return interceptor(methodDefinition, call);
+		}, baseCall);
 	}
 }));
-// node_modules/@grpc/grpc-js/build/src/server-credentials.js
-var require_server_credentials = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.ServerCredentials = void 0;
-	var tls_helpers_1 = require_tls_helpers();
-	var ServerCredentials = class {
-		static createInsecure() {
-			return new InsecureServerCredentials();
-		}
-		static createSsl(rootCerts, keyCertPairs, checkClientCertificate = false) {
-			if (rootCerts !== null && !Buffer.isBuffer(rootCerts)) throw new TypeError("rootCerts must be null or a Buffer");
-			if (!Array.isArray(keyCertPairs)) throw new TypeError("keyCertPairs must be an array");
-			if (typeof checkClientCertificate !== "boolean") throw new TypeError("checkClientCertificate must be a boolean");
-			const cert = [];
-			const key = [];
-			for (let i = 0; i < keyCertPairs.length; i++) {
-				const pair = keyCertPairs[i];
-				if (pair === null || typeof pair !== "object") throw new TypeError(`keyCertPair[${i}] must be an object`);
-				if (!Buffer.isBuffer(pair.private_key)) throw new TypeError(`keyCertPair[${i}].private_key must be a Buffer`);
-				if (!Buffer.isBuffer(pair.cert_chain)) throw new TypeError(`keyCertPair[${i}].cert_chain must be a Buffer`);
-				cert.push(pair.cert_chain);
-				key.push(pair.private_key);
-			}
-			return new SecureServerCredentials({
-				ca: rootCerts || (0, tls_helpers_1.getDefaultRootsData)() || void 0,
-				cert,
-				key,
-				requestCert: checkClientCertificate,
-				ciphers: tls_helpers_1.CIPHER_SUITES
-			});
-		}
-	};
-	exports.ServerCredentials = ServerCredentials;
-	var InsecureServerCredentials = class extends ServerCredentials {
-		_isSecure() {
-			return false;
-		}
-		_getSettings() {
-			return null;
-		}
-	};
-	var SecureServerCredentials = class extends ServerCredentials {
-		constructor(options) {
-			super();
-			this.options = options;
-		}
-		_isSecure() {
-			return true;
-		}
-		_getSettings() {
-			return this.options;
-		}
-	};
-}));
 // node_modules/@grpc/grpc-js/build/src/server.js
-var require_server = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_server = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
+	var __runInitializers = this$1 && this$1.__runInitializers || function(thisArg, initializers, value) {
+		var useValue = arguments.length > 2;
+		for (var i = 0; i < initializers.length; i++) value = useValue ? initializers[i].call(thisArg, value) : initializers[i].call(thisArg);
+		return useValue ? value : void 0;
+	};
+	var __esDecorate = this$1 && this$1.__esDecorate || function(ctor, descriptorIn, decorators, contextIn, initializers, extraInitializers) {
+		function accept(f) {
+			if (f !== void 0 && typeof f !== "function") throw new TypeError("Function expected");
+			return f;
+		}
+		var kind = contextIn.kind, key = kind === "getter" ? "get" : kind === "setter" ? "set" : "value";
+		var target = !descriptorIn && ctor ? contextIn["static"] ? ctor : ctor.prototype : null;
+		var descriptor = descriptorIn || (target ? Object.getOwnPropertyDescriptor(target, contextIn.name) : {});
+		var _, done = false;
+		for (var i = decorators.length - 1; i >= 0; i--) {
+			var context = {};
+			for (var p in contextIn) context[p] = p === "access" ? {} : contextIn[p];
+			for (var p in contextIn.access) context.access[p] = contextIn.access[p];
+			context.addInitializer = function(f) {
+				if (done) throw new TypeError("Cannot add initializers after decoration has completed");
+				extraInitializers.push(accept(f || null));
+			};
+			var result = (0, decorators[i])(kind === "accessor" ? {
+				get: descriptor.get,
+				set: descriptor.set
+			} : descriptor[key], context);
+			if (kind === "accessor") {
+				if (result === void 0) continue;
+				if (result === null || typeof result !== "object") throw new TypeError("Object expected");
+				if (_ = accept(result.get)) descriptor.get = _;
+				if (_ = accept(result.set)) descriptor.set = _;
+				if (_ = accept(result.init)) initializers.unshift(_);
+			} else if (_ = accept(result)) {
+				if (kind === "field") initializers.unshift(_);
+				else descriptor[key] = _;
+			}
+		}
+		if (target) Object.defineProperty(target, contextIn.name, descriptor);
+		done = true;
+	};
 	Object.defineProperty(exports, "__esModule", { value: true });
 	exports.Server = void 0;
 	var http2 = (/* @__PURE__ */ __require())("http2");
+	var util = (/* @__PURE__ */ __require())("util");
 	var constants_1 = require_constants();
 	var server_call_1 = require_server_call();
 	var server_credentials_1 = require_server_credentials();
@@ -18704,12 +21499,29 @@ var require_server = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var subchannel_address_1 = require_subchannel_address();
 	var uri_parser_1 = require_uri_parser();
 	var channelz_1 = require_channelz();
+	var server_interceptors_1 = require_server_interceptors();
+	var environment_1 = require_environment();
 	var UNLIMITED_CONNECTION_AGE_MS = 0x7fffffff;
 	var KEEPALIVE_MAX_TIME_MS = 0x7fffffff;
 	var KEEPALIVE_TIMEOUT_MS = 2e4;
+	var MAX_CONNECTION_IDLE_MS = 0x7fffffff;
 	var { HTTP2_HEADER_PATH } = http2.constants;
 	var TRACER_NAME = "server";
+	var kMaxAge = Buffer.from("max_age");
+	function serverCallTrace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, "server_call", text);
+	}
 	function noop() {}
+	/**
+	* Decorator to wrap a class method with util.deprecate
+	* @param message The message to output if the deprecated method is called
+	* @returns
+	*/
+	function deprecate(message) {
+		return function(target, context) {
+			return util.deprecate(target, message);
+		};
+	}
 	function getUnimplementedStatusResponse(methodName) {
 		return {
 			code: constants_1.Status.UNIMPLEMENTED,
@@ -18734,41 +21546,63 @@ var require_server = /* @__PURE__ */ __commonJSMin(((exports) => {
 			default: throw new Error(`Invalid handlerType ${handlerType}`);
 		}
 	}
-	var Server = class {
-		constructor(options) {
-			var _a, _b, _c, _d;
-			this.http2ServerList = [];
-			this.handlers = /* @__PURE__ */ new Map();
-			this.sessions = /* @__PURE__ */ new Map();
-			this.started = false;
-			this.shutdown = false;
-			this.serverAddressString = "null";
-			this.channelzEnabled = true;
-			this.channelzTrace = new channelz_1.ChannelzTrace();
-			this.callTracker = new channelz_1.ChannelzCallTracker();
-			this.listenerChildrenTracker = new channelz_1.ChannelzChildrenTracker();
-			this.sessionChildrenTracker = new channelz_1.ChannelzChildrenTracker();
-			this.options = options !== null && options !== void 0 ? options : {};
-			if (this.options["grpc.enable_channelz"] === 0) this.channelzEnabled = false;
-			this.channelzRef = (0, channelz_1.registerChannelzServer)(() => this.getChannelzInfo(), this.channelzEnabled);
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Server created");
-			this.maxConnectionAgeMs = (_a = this.options["grpc.max_connection_age_ms"]) !== null && _a !== void 0 ? _a : UNLIMITED_CONNECTION_AGE_MS;
-			this.maxConnectionAgeGraceMs = (_b = this.options["grpc.max_connection_age_grace_ms"]) !== null && _b !== void 0 ? _b : UNLIMITED_CONNECTION_AGE_MS;
-			this.keepaliveTimeMs = (_c = this.options["grpc.keepalive_time_ms"]) !== null && _c !== void 0 ? _c : KEEPALIVE_MAX_TIME_MS;
-			this.keepaliveTimeoutMs = (_d = this.options["grpc.keepalive_timeout_ms"]) !== null && _d !== void 0 ? _d : KEEPALIVE_TIMEOUT_MS;
-			this.trace("Server constructed");
-		}
-		getChannelzInfo() {
-			return {
-				trace: this.channelzTrace,
-				callTracker: this.callTracker,
-				listenerChildren: this.listenerChildrenTracker.getChildLists(),
-				sessionChildren: this.sessionChildrenTracker.getChildLists()
-			};
-		}
-		getChannelzSessionInfoGetter(session) {
-			return () => {
-				var _a, _b, _c;
+	exports.Server = (() => {
+		var _a;
+		let _instanceExtraInitializers = [];
+		let _start_decorators;
+		return _a = class Server {
+			constructor(options) {
+				var _b, _c, _d, _e, _f, _g;
+				this.boundPorts = (__runInitializers(this, _instanceExtraInitializers), /* @__PURE__ */ new Map());
+				this.http2Servers = /* @__PURE__ */ new Map();
+				this.sessionIdleTimeouts = /* @__PURE__ */ new Map();
+				this.handlers = /* @__PURE__ */ new Map();
+				this.sessions = /* @__PURE__ */ new Map();
+				/**
+				* This field only exists to ensure that the start method throws an error if
+				* it is called twice, as it did previously.
+				*/
+				this.started = false;
+				this.shutdown = false;
+				this.serverAddressString = "null";
+				this.channelzEnabled = true;
+				this.options = options !== null && options !== void 0 ? options : {};
+				if (this.options["grpc.enable_channelz"] === 0) {
+					this.channelzEnabled = false;
+					this.channelzTrace = new channelz_1.ChannelzTraceStub();
+					this.callTracker = new channelz_1.ChannelzCallTrackerStub();
+					this.listenerChildrenTracker = new channelz_1.ChannelzChildrenTrackerStub();
+					this.sessionChildrenTracker = new channelz_1.ChannelzChildrenTrackerStub();
+				} else {
+					this.channelzTrace = new channelz_1.ChannelzTrace();
+					this.callTracker = new channelz_1.ChannelzCallTracker();
+					this.listenerChildrenTracker = new channelz_1.ChannelzChildrenTracker();
+					this.sessionChildrenTracker = new channelz_1.ChannelzChildrenTracker();
+				}
+				this.channelzRef = (0, channelz_1.registerChannelzServer)("server", () => this.getChannelzInfo(), this.channelzEnabled);
+				this.channelzTrace.addTrace("CT_INFO", "Server created");
+				this.maxConnectionAgeMs = (_b = this.options["grpc.max_connection_age_ms"]) !== null && _b !== void 0 ? _b : UNLIMITED_CONNECTION_AGE_MS;
+				this.maxConnectionAgeGraceMs = (_c = this.options["grpc.max_connection_age_grace_ms"]) !== null && _c !== void 0 ? _c : UNLIMITED_CONNECTION_AGE_MS;
+				this.keepaliveTimeMs = (_d = this.options["grpc.keepalive_time_ms"]) !== null && _d !== void 0 ? _d : KEEPALIVE_MAX_TIME_MS;
+				this.keepaliveTimeoutMs = (_e = this.options["grpc.keepalive_timeout_ms"]) !== null && _e !== void 0 ? _e : KEEPALIVE_TIMEOUT_MS;
+				this.sessionIdleTimeout = (_f = this.options["grpc.max_connection_idle_ms"]) !== null && _f !== void 0 ? _f : MAX_CONNECTION_IDLE_MS;
+				this.commonServerOptions = { maxSendHeaderBlockLength: Number.MAX_SAFE_INTEGER };
+				if ("grpc-node.max_session_memory" in this.options) this.commonServerOptions.maxSessionMemory = this.options["grpc-node.max_session_memory"];
+				else this.commonServerOptions.maxSessionMemory = Number.MAX_SAFE_INTEGER;
+				if ("grpc.max_concurrent_streams" in this.options) this.commonServerOptions.settings = { maxConcurrentStreams: this.options["grpc.max_concurrent_streams"] };
+				this.interceptors = (_g = this.options.interceptors) !== null && _g !== void 0 ? _g : [];
+				this.trace("Server constructed");
+			}
+			getChannelzInfo() {
+				return {
+					trace: this.channelzTrace,
+					callTracker: this.callTracker,
+					listenerChildren: this.listenerChildrenTracker.getChildLists(),
+					sessionChildren: this.sessionChildrenTracker.getChildLists()
+				};
+			}
+			getChannelzSessionInfo(session) {
+				var _b, _c, _d;
 				const sessionInfo = this.sessions.get(session);
 				const sessionSocket = session.socket;
 				const remoteAddress = sessionSocket.remoteAddress ? (0, subchannel_address_1.stringToSubchannelAddress)(sessionSocket.remoteAddress, sessionSocket.remotePort) : null;
@@ -18780,7 +21614,7 @@ var require_server = /* @__PURE__ */ __commonJSMin(((exports) => {
 					const certificate = tlsSocket.getCertificate();
 					const peerCertificate = tlsSocket.getPeerCertificate();
 					tlsInfo = {
-						cipherSuiteStandardName: (_a = cipherInfo.standardName) !== null && _a !== void 0 ? _a : null,
+						cipherSuiteStandardName: (_b = cipherInfo.standardName) !== null && _b !== void 0 ? _b : null,
 						cipherSuiteOtherName: cipherInfo.standardName ? null : cipherInfo.name,
 						localCertificate: certificate && "raw" in certificate ? certificate.raw : null,
 						remoteCertificate: peerCertificate && "raw" in peerCertificate ? peerCertificate.raw : null
@@ -18796,546 +21630,1138 @@ var require_server = /* @__PURE__ */ __commonJSMin(((exports) => {
 					streamsFailed: sessionInfo.streamTracker.callsFailed,
 					messagesSent: sessionInfo.messagesSent,
 					messagesReceived: sessionInfo.messagesReceived,
-					keepAlivesSent: 0,
+					keepAlivesSent: sessionInfo.keepAlivesSent,
 					lastLocalStreamCreatedTimestamp: null,
 					lastRemoteStreamCreatedTimestamp: sessionInfo.streamTracker.lastCallStartedTimestamp,
 					lastMessageSentTimestamp: sessionInfo.lastMessageSentTimestamp,
 					lastMessageReceivedTimestamp: sessionInfo.lastMessageReceivedTimestamp,
-					localFlowControlWindow: (_b = session.state.localWindowSize) !== null && _b !== void 0 ? _b : null,
-					remoteFlowControlWindow: (_c = session.state.remoteWindowSize) !== null && _c !== void 0 ? _c : null
+					localFlowControlWindow: (_c = session.state.localWindowSize) !== null && _c !== void 0 ? _c : null,
+					remoteFlowControlWindow: (_d = session.state.remoteWindowSize) !== null && _d !== void 0 ? _d : null
 				};
-			};
-		}
-		trace(text) {
-			logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + text);
-		}
-		addProtoService() {
-			throw new Error("Not implemented. Use addService() instead");
-		}
-		addService(service, implementation) {
-			if (service === null || typeof service !== "object" || implementation === null || typeof implementation !== "object") throw new Error("addService() requires two objects as arguments");
-			const serviceKeys = Object.keys(service);
-			if (serviceKeys.length === 0) throw new Error("Cannot add an empty service to a server");
-			serviceKeys.forEach((name) => {
-				const attrs = service[name];
-				let methodType;
-				if (attrs.requestStream) {
-					if (attrs.responseStream) methodType = "bidi";
-					else methodType = "clientStream";
-				} else if (attrs.responseStream) methodType = "serverStream";
-				else methodType = "unary";
-				let implFn = implementation[name];
-				let impl;
-				if (implFn === void 0 && typeof attrs.originalName === "string") implFn = implementation[attrs.originalName];
-				if (implFn !== void 0) impl = implFn.bind(implementation);
-				else impl = getDefaultHandler(methodType, name);
-				if (this.register(attrs.path, impl, attrs.responseSerialize, attrs.requestDeserialize, methodType) === false) throw new Error(`Method handler for ${attrs.path} already provided.`);
-			});
-		}
-		removeService(service) {
-			if (service === null || typeof service !== "object") throw new Error("removeService() requires object as argument");
-			Object.keys(service).forEach((name) => {
-				const attrs = service[name];
-				this.unregister(attrs.path);
-			});
-		}
-		bind(port, creds) {
-			throw new Error("Not implemented. Use bindAsync() instead");
-		}
-		bindAsync(port, creds, callback) {
-			if (this.started === true) throw new Error("server is already started");
-			if (this.shutdown) throw new Error("bindAsync called after shutdown");
-			if (typeof port !== "string") throw new TypeError("port must be a string");
-			if (creds === null || !(creds instanceof server_credentials_1.ServerCredentials)) throw new TypeError("creds must be a ServerCredentials object");
-			if (typeof callback !== "function") throw new TypeError("callback must be a function");
-			const initialPortUri = (0, uri_parser_1.parseUri)(port);
-			if (initialPortUri === null) throw new Error(`Could not parse port "${port}"`);
-			const portUri = (0, resolver_1.mapUriDefaultScheme)(initialPortUri);
-			if (portUri === null) throw new Error(`Could not get a default scheme for port "${port}"`);
-			const serverOptions = { maxSendHeaderBlockLength: Number.MAX_SAFE_INTEGER };
-			if ("grpc-node.max_session_memory" in this.options) serverOptions.maxSessionMemory = this.options["grpc-node.max_session_memory"];
-			else serverOptions.maxSessionMemory = Number.MAX_SAFE_INTEGER;
-			if ("grpc.max_concurrent_streams" in this.options) serverOptions.settings = { maxConcurrentStreams: this.options["grpc.max_concurrent_streams"] };
-			const deferredCallback = (error, port) => {
-				process.nextTick(() => callback(error, port));
-			};
-			const setupServer = () => {
+			}
+			trace(text) {
+				logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, "(" + this.channelzRef.id + ") " + text);
+			}
+			keepaliveTrace(text) {
+				logging.trace(constants_1.LogVerbosity.DEBUG, "keepalive", "(" + this.channelzRef.id + ") " + text);
+			}
+			addProtoService() {
+				throw new Error("Not implemented. Use addService() instead");
+			}
+			addService(service, implementation) {
+				if (service === null || typeof service !== "object" || implementation === null || typeof implementation !== "object") throw new Error("addService() requires two objects as arguments");
+				const serviceKeys = Object.keys(service);
+				if (serviceKeys.length === 0) throw new Error("Cannot add an empty service to a server");
+				serviceKeys.forEach((name) => {
+					const attrs = service[name];
+					let methodType;
+					if (attrs.requestStream) {
+						if (attrs.responseStream) methodType = "bidi";
+						else methodType = "clientStream";
+					} else if (attrs.responseStream) methodType = "serverStream";
+					else methodType = "unary";
+					let implFn = implementation[name];
+					let impl;
+					if (implFn === void 0 && typeof attrs.originalName === "string") implFn = implementation[attrs.originalName];
+					if (implFn !== void 0) impl = implFn.bind(implementation);
+					else impl = getDefaultHandler(methodType, name);
+					if (this.register(attrs.path, impl, attrs.responseSerialize, attrs.requestDeserialize, methodType) === false) throw new Error(`Method handler for ${attrs.path} already provided.`);
+				});
+			}
+			removeService(service) {
+				if (service === null || typeof service !== "object") throw new Error("removeService() requires object as argument");
+				Object.keys(service).forEach((name) => {
+					const attrs = service[name];
+					this.unregister(attrs.path);
+				});
+			}
+			bind(port, creds) {
+				throw new Error("Not implemented. Use bindAsync() instead");
+			}
+			/**
+			* This API is experimental, so API stability is not guaranteed across minor versions.
+			* @param boundAddress
+			* @returns
+			*/
+			experimentalRegisterListenerToChannelz(boundAddress) {
+				return (0, channelz_1.registerChannelzSocket)((0, subchannel_address_1.subchannelAddressToString)(boundAddress), () => {
+					return {
+						localAddress: boundAddress,
+						remoteAddress: null,
+						security: null,
+						remoteName: null,
+						streamsStarted: 0,
+						streamsSucceeded: 0,
+						streamsFailed: 0,
+						messagesSent: 0,
+						messagesReceived: 0,
+						keepAlivesSent: 0,
+						lastLocalStreamCreatedTimestamp: null,
+						lastRemoteStreamCreatedTimestamp: null,
+						lastMessageSentTimestamp: null,
+						lastMessageReceivedTimestamp: null,
+						localFlowControlWindow: null,
+						remoteFlowControlWindow: null
+					};
+				}, this.channelzEnabled);
+			}
+			experimentalUnregisterListenerFromChannelz(channelzRef) {
+				(0, channelz_1.unregisterChannelzRef)(channelzRef);
+			}
+			createHttp2Server(credentials) {
 				let http2Server;
-				if (creds._isSecure()) {
-					const secureServerOptions = Object.assign(serverOptions, creds._getSettings());
-					secureServerOptions.enableTrace = this.options["grpc-node.tls_enable_trace"] === 1;
+				if (credentials._isSecure()) {
+					const constructorOptions = credentials._getConstructorOptions();
+					const contextOptions = credentials._getSecureContextOptions();
+					const secureServerOptions = Object.assign(Object.assign(Object.assign(Object.assign({}, this.commonServerOptions), constructorOptions), contextOptions), { enableTrace: this.options["grpc-node.tls_enable_trace"] === 1 });
+					let areCredentialsValid = contextOptions !== null;
+					this.trace("Initial credentials valid: " + areCredentialsValid);
 					http2Server = http2.createSecureServer(secureServerOptions);
+					http2Server.prependListener("connection", (socket) => {
+						if (!areCredentialsValid) {
+							this.trace("Dropped connection from " + JSON.stringify(socket.address()) + " due to unloaded credentials");
+							socket.destroy();
+						}
+					});
 					http2Server.on("secureConnection", (socket) => {
 						socket.on("error", (e) => {
 							this.trace("An incoming TLS connection closed with error: " + e.message);
 						});
 					});
-				} else http2Server = http2.createServer(serverOptions);
-				http2Server.setTimeout(0, noop);
-				this._setupHandlers(http2Server);
-				return http2Server;
-			};
-			const bindSpecificPort = (addressList, portNum, previousCount) => {
-				if (addressList.length === 0) return Promise.resolve({
-					port: portNum,
-					count: previousCount
-				});
-				return Promise.all(addressList.map((address) => {
-					this.trace("Attempting to bind " + (0, subchannel_address_1.subchannelAddressToString)(address));
-					let addr;
-					if ((0, subchannel_address_1.isTcpSubchannelAddress)(address)) addr = {
-						host: address.host,
-						port: portNum
-					};
-					else addr = address;
-					const http2Server = setupServer();
-					return new Promise((resolve, reject) => {
-						const onError = (err) => {
-							this.trace("Failed to bind " + (0, subchannel_address_1.subchannelAddressToString)(address) + " with error " + err.message);
-							resolve(err);
-						};
-						http2Server.once("error", onError);
-						http2Server.listen(addr, () => {
-							if (this.shutdown) {
-								http2Server.close();
-								resolve(/* @__PURE__ */ new Error("bindAsync failed because server is shutdown"));
-								return;
+					const credsWatcher = (options) => {
+						if (options) {
+							const secureServer = http2Server;
+							try {
+								secureServer.setSecureContext(options);
+							} catch (e) {
+								logging.log(constants_1.LogVerbosity.ERROR, "Failed to set secure context with error " + e.message);
+								options = null;
 							}
-							const boundAddress = http2Server.address();
-							let boundSubchannelAddress;
-							if (typeof boundAddress === "string") boundSubchannelAddress = { path: boundAddress };
-							else boundSubchannelAddress = {
-								host: boundAddress.address,
-								port: boundAddress.port
-							};
-							const channelzRef = (0, channelz_1.registerChannelzSocket)((0, subchannel_address_1.subchannelAddressToString)(boundSubchannelAddress), () => {
-								return {
-									localAddress: boundSubchannelAddress,
-									remoteAddress: null,
-									security: null,
-									remoteName: null,
-									streamsStarted: 0,
-									streamsSucceeded: 0,
-									streamsFailed: 0,
-									messagesSent: 0,
-									messagesReceived: 0,
-									keepAlivesSent: 0,
-									lastLocalStreamCreatedTimestamp: null,
-									lastRemoteStreamCreatedTimestamp: null,
-									lastMessageSentTimestamp: null,
-									lastMessageReceivedTimestamp: null,
-									localFlowControlWindow: null,
-									remoteFlowControlWindow: null
-								};
-							}, this.channelzEnabled);
-							if (this.channelzEnabled) this.listenerChildrenTracker.refChild(channelzRef);
-							this.http2ServerList.push({
-								server: http2Server,
-								channelzRef
-							});
-							this.trace("Successfully bound " + (0, subchannel_address_1.subchannelAddressToString)(boundSubchannelAddress));
-							resolve("port" in boundSubchannelAddress ? boundSubchannelAddress.port : portNum);
-							http2Server.removeListener("error", onError);
-						});
-					});
-				})).then((results) => {
-					let count = 0;
-					for (const result of results) if (typeof result === "number") {
-						count += 1;
-						if (result !== portNum) throw new Error("Invalid state: multiple port numbers added from single address");
-					}
-					return {
-						port: portNum,
-						count: count + previousCount
+						}
+						areCredentialsValid = options !== null;
+						this.trace("Post-update credentials valid: " + areCredentialsValid);
 					};
-				});
-			};
-			const bindWildcardPort = (addressList) => {
-				if (addressList.length === 0) return Promise.resolve({
-					port: 0,
-					count: 0
-				});
-				const address = addressList[0];
-				const http2Server = setupServer();
+					credentials._addWatcher(credsWatcher);
+					http2Server.on("close", () => {
+						credentials._removeWatcher(credsWatcher);
+					});
+				} else http2Server = http2.createServer(this.commonServerOptions);
+				http2Server.setTimeout(0, noop);
+				this._setupHandlers(http2Server, credentials._getInterceptors());
+				return http2Server;
+			}
+			bindOneAddress(address, boundPortObject) {
+				this.trace("Attempting to bind " + (0, subchannel_address_1.subchannelAddressToString)(address));
+				const http2Server = this.createHttp2Server(boundPortObject.credentials);
 				return new Promise((resolve, reject) => {
 					const onError = (err) => {
 						this.trace("Failed to bind " + (0, subchannel_address_1.subchannelAddressToString)(address) + " with error " + err.message);
-						resolve(bindWildcardPort(addressList.slice(1)));
+						resolve({
+							port: "port" in address ? address.port : 1,
+							error: err.message
+						});
 					};
 					http2Server.once("error", onError);
 					http2Server.listen(address, () => {
-						if (this.shutdown) {
-							http2Server.close();
-							resolve({
-								port: 0,
-								count: 0
-							});
-							return;
-						}
 						const boundAddress = http2Server.address();
-						const boundSubchannelAddress = {
+						let boundSubchannelAddress;
+						if (typeof boundAddress === "string") boundSubchannelAddress = { path: boundAddress };
+						else boundSubchannelAddress = {
 							host: boundAddress.address,
 							port: boundAddress.port
 						};
-						const channelzRef = (0, channelz_1.registerChannelzSocket)((0, subchannel_address_1.subchannelAddressToString)(boundSubchannelAddress), () => {
-							return {
-								localAddress: boundSubchannelAddress,
-								remoteAddress: null,
-								security: null,
-								remoteName: null,
-								streamsStarted: 0,
-								streamsSucceeded: 0,
-								streamsFailed: 0,
-								messagesSent: 0,
-								messagesReceived: 0,
-								keepAlivesSent: 0,
-								lastLocalStreamCreatedTimestamp: null,
-								lastRemoteStreamCreatedTimestamp: null,
-								lastMessageSentTimestamp: null,
-								lastMessageReceivedTimestamp: null,
-								localFlowControlWindow: null,
-								remoteFlowControlWindow: null
-							};
-						}, this.channelzEnabled);
-						if (this.channelzEnabled) this.listenerChildrenTracker.refChild(channelzRef);
-						this.http2ServerList.push({
-							server: http2Server,
-							channelzRef
+						const channelzRef = this.experimentalRegisterListenerToChannelz(boundSubchannelAddress);
+						this.listenerChildrenTracker.refChild(channelzRef);
+						this.http2Servers.set(http2Server, {
+							channelzRef,
+							sessions: /* @__PURE__ */ new Set(),
+							ownsChannelzRef: true
 						});
+						boundPortObject.listeningServers.add(http2Server);
 						this.trace("Successfully bound " + (0, subchannel_address_1.subchannelAddressToString)(boundSubchannelAddress));
-						resolve(bindSpecificPort(addressList.slice(1), boundAddress.port, 1));
+						resolve({ port: "port" in boundSubchannelAddress ? boundSubchannelAddress.port : 1 });
 						http2Server.removeListener("error", onError);
 					});
 				});
-			};
-			const resolverListener = {
-				onSuccessfulResolution: (addressList, serviceConfig, serviceConfigError) => {
-					resolverListener.onSuccessfulResolution = () => {};
-					if (this.shutdown) deferredCallback(/* @__PURE__ */ new Error(`bindAsync failed because server is shutdown`), 0);
-					if (addressList.length === 0) {
-						deferredCallback(/* @__PURE__ */ new Error(`No addresses resolved for port ${port}`), 0);
+			}
+			async bindManyPorts(addressList, boundPortObject) {
+				if (addressList.length === 0) return {
+					count: 0,
+					port: 0,
+					errors: []
+				};
+				if ((0, subchannel_address_1.isTcpSubchannelAddress)(addressList[0]) && addressList[0].port === 0) {
+					const firstAddressResult = await this.bindOneAddress(addressList[0], boundPortObject);
+					if (firstAddressResult.error) {
+						const restAddressResult = await this.bindManyPorts(addressList.slice(1), boundPortObject);
+						return Object.assign(Object.assign({}, restAddressResult), { errors: [firstAddressResult.error, ...restAddressResult.errors] });
+					} else {
+						const restAddresses = addressList.slice(1).map((address) => (0, subchannel_address_1.isTcpSubchannelAddress)(address) ? {
+							host: address.host,
+							port: firstAddressResult.port
+						} : address);
+						const allResults = [firstAddressResult, ...await Promise.all(restAddresses.map((address) => this.bindOneAddress(address, boundPortObject)))];
+						return {
+							count: allResults.filter((result) => result.error === void 0).length,
+							port: firstAddressResult.port,
+							errors: allResults.filter((result) => result.error).map((result) => result.error)
+						};
+					}
+				} else {
+					const allResults = await Promise.all(addressList.map((address) => this.bindOneAddress(address, boundPortObject)));
+					return {
+						count: allResults.filter((result) => result.error === void 0).length,
+						port: allResults[0].port,
+						errors: allResults.filter((result) => result.error).map((result) => result.error)
+					};
+				}
+			}
+			async bindAddressList(addressList, boundPortObject) {
+				const bindResult = await this.bindManyPorts(addressList, boundPortObject);
+				if (bindResult.count > 0) {
+					if (bindResult.count < addressList.length) logging.log(constants_1.LogVerbosity.INFO, `WARNING Only ${bindResult.count} addresses added out of total ${addressList.length} resolved`);
+					return bindResult.port;
+				} else {
+					const errorString = `No address added out of total ${addressList.length} resolved`;
+					logging.log(constants_1.LogVerbosity.ERROR, errorString);
+					throw new Error(`${errorString} errors: [${bindResult.errors.join(",")}]`);
+				}
+			}
+			resolvePort(port) {
+				return new Promise((resolve, reject) => {
+					let seenResolution = false;
+					const resolverListener = (endpointList, attributes, serviceConfig, resolutionNote) => {
+						if (seenResolution) return true;
+						seenResolution = true;
+						if (!endpointList.ok) {
+							reject(new Error(endpointList.error.details));
+							return true;
+						}
+						const addressList = [].concat(...endpointList.value.map((endpoint) => endpoint.addresses));
+						if (addressList.length === 0) {
+							reject(/* @__PURE__ */ new Error(`No addresses resolved for port ${port}`));
+							return true;
+						}
+						resolve(addressList);
+						return true;
+					};
+					(0, resolver_1.createResolver)(port, resolverListener, this.options).updateResolution();
+				});
+			}
+			async bindPort(port, boundPortObject) {
+				const addressList = await this.resolvePort(port);
+				if (boundPortObject.cancelled) {
+					this.completeUnbind(boundPortObject);
+					throw new Error("bindAsync operation cancelled by unbind call");
+				}
+				const portNumber = await this.bindAddressList(addressList, boundPortObject);
+				if (boundPortObject.cancelled) {
+					this.completeUnbind(boundPortObject);
+					throw new Error("bindAsync operation cancelled by unbind call");
+				}
+				return portNumber;
+			}
+			normalizePort(port) {
+				const initialPortUri = (0, uri_parser_1.parseUri)(port);
+				if (initialPortUri === null) throw new Error(`Could not parse port "${port}"`);
+				const portUri = (0, resolver_1.mapUriDefaultScheme)(initialPortUri);
+				if (portUri === null) throw new Error(`Could not get a default scheme for port "${port}"`);
+				return portUri;
+			}
+			bindAsync(port, creds, callback) {
+				if (this.shutdown) throw new Error("bindAsync called after shutdown");
+				if (typeof port !== "string") throw new TypeError("port must be a string");
+				if (creds === null || !(creds instanceof server_credentials_1.ServerCredentials)) throw new TypeError("creds must be a ServerCredentials object");
+				if (typeof callback !== "function") throw new TypeError("callback must be a function");
+				this.trace("bindAsync port=" + port);
+				const portUri = this.normalizePort(port);
+				const deferredCallback = (error, port) => {
+					process.nextTick(() => callback(error, port));
+				};
+				let boundPortObject = this.boundPorts.get((0, uri_parser_1.uriToString)(portUri));
+				if (boundPortObject) {
+					if (!creds._equals(boundPortObject.credentials)) {
+						deferredCallback(/* @__PURE__ */ new Error(`${port} already bound with incompatible credentials`), 0);
 						return;
 					}
-					let bindResultPromise;
-					if ((0, subchannel_address_1.isTcpSubchannelAddress)(addressList[0])) {
-						if (addressList[0].port === 0) bindResultPromise = bindWildcardPort(addressList);
-						else bindResultPromise = bindSpecificPort(addressList, addressList[0].port, 0);
-					} else bindResultPromise = bindSpecificPort(addressList, 1, 0);
-					bindResultPromise.then((bindResult) => {
-						if (bindResult.count === 0) {
-							const errorString = `No address added out of total ${addressList.length} resolved`;
-							logging.log(constants_1.LogVerbosity.ERROR, errorString);
-							deferredCallback(new Error(errorString), 0);
-						} else {
-							if (bindResult.count < addressList.length) logging.log(constants_1.LogVerbosity.INFO, `WARNING Only ${bindResult.count} addresses added out of total ${addressList.length} resolved`);
-							deferredCallback(null, bindResult.port);
-						}
+					boundPortObject.cancelled = false;
+					if (boundPortObject.completionPromise) boundPortObject.completionPromise.then((portNum) => callback(null, portNum), (error) => callback(error, 0));
+					else deferredCallback(null, boundPortObject.portNumber);
+					return;
+				}
+				boundPortObject = {
+					mapKey: (0, uri_parser_1.uriToString)(portUri),
+					originalUri: portUri,
+					completionPromise: null,
+					cancelled: false,
+					portNumber: 0,
+					credentials: creds,
+					listeningServers: /* @__PURE__ */ new Set()
+				};
+				const splitPort = (0, uri_parser_1.splitHostPort)(portUri.path);
+				const completionPromise = this.bindPort(portUri, boundPortObject);
+				boundPortObject.completionPromise = completionPromise;
+				if ((splitPort === null || splitPort === void 0 ? void 0 : splitPort.port) === 0) completionPromise.then((portNum) => {
+					const finalUri = {
+						scheme: portUri.scheme,
+						authority: portUri.authority,
+						path: (0, uri_parser_1.combineHostPort)({
+							host: splitPort.host,
+							port: portNum
+						})
+					};
+					boundPortObject.mapKey = (0, uri_parser_1.uriToString)(finalUri);
+					boundPortObject.completionPromise = null;
+					boundPortObject.portNumber = portNum;
+					this.boundPorts.set(boundPortObject.mapKey, boundPortObject);
+					callback(null, portNum);
+				}, (error) => {
+					callback(error, 0);
+				});
+				else {
+					this.boundPorts.set(boundPortObject.mapKey, boundPortObject);
+					completionPromise.then((portNum) => {
+						boundPortObject.completionPromise = null;
+						boundPortObject.portNumber = portNum;
+						callback(null, portNum);
 					}, (error) => {
-						const errorString = `No address added out of total ${addressList.length} resolved`;
-						logging.log(constants_1.LogVerbosity.ERROR, errorString);
-						deferredCallback(new Error(errorString), 0);
+						callback(error, 0);
 					});
-				},
-				onError: (error) => {
-					deferredCallback(new Error(error.details), 0);
 				}
-			};
-			(0, resolver_1.createResolver)(portUri, resolverListener, this.options).updateResolution();
-		}
-		forceShutdown() {
-			for (const { server: http2Server, channelzRef: ref } of this.http2ServerList) if (http2Server.listening) http2Server.close(() => {
-				if (this.channelzEnabled) {
-					this.listenerChildrenTracker.unrefChild(ref);
-					(0, channelz_1.unregisterChannelzRef)(ref);
+			}
+			registerInjectorToChannelz() {
+				return (0, channelz_1.registerChannelzSocket)("injector", () => {
+					return {
+						localAddress: null,
+						remoteAddress: null,
+						security: null,
+						remoteName: null,
+						streamsStarted: 0,
+						streamsSucceeded: 0,
+						streamsFailed: 0,
+						messagesSent: 0,
+						messagesReceived: 0,
+						keepAlivesSent: 0,
+						lastLocalStreamCreatedTimestamp: null,
+						lastRemoteStreamCreatedTimestamp: null,
+						lastMessageSentTimestamp: null,
+						lastMessageReceivedTimestamp: null,
+						localFlowControlWindow: null,
+						remoteFlowControlWindow: null
+					};
+				}, this.channelzEnabled);
+			}
+			/**
+			* This API is experimental, so API stability is not guaranteed across minor versions.
+			* @param credentials
+			* @param channelzRef
+			* @returns
+			*/
+			experimentalCreateConnectionInjectorWithChannelzRef(credentials, channelzRef, ownsChannelzRef = false) {
+				if (credentials === null || !(credentials instanceof server_credentials_1.ServerCredentials)) throw new TypeError("creds must be a ServerCredentials object");
+				if (this.channelzEnabled) this.listenerChildrenTracker.refChild(channelzRef);
+				const server = this.createHttp2Server(credentials);
+				const sessionsSet = /* @__PURE__ */ new Set();
+				this.http2Servers.set(server, {
+					channelzRef,
+					sessions: sessionsSet,
+					ownsChannelzRef
+				});
+				return {
+					injectConnection: (connection) => {
+						server.emit("connection", connection);
+					},
+					drain: (graceTimeMs) => {
+						var _b, _c;
+						for (const session of sessionsSet) this.closeSession(session);
+						(_c = (_b = setTimeout(() => {
+							for (const session of sessionsSet) session.destroy(http2.constants.NGHTTP2_CANCEL);
+						}, graceTimeMs)).unref) === null || _c === void 0 || _c.call(_b);
+					},
+					destroy: () => {
+						this.closeServer(server);
+						for (const session of sessionsSet) this.closeSession(session);
+					}
+				};
+			}
+			createConnectionInjector(credentials) {
+				if (credentials === null || !(credentials instanceof server_credentials_1.ServerCredentials)) throw new TypeError("creds must be a ServerCredentials object");
+				const channelzRef = this.registerInjectorToChannelz();
+				return this.experimentalCreateConnectionInjectorWithChannelzRef(credentials, channelzRef, true);
+			}
+			closeServer(server, callback) {
+				this.trace("Closing server with address " + JSON.stringify(server.address()));
+				const serverInfo = this.http2Servers.get(server);
+				server.close(() => {
+					if (serverInfo && serverInfo.ownsChannelzRef) {
+						this.listenerChildrenTracker.unrefChild(serverInfo.channelzRef);
+						(0, channelz_1.unregisterChannelzRef)(serverInfo.channelzRef);
+					}
+					this.http2Servers.delete(server);
+					callback === null || callback === void 0 || callback();
+				});
+			}
+			closeSession(session, callback) {
+				var _b;
+				this.trace("Closing session initiated by " + ((_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress));
+				const sessionInfo = this.sessions.get(session);
+				const closeCallback = () => {
+					if (sessionInfo) {
+						this.sessionChildrenTracker.unrefChild(sessionInfo.ref);
+						(0, channelz_1.unregisterChannelzRef)(sessionInfo.ref);
+					}
+					callback === null || callback === void 0 || callback();
+				};
+				if (session.closed) queueMicrotask(closeCallback);
+				else session.close(closeCallback);
+			}
+			completeUnbind(boundPortObject) {
+				for (const server of boundPortObject.listeningServers) {
+					const serverInfo = this.http2Servers.get(server);
+					this.closeServer(server, () => {
+						boundPortObject.listeningServers.delete(server);
+					});
+					if (serverInfo) for (const session of serverInfo.sessions) this.closeSession(session);
 				}
-			});
-			this.started = false;
-			this.shutdown = true;
-			this.sessions.forEach((channelzInfo, session) => {
-				session.destroy(http2.constants.NGHTTP2_CANCEL);
-			});
-			this.sessions.clear();
-			if (this.channelzEnabled) (0, channelz_1.unregisterChannelzRef)(this.channelzRef);
-		}
-		register(name, handler, serialize, deserialize, type) {
-			if (this.handlers.has(name)) return false;
-			this.handlers.set(name, {
-				func: handler,
-				serialize,
-				deserialize,
-				type,
-				path: name
-			});
-			return true;
-		}
-		unregister(name) {
-			return this.handlers.delete(name);
-		}
-		start() {
-			if (this.http2ServerList.length === 0 || this.http2ServerList.every(({ server: http2Server }) => http2Server.listening !== true)) throw new Error("server must be bound in order to start");
-			if (this.started === true) throw new Error("server is already started");
-			if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Starting");
-			this.started = true;
-		}
-		tryShutdown(callback) {
-			const wrappedCallback = (error) => {
-				if (this.channelzEnabled) (0, channelz_1.unregisterChannelzRef)(this.channelzRef);
-				callback(error);
-			};
-			let pendingChecks = 0;
-			function maybeCallback() {
-				pendingChecks--;
+				this.boundPorts.delete(boundPortObject.mapKey);
+			}
+			/**
+			* Unbind a previously bound port, or cancel an in-progress bindAsync
+			* operation. If port 0 was bound, only the actual bound port can be
+			* unbound. For example, if bindAsync was called with "localhost:0" and the
+			* bound port result was 54321, it can be unbound as "localhost:54321".
+			* @param port
+			*/
+			unbind(port) {
+				this.trace("unbind port=" + port);
+				const portUri = this.normalizePort(port);
+				const splitPort = (0, uri_parser_1.splitHostPort)(portUri.path);
+				if ((splitPort === null || splitPort === void 0 ? void 0 : splitPort.port) === 0) throw new Error("Cannot unbind port 0");
+				const boundPortObject = this.boundPorts.get((0, uri_parser_1.uriToString)(portUri));
+				if (boundPortObject) {
+					this.trace("unbinding " + boundPortObject.mapKey + " originally bound as " + (0, uri_parser_1.uriToString)(boundPortObject.originalUri));
+					if (boundPortObject.completionPromise) boundPortObject.cancelled = true;
+					else this.completeUnbind(boundPortObject);
+				}
+			}
+			/**
+			* Gracefully close all connections associated with a previously bound port.
+			* After the grace time, forcefully close all remaining open connections.
+			*
+			* If port 0 was bound, only the actual bound port can be
+			* drained. For example, if bindAsync was called with "localhost:0" and the
+			* bound port result was 54321, it can be drained as "localhost:54321".
+			* @param port
+			* @param graceTimeMs
+			* @returns
+			*/
+			drain(port, graceTimeMs) {
+				var _b, _c;
+				this.trace("drain port=" + port + " graceTimeMs=" + graceTimeMs);
+				const portUri = this.normalizePort(port);
+				const splitPort = (0, uri_parser_1.splitHostPort)(portUri.path);
+				if ((splitPort === null || splitPort === void 0 ? void 0 : splitPort.port) === 0) throw new Error("Cannot drain port 0");
+				const boundPortObject = this.boundPorts.get((0, uri_parser_1.uriToString)(portUri));
+				if (!boundPortObject) return;
+				const allSessions = /* @__PURE__ */ new Set();
+				for (const http2Server of boundPortObject.listeningServers) {
+					const serverEntry = this.http2Servers.get(http2Server);
+					if (serverEntry) for (const session of serverEntry.sessions) {
+						allSessions.add(session);
+						this.closeSession(session, () => {
+							allSessions.delete(session);
+						});
+					}
+				}
+				(_c = (_b = setTimeout(() => {
+					for (const session of allSessions) session.destroy(http2.constants.NGHTTP2_CANCEL);
+				}, graceTimeMs)).unref) === null || _c === void 0 || _c.call(_b);
+			}
+			forceShutdown() {
+				for (const boundPortObject of this.boundPorts.values()) boundPortObject.cancelled = true;
+				this.boundPorts.clear();
+				for (const server of this.http2Servers.keys()) this.closeServer(server);
+				this.sessions.forEach((channelzInfo, session) => {
+					this.closeSession(session);
+					session.destroy(http2.constants.NGHTTP2_CANCEL);
+				});
+				this.sessions.clear();
+				(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
+				this.shutdown = true;
+			}
+			register(name, handler, serialize, deserialize, type) {
+				if (this.handlers.has(name)) return false;
+				this.handlers.set(name, {
+					func: handler,
+					serialize,
+					deserialize,
+					type,
+					path: name
+				});
+				return true;
+			}
+			unregister(name) {
+				return this.handlers.delete(name);
+			}
+			/**
+			* @deprecated No longer needed as of version 1.10.x
+			*/
+			start() {
+				if (this.http2Servers.size === 0 || [...this.http2Servers.keys()].every((server) => !server.listening)) throw new Error("server must be bound in order to start");
+				if (this.started === true) throw new Error("server is already started");
+				this.started = true;
+			}
+			tryShutdown(callback) {
+				var _b;
+				const wrappedCallback = (error) => {
+					(0, channelz_1.unregisterChannelzRef)(this.channelzRef);
+					callback(error);
+				};
+				let pendingChecks = 0;
+				function maybeCallback() {
+					pendingChecks--;
+					if (pendingChecks === 0) wrappedCallback();
+				}
+				this.shutdown = true;
+				for (const [serverKey, server] of this.http2Servers.entries()) {
+					pendingChecks++;
+					const serverString = server.channelzRef.name;
+					this.trace("Waiting for server " + serverString + " to close");
+					this.closeServer(serverKey, () => {
+						this.trace("Server " + serverString + " finished closing");
+						maybeCallback();
+					});
+					for (const session of server.sessions.keys()) {
+						pendingChecks++;
+						const sessionString = (_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress;
+						this.trace("Waiting for session " + sessionString + " to close");
+						this.closeSession(session, () => {
+							this.trace("Session " + sessionString + " finished closing");
+							maybeCallback();
+						});
+					}
+				}
 				if (pendingChecks === 0) wrappedCallback();
 			}
-			this.started = false;
-			this.shutdown = true;
-			for (const { server: http2Server, channelzRef: ref } of this.http2ServerList) if (http2Server.listening) {
-				pendingChecks++;
-				http2Server.close(() => {
-					if (this.channelzEnabled) {
-						this.listenerChildrenTracker.unrefChild(ref);
-						(0, channelz_1.unregisterChannelzRef)(ref);
-					}
-					maybeCallback();
-				});
+			addHttp2Port() {
+				throw new Error("Not yet implemented");
 			}
-			this.sessions.forEach((channelzInfo, session) => {
-				if (!session.closed) {
-					pendingChecks += 1;
-					session.close(maybeCallback);
+			/**
+			* Get the channelz reference object for this server. The returned value is
+			* garbage if channelz is disabled for this server.
+			* @returns
+			*/
+			getChannelzRef() {
+				return this.channelzRef;
+			}
+			_verifyContentType(stream, headers) {
+				const contentType = headers[http2.constants.HTTP2_HEADER_CONTENT_TYPE];
+				if (typeof contentType !== "string" || !contentType.startsWith("application/grpc")) {
+					stream.respond({ [http2.constants.HTTP2_HEADER_STATUS]: http2.constants.HTTP_STATUS_UNSUPPORTED_MEDIA_TYPE }, { endStream: true });
+					return false;
 				}
-			});
-			if (pendingChecks === 0) wrappedCallback();
-		}
-		addHttp2Port() {
-			throw new Error("Not yet implemented");
-		}
-		/**
-		* Get the channelz reference object for this server. The returned value is
-		* garbage if channelz is disabled for this server.
-		* @returns
-		*/
-		getChannelzRef() {
-			return this.channelzRef;
-		}
-		_verifyContentType(stream, headers) {
-			const contentType = headers[http2.constants.HTTP2_HEADER_CONTENT_TYPE];
-			if (typeof contentType !== "string" || !contentType.startsWith("application/grpc")) {
-				stream.respond({ [http2.constants.HTTP2_HEADER_STATUS]: http2.constants.HTTP_STATUS_UNSUPPORTED_MEDIA_TYPE }, { endStream: true });
-				return false;
+				return true;
 			}
-			return true;
-		}
-		_retrieveHandler(path) {
-			this.trace("Received call to method " + path + " at address " + this.serverAddressString);
-			const handler = this.handlers.get(path);
-			if (handler === void 0) {
-				this.trace("No handler registered for method " + path + ". Sending UNIMPLEMENTED status.");
-				return null;
+			_retrieveHandler(path) {
+				serverCallTrace("Received call to method " + path + " at address " + this.serverAddressString);
+				const handler = this.handlers.get(path);
+				if (handler === void 0) {
+					serverCallTrace("No handler registered for method " + path + ". Sending UNIMPLEMENTED status.");
+					return null;
+				}
+				return handler;
 			}
-			return handler;
-		}
-		_respondWithError(err, stream, channelzSessionInfo = null) {
-			const call = new server_call_1.Http2ServerCallStream(stream, null, this.options);
-			if (err.code === void 0) err.code = constants_1.Status.INTERNAL;
-			if (this.channelzEnabled) {
+			_respondWithError(err, stream, channelzSessionInfo = null) {
+				var _b, _c;
+				const trailersToSend = Object.assign({
+					"grpc-status": (_b = err.code) !== null && _b !== void 0 ? _b : constants_1.Status.INTERNAL,
+					"grpc-message": err.details,
+					[http2.constants.HTTP2_HEADER_STATUS]: http2.constants.HTTP_STATUS_OK,
+					[http2.constants.HTTP2_HEADER_CONTENT_TYPE]: "application/grpc+proto"
+				}, (_c = err.metadata) === null || _c === void 0 ? void 0 : _c.toHttp2Headers());
+				stream.respond(trailersToSend, { endStream: true });
 				this.callTracker.addCallFailed();
 				channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallFailed();
 			}
-			call.sendError(err);
-		}
-		_channelzHandler(stream, headers) {
-			stream.once("error", (err) => {});
-			const channelzSessionInfo = this.sessions.get(stream.session);
-			this.callTracker.addCallStarted();
-			channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallStarted();
-			if (!this._verifyContentType(stream, headers)) {
-				this.callTracker.addCallFailed();
-				channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallFailed();
-				return;
+			_channelzHandler(extraInterceptors, stream, headers) {
+				stream.once("error", (err) => {});
+				this.onStreamOpened(stream);
+				const channelzSessionInfo = this.sessions.get(stream.session);
+				this.callTracker.addCallStarted();
+				channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallStarted();
+				if (!this._verifyContentType(stream, headers)) {
+					this.callTracker.addCallFailed();
+					channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallFailed();
+					return;
+				}
+				const path = headers[HTTP2_HEADER_PATH];
+				const handler = this._retrieveHandler(path);
+				if (!handler) {
+					this._respondWithError(getUnimplementedStatusResponse(path), stream, channelzSessionInfo);
+					return;
+				}
+				const callEventTracker = {
+					addMessageSent: () => {
+						if (channelzSessionInfo) {
+							channelzSessionInfo.messagesSent += 1;
+							channelzSessionInfo.lastMessageSentTimestamp = Date.now();
+						}
+					},
+					addMessageReceived: () => {
+						if (channelzSessionInfo) {
+							channelzSessionInfo.messagesReceived += 1;
+							channelzSessionInfo.lastMessageReceivedTimestamp = Date.now();
+						}
+					},
+					onCallEnd: (status) => {
+						if (status.code === constants_1.Status.OK) this.callTracker.addCallSucceeded();
+						else this.callTracker.addCallFailed();
+					},
+					onStreamEnd: (success) => {
+						if (channelzSessionInfo) {
+							if (success) channelzSessionInfo.streamTracker.addCallSucceeded();
+							else channelzSessionInfo.streamTracker.addCallFailed();
+						}
+					}
+				};
+				const call = (0, server_interceptors_1.getServerInterceptingCall)([...extraInterceptors, ...this.interceptors], stream, headers, callEventTracker, handler, this.options);
+				if (!this._runHandlerForCall(call, handler)) {
+					this.callTracker.addCallFailed();
+					channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallFailed();
+					call.sendStatus({
+						code: constants_1.Status.INTERNAL,
+						details: `Unknown handler type: ${handler.type}`
+					});
+				}
 			}
-			const path = headers[HTTP2_HEADER_PATH];
-			const handler = this._retrieveHandler(path);
-			if (!handler) {
-				this._respondWithError(getUnimplementedStatusResponse(path), stream, channelzSessionInfo);
-				return;
-			}
-			const call = new server_call_1.Http2ServerCallStream(stream, handler, this.options);
-			call.once("callEnd", (code) => {
-				if (code === constants_1.Status.OK) this.callTracker.addCallSucceeded();
-				else this.callTracker.addCallFailed();
-			});
-			if (channelzSessionInfo) {
-				call.once("streamEnd", (success) => {
-					if (success) channelzSessionInfo.streamTracker.addCallSucceeded();
-					else channelzSessionInfo.streamTracker.addCallFailed();
-				});
-				call.on("sendMessage", () => {
-					channelzSessionInfo.messagesSent += 1;
-					channelzSessionInfo.lastMessageSentTimestamp = /* @__PURE__ */ new Date();
-				});
-				call.on("receiveMessage", () => {
-					channelzSessionInfo.messagesReceived += 1;
-					channelzSessionInfo.lastMessageReceivedTimestamp = /* @__PURE__ */ new Date();
-				});
-			}
-			if (!this._runHandlerForCall(call, handler, headers)) {
-				this.callTracker.addCallFailed();
-				channelzSessionInfo === null || channelzSessionInfo === void 0 || channelzSessionInfo.streamTracker.addCallFailed();
-				call.sendError({
+			_streamHandler(extraInterceptors, stream, headers) {
+				stream.once("error", (err) => {});
+				this.onStreamOpened(stream);
+				if (this._verifyContentType(stream, headers) !== true) return;
+				const path = headers[HTTP2_HEADER_PATH];
+				const handler = this._retrieveHandler(path);
+				if (!handler) {
+					this._respondWithError(getUnimplementedStatusResponse(path), stream, null);
+					return;
+				}
+				const call = (0, server_interceptors_1.getServerInterceptingCall)([...extraInterceptors, ...this.interceptors], stream, headers, null, handler, this.options);
+				if (!this._runHandlerForCall(call, handler)) call.sendStatus({
 					code: constants_1.Status.INTERNAL,
 					details: `Unknown handler type: ${handler.type}`
 				});
 			}
-		}
-		_streamHandler(stream, headers) {
-			stream.once("error", (err) => {});
-			if (this._verifyContentType(stream, headers) !== true) return;
-			const path = headers[HTTP2_HEADER_PATH];
-			const handler = this._retrieveHandler(path);
-			if (!handler) {
-				this._respondWithError(getUnimplementedStatusResponse(path), stream, null);
-				return;
+			_runHandlerForCall(call, handler) {
+				const { type } = handler;
+				if (type === "unary") handleUnary(call, handler);
+				else if (type === "clientStream") handleClientStreaming(call, handler);
+				else if (type === "serverStream") handleServerStreaming(call, handler);
+				else if (type === "bidi") handleBidiStreaming(call, handler);
+				else return false;
+				return true;
 			}
-			const call = new server_call_1.Http2ServerCallStream(stream, handler, this.options);
-			if (!this._runHandlerForCall(call, handler, headers)) call.sendError({
-				code: constants_1.Status.INTERNAL,
-				details: `Unknown handler type: ${handler.type}`
-			});
-		}
-		_runHandlerForCall(call, handler, headers) {
-			var _a;
-			const metadata = call.receiveMetadata(headers);
-			const encoding = (_a = metadata.get("grpc-encoding")[0]) !== null && _a !== void 0 ? _a : "identity";
-			metadata.remove("grpc-encoding");
-			const { type } = handler;
-			if (type === "unary") handleUnary(call, handler, metadata, encoding);
-			else if (type === "clientStream") handleClientStreaming(call, handler, metadata, encoding);
-			else if (type === "serverStream") handleServerStreaming(call, handler, metadata, encoding);
-			else if (type === "bidi") handleBidiStreaming(call, handler, metadata, encoding);
-			else return false;
-			return true;
-		}
-		_setupHandlers(http2Server) {
-			if (http2Server === null) return;
-			const serverAddress = http2Server.address();
-			let serverAddressString = "null";
-			if (serverAddress) {
-				if (typeof serverAddress === "string") serverAddressString = serverAddress;
-				else serverAddressString = serverAddress.address + ":" + serverAddress.port;
+			_setupHandlers(http2Server, extraInterceptors) {
+				if (http2Server === null) return;
+				const serverAddress = http2Server.address();
+				let serverAddressString = "null";
+				if (serverAddress) {
+					if (typeof serverAddress === "string") serverAddressString = serverAddress;
+					else serverAddressString = serverAddress.address + ":" + serverAddress.port;
+				}
+				this.serverAddressString = serverAddressString;
+				const handler = this.channelzEnabled ? this._channelzHandler : this._streamHandler;
+				const sessionHandler = this.channelzEnabled ? this._channelzSessionHandler(http2Server) : this._sessionHandler(http2Server);
+				http2Server.on("stream", handler.bind(this, extraInterceptors));
+				http2Server.on("session", sessionHandler);
 			}
-			this.serverAddressString = serverAddressString;
-			const handler = this.channelzEnabled ? this._channelzHandler : this._streamHandler;
-			http2Server.on("stream", handler.bind(this));
-			http2Server.on("session", (session) => {
-				var _a, _b, _c, _d, _e;
-				if (!this.started) {
-					session.destroy();
-					return;
-				}
-				const channelzRef = (0, channelz_1.registerChannelzSocket)((_a = session.socket.remoteAddress) !== null && _a !== void 0 ? _a : "unknown", this.getChannelzSessionInfoGetter(session), this.channelzEnabled);
-				const channelzSessionInfo = {
-					ref: channelzRef,
-					streamTracker: new channelz_1.ChannelzCallTracker(),
-					messagesSent: 0,
-					messagesReceived: 0,
-					lastMessageSentTimestamp: null,
-					lastMessageReceivedTimestamp: null
-				};
-				this.sessions.set(session, channelzSessionInfo);
-				const clientAddress = session.socket.remoteAddress;
-				if (this.channelzEnabled) {
-					this.channelzTrace.addTrace("CT_INFO", "Connection established by client " + clientAddress);
-					this.sessionChildrenTracker.refChild(channelzRef);
-				}
-				let connectionAgeTimer = null;
-				let connectionAgeGraceTimer = null;
-				let sessionClosedByServer = false;
-				if (this.maxConnectionAgeMs !== UNLIMITED_CONNECTION_AGE_MS) {
-					const jitterMagnitude = this.maxConnectionAgeMs / 10;
-					const jitter = Math.random() * jitterMagnitude * 2 - jitterMagnitude;
-					connectionAgeTimer = (_c = (_b = setTimeout(() => {
-						var _a, _b;
-						sessionClosedByServer = true;
-						if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Connection dropped by max connection age from " + clientAddress);
+			_sessionHandler(http2Server) {
+				return (session) => {
+					var _b, _c;
+					(_b = this.http2Servers.get(http2Server)) === null || _b === void 0 || _b.sessions.add(session);
+					let connectionAgeTimer = null;
+					let connectionAgeGraceTimer = null;
+					let keepaliveTimer = null;
+					let sessionClosedByServer = false;
+					const idleTimeoutObj = this.enableIdleTimeout(session);
+					if (this.maxConnectionAgeMs !== UNLIMITED_CONNECTION_AGE_MS) {
+						const jitterMagnitude = this.maxConnectionAgeMs / 10;
+						const jitter = Math.random() * jitterMagnitude * 2 - jitterMagnitude;
+						connectionAgeTimer = setTimeout(() => {
+							var _b, _c;
+							sessionClosedByServer = true;
+							this.trace("Connection dropped by max connection age: " + ((_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress));
+							try {
+								session.goaway(http2.constants.NGHTTP2_NO_ERROR, 0x7fffffff, kMaxAge);
+							} catch (e) {
+								session.destroy();
+								return;
+							}
+							session.close();
+							if (this.maxConnectionAgeGraceMs !== UNLIMITED_CONNECTION_AGE_MS) {
+								connectionAgeGraceTimer = setTimeout(() => {
+									session.destroy();
+								}, this.maxConnectionAgeGraceMs);
+								(_c = connectionAgeGraceTimer.unref) === null || _c === void 0 || _c.call(connectionAgeGraceTimer);
+							}
+						}, this.maxConnectionAgeMs + jitter);
+						(_c = connectionAgeTimer.unref) === null || _c === void 0 || _c.call(connectionAgeTimer);
+					}
+					const clearKeepaliveTimeout = () => {
+						if (keepaliveTimer) {
+							clearTimeout(keepaliveTimer);
+							keepaliveTimer = null;
+						}
+					};
+					const canSendPing = () => {
+						return !session.destroyed && this.keepaliveTimeMs < KEEPALIVE_MAX_TIME_MS && this.keepaliveTimeMs > 0;
+					};
+					let sendPing;
+					const maybeStartKeepalivePingTimer = () => {
+						var _b;
+						if (!canSendPing()) return;
+						this.keepaliveTrace("Starting keepalive timer for " + this.keepaliveTimeMs + "ms");
+						keepaliveTimer = setTimeout(() => {
+							clearKeepaliveTimeout();
+							sendPing();
+						}, this.keepaliveTimeMs);
+						(_b = keepaliveTimer.unref) === null || _b === void 0 || _b.call(keepaliveTimer);
+					};
+					sendPing = () => {
+						var _b;
+						if (!canSendPing()) return;
+						this.keepaliveTrace("Sending ping with timeout " + this.keepaliveTimeoutMs + "ms");
+						let pingSendError = "";
 						try {
-							session.goaway(http2.constants.NGHTTP2_NO_ERROR, 0x7fffffff, Buffer.from("max_age"));
+							if (!session.ping((err, duration, payload) => {
+								clearKeepaliveTimeout();
+								if (err) {
+									this.keepaliveTrace("Ping failed with error: " + err.message);
+									sessionClosedByServer = true;
+									session.destroy();
+								} else {
+									this.keepaliveTrace("Received ping response");
+									maybeStartKeepalivePingTimer();
+								}
+							})) pingSendError = "Ping returned false";
 						} catch (e) {
+							pingSendError = (e instanceof Error ? e.message : "") || "Unknown error";
+						}
+						if (pingSendError) {
+							this.keepaliveTrace("Ping send failed: " + pingSendError);
+							this.trace("Connection dropped due to ping send error: " + pingSendError);
+							sessionClosedByServer = true;
 							session.destroy();
 							return;
 						}
-						session.close();
-						if (this.maxConnectionAgeGraceMs !== UNLIMITED_CONNECTION_AGE_MS) connectionAgeGraceTimer = (_b = (_a = setTimeout(() => {
+						keepaliveTimer = setTimeout(() => {
+							clearKeepaliveTimeout();
+							this.keepaliveTrace("Ping timeout passed without response");
+							this.trace("Connection dropped by keepalive timeout");
+							sessionClosedByServer = true;
 							session.destroy();
-						}, this.maxConnectionAgeGraceMs)).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
-					}, this.maxConnectionAgeMs + jitter)).unref) === null || _c === void 0 ? void 0 : _c.call(_b);
-				}
-				const keeapliveTimeTimer = (_e = (_d = setInterval(() => {
-					var _a, _b;
-					const timeoutTImer = (_b = (_a = setTimeout(() => {
-						sessionClosedByServer = true;
-						if (this.channelzEnabled) this.channelzTrace.addTrace("CT_INFO", "Connection dropped by keepalive timeout from " + clientAddress);
-						session.close();
-					}, this.keepaliveTimeoutMs)).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
-					try {
-						session.ping((err, duration, payload) => {
-							clearTimeout(timeoutTImer);
-						});
-					} catch (e) {
-						session.destroy();
+						}, this.keepaliveTimeoutMs);
+						(_b = keepaliveTimer.unref) === null || _b === void 0 || _b.call(keepaliveTimer);
+					};
+					maybeStartKeepalivePingTimer();
+					session.on("close", () => {
+						var _b, _c;
+						if (!sessionClosedByServer) this.trace(`Connection dropped by client ${(_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress}`);
+						if (connectionAgeTimer) clearTimeout(connectionAgeTimer);
+						if (connectionAgeGraceTimer) clearTimeout(connectionAgeGraceTimer);
+						clearKeepaliveTimeout();
+						if (idleTimeoutObj !== null) {
+							clearTimeout(idleTimeoutObj.timeout);
+							this.sessionIdleTimeouts.delete(session);
+						}
+						(_c = this.http2Servers.get(http2Server)) === null || _c === void 0 || _c.sessions.delete(session);
+					});
+				};
+			}
+			_channelzSessionHandler(http2Server) {
+				return (session) => {
+					var _b, _c, _d, _e;
+					const channelzRef = (0, channelz_1.registerChannelzSocket)((_c = (_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress) !== null && _c !== void 0 ? _c : "unknown", this.getChannelzSessionInfo.bind(this, session), this.channelzEnabled);
+					const channelzSessionInfo = {
+						ref: channelzRef,
+						streamTracker: new channelz_1.ChannelzCallTracker(),
+						messagesSent: 0,
+						messagesReceived: 0,
+						keepAlivesSent: 0,
+						lastMessageSentTimestamp: null,
+						lastMessageReceivedTimestamp: null
+					};
+					(_d = this.http2Servers.get(http2Server)) === null || _d === void 0 || _d.sessions.add(session);
+					this.sessions.set(session, channelzSessionInfo);
+					const clientAddress = `${session.socket.remoteAddress}:${session.socket.remotePort}`;
+					this.channelzTrace.addTrace("CT_INFO", "Connection established by client " + clientAddress);
+					this.trace("Connection established by client " + clientAddress);
+					this.sessionChildrenTracker.refChild(channelzRef);
+					let connectionAgeTimer = null;
+					let connectionAgeGraceTimer = null;
+					let keepaliveTimeout = null;
+					let sessionClosedByServer = false;
+					const idleTimeoutObj = this.enableIdleTimeout(session);
+					if (this.maxConnectionAgeMs !== UNLIMITED_CONNECTION_AGE_MS) {
+						const jitterMagnitude = this.maxConnectionAgeMs / 10;
+						const jitter = Math.random() * jitterMagnitude * 2 - jitterMagnitude;
+						connectionAgeTimer = setTimeout(() => {
+							var _b;
+							sessionClosedByServer = true;
+							this.channelzTrace.addTrace("CT_INFO", "Connection dropped by max connection age from " + clientAddress);
+							try {
+								session.goaway(http2.constants.NGHTTP2_NO_ERROR, 0x7fffffff, kMaxAge);
+							} catch (e) {
+								session.destroy();
+								return;
+							}
+							session.close();
+							if (this.maxConnectionAgeGraceMs !== UNLIMITED_CONNECTION_AGE_MS) {
+								connectionAgeGraceTimer = setTimeout(() => {
+									session.destroy();
+								}, this.maxConnectionAgeGraceMs);
+								(_b = connectionAgeGraceTimer.unref) === null || _b === void 0 || _b.call(connectionAgeGraceTimer);
+							}
+						}, this.maxConnectionAgeMs + jitter);
+						(_e = connectionAgeTimer.unref) === null || _e === void 0 || _e.call(connectionAgeTimer);
 					}
-				}, this.keepaliveTimeMs)).unref) === null || _e === void 0 ? void 0 : _e.call(_d);
-				session.on("close", () => {
-					if (this.channelzEnabled) {
+					const clearKeepaliveTimeout = () => {
+						if (keepaliveTimeout) {
+							clearTimeout(keepaliveTimeout);
+							keepaliveTimeout = null;
+						}
+					};
+					const canSendPing = () => {
+						return !session.destroyed && this.keepaliveTimeMs < KEEPALIVE_MAX_TIME_MS && this.keepaliveTimeMs > 0;
+					};
+					let sendPing;
+					const maybeStartKeepalivePingTimer = () => {
+						var _b;
+						if (!canSendPing()) return;
+						this.keepaliveTrace("Starting keepalive timer for " + this.keepaliveTimeMs + "ms");
+						keepaliveTimeout = setTimeout(() => {
+							clearKeepaliveTimeout();
+							sendPing();
+						}, this.keepaliveTimeMs);
+						(_b = keepaliveTimeout.unref) === null || _b === void 0 || _b.call(keepaliveTimeout);
+					};
+					sendPing = () => {
+						var _b;
+						if (!canSendPing()) return;
+						this.keepaliveTrace("Sending ping with timeout " + this.keepaliveTimeoutMs + "ms");
+						let pingSendError = "";
+						try {
+							if (!session.ping((err, duration, payload) => {
+								clearKeepaliveTimeout();
+								if (err) {
+									this.keepaliveTrace("Ping failed with error: " + err.message);
+									this.channelzTrace.addTrace("CT_INFO", "Connection dropped due to error of a ping frame " + err.message + " return in " + duration);
+									sessionClosedByServer = true;
+									session.destroy();
+								} else {
+									this.keepaliveTrace("Received ping response");
+									maybeStartKeepalivePingTimer();
+								}
+							})) pingSendError = "Ping returned false";
+						} catch (e) {
+							pingSendError = (e instanceof Error ? e.message : "") || "Unknown error";
+						}
+						if (pingSendError) {
+							this.keepaliveTrace("Ping send failed: " + pingSendError);
+							this.channelzTrace.addTrace("CT_INFO", "Connection dropped due to ping send error: " + pingSendError);
+							sessionClosedByServer = true;
+							session.destroy();
+							return;
+						}
+						channelzSessionInfo.keepAlivesSent += 1;
+						keepaliveTimeout = setTimeout(() => {
+							clearKeepaliveTimeout();
+							this.keepaliveTrace("Ping timeout passed without response");
+							this.channelzTrace.addTrace("CT_INFO", "Connection dropped by keepalive timeout from " + clientAddress);
+							sessionClosedByServer = true;
+							session.destroy();
+						}, this.keepaliveTimeoutMs);
+						(_b = keepaliveTimeout.unref) === null || _b === void 0 || _b.call(keepaliveTimeout);
+					};
+					maybeStartKeepalivePingTimer();
+					session.on("close", () => {
+						var _b;
 						if (!sessionClosedByServer) this.channelzTrace.addTrace("CT_INFO", "Connection dropped by client " + clientAddress);
 						this.sessionChildrenTracker.unrefChild(channelzRef);
 						(0, channelz_1.unregisterChannelzRef)(channelzRef);
+						if (connectionAgeTimer) clearTimeout(connectionAgeTimer);
+						if (connectionAgeGraceTimer) clearTimeout(connectionAgeGraceTimer);
+						clearKeepaliveTimeout();
+						if (idleTimeoutObj !== null) {
+							clearTimeout(idleTimeoutObj.timeout);
+							this.sessionIdleTimeouts.delete(session);
+						}
+						(_b = this.http2Servers.get(http2Server)) === null || _b === void 0 || _b.sessions.delete(session);
+						this.sessions.delete(session);
+					});
+				};
+			}
+			enableIdleTimeout(session) {
+				var _b, _c;
+				if (this.sessionIdleTimeout >= MAX_CONNECTION_IDLE_MS) return null;
+				const idleTimeoutObj = {
+					activeStreams: 0,
+					lastIdle: Date.now(),
+					onClose: this.onStreamClose.bind(this, session),
+					timeout: setTimeout(this.onIdleTimeout, this.sessionIdleTimeout, this, session)
+				};
+				(_c = (_b = idleTimeoutObj.timeout).unref) === null || _c === void 0 || _c.call(_b);
+				this.sessionIdleTimeouts.set(session, idleTimeoutObj);
+				const { socket } = session;
+				this.trace("Enable idle timeout for " + socket.remoteAddress + ":" + socket.remotePort);
+				return idleTimeoutObj;
+			}
+			onIdleTimeout(ctx, session) {
+				const { socket } = session;
+				const sessionInfo = ctx.sessionIdleTimeouts.get(session);
+				if (sessionInfo !== void 0 && sessionInfo.activeStreams === 0) {
+					if (Date.now() - sessionInfo.lastIdle >= ctx.sessionIdleTimeout) {
+						ctx.trace("Session idle timeout triggered for " + (socket === null || socket === void 0 ? void 0 : socket.remoteAddress) + ":" + (socket === null || socket === void 0 ? void 0 : socket.remotePort) + " last idle at " + sessionInfo.lastIdle);
+						ctx.closeSession(session);
+					} else sessionInfo.timeout.refresh();
+				}
+			}
+			onStreamOpened(stream) {
+				const session = stream.session;
+				const idleTimeoutObj = this.sessionIdleTimeouts.get(session);
+				if (idleTimeoutObj) {
+					idleTimeoutObj.activeStreams += 1;
+					stream.once("close", idleTimeoutObj.onClose);
+				}
+			}
+			onStreamClose(session) {
+				var _b, _c;
+				const idleTimeoutObj = this.sessionIdleTimeouts.get(session);
+				if (idleTimeoutObj) {
+					idleTimeoutObj.activeStreams -= 1;
+					if (idleTimeoutObj.activeStreams === 0) {
+						idleTimeoutObj.lastIdle = Date.now();
+						idleTimeoutObj.timeout.refresh();
+						this.trace("Session onStreamClose" + ((_b = session.socket) === null || _b === void 0 ? void 0 : _b.remoteAddress) + ":" + ((_c = session.socket) === null || _c === void 0 ? void 0 : _c.remotePort) + " at " + idleTimeoutObj.lastIdle);
 					}
-					if (connectionAgeTimer) clearTimeout(connectionAgeTimer);
-					if (connectionAgeGraceTimer) clearTimeout(connectionAgeGraceTimer);
-					if (keeapliveTimeTimer) clearTimeout(keeapliveTimeTimer);
-					this.sessions.delete(session);
+				}
+			}
+		}, (() => {
+			const _metadata = typeof Symbol === "function" && Symbol.metadata ? Object.create(null) : void 0;
+			_start_decorators = [deprecate("Calling start() is no longer necessary. It can be safely omitted.")];
+			__esDecorate(_a, null, _start_decorators, {
+				kind: "method",
+				name: "start",
+				static: false,
+				private: false,
+				access: {
+					has: (obj) => "start" in obj,
+					get: (obj) => obj.start
+				},
+				metadata: _metadata
+			}, null, _instanceExtraInitializers);
+			if (_metadata) Object.defineProperty(_a, Symbol.metadata, {
+				enumerable: true,
+				configurable: true,
+				writable: true,
+				value: _metadata
+			});
+		})(), _a;
+	})();
+	async function handleUnary(call, handler) {
+		let stream;
+		function respond(err, value, trailer, flags) {
+			if (err) {
+				call.sendStatus((0, server_call_1.serverErrorToStatus)(err, trailer));
+				return;
+			}
+			call.sendMessage(value, () => {
+				call.sendStatus({
+					code: constants_1.Status.OK,
+					details: "OK",
+					metadata: trailer !== null && trailer !== void 0 ? trailer : null
 				});
 			});
 		}
-	};
-	exports.Server = Server;
-	async function handleUnary(call, handler, metadata, encoding) {
-		try {
-			const request = await call.receiveUnaryMessage(encoding);
-			if (request === void 0 || call.cancelled) return;
-			const emitter = new server_call_1.ServerUnaryCallImpl(call, metadata, request);
-			handler.func(emitter, (err, value, trailer, flags) => {
-				call.sendUnaryMessage(err, value, trailer, flags);
-			});
-		} catch (err) {
-			call.sendError(err);
-		}
+		let requestMetadata;
+		let requestMessage = null;
+		call.start({
+			onReceiveMetadata(metadata) {
+				requestMetadata = metadata;
+				call.startRead();
+			},
+			onReceiveMessage(message) {
+				if (requestMessage) {
+					call.sendStatus({
+						code: constants_1.Status.UNIMPLEMENTED,
+						details: `Received a second request message for server streaming method ${handler.path}`,
+						metadata: null
+					});
+					return;
+				}
+				requestMessage = message;
+				call.startRead();
+			},
+			onReceiveHalfClose() {
+				if (!requestMessage) {
+					call.sendStatus({
+						code: constants_1.Status.UNIMPLEMENTED,
+						details: `Received no request message for server streaming method ${handler.path}`,
+						metadata: null
+					});
+					return;
+				}
+				stream = new server_call_1.ServerWritableStreamImpl(handler.path, call, requestMetadata, requestMessage);
+				try {
+					handler.func(stream, respond);
+				} catch (err) {
+					let details;
+					if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Server method handler threw error ${err.message}`;
+					else details = "Unknown error";
+					call.sendStatus({
+						code: constants_1.Status.UNKNOWN,
+						details,
+						metadata: null
+					});
+				}
+			},
+			onCancel() {
+				if (stream) {
+					stream.cancelled = true;
+					stream.emit("cancelled", "cancelled");
+				}
+			}
+		});
 	}
-	function handleClientStreaming(call, handler, metadata, encoding) {
-		const stream = new server_call_1.ServerReadableStreamImpl(call, metadata, handler.deserialize, encoding);
+	function handleClientStreaming(call, handler) {
+		let stream;
 		function respond(err, value, trailer, flags) {
-			stream.destroy();
-			call.sendUnaryMessage(err, value, trailer, flags);
+			if (err) {
+				call.sendStatus((0, server_call_1.serverErrorToStatus)(err, trailer));
+				return;
+			}
+			call.sendMessage(value, () => {
+				call.sendStatus({
+					code: constants_1.Status.OK,
+					details: "OK",
+					metadata: trailer !== null && trailer !== void 0 ? trailer : null
+				});
+			});
 		}
-		if (call.cancelled) return;
-		stream.on("error", respond);
-		handler.func(stream, respond);
+		call.start({
+			onReceiveMetadata(metadata) {
+				stream = new server_call_1.ServerDuplexStreamImpl(handler.path, call, metadata);
+				try {
+					handler.func(stream, respond);
+				} catch (err) {
+					let details;
+					if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Server method handler threw error ${err.message}`;
+					else details = "Unknown error";
+					call.sendStatus({
+						code: constants_1.Status.UNKNOWN,
+						details,
+						metadata: null
+					});
+				}
+			},
+			onReceiveMessage(message) {
+				stream.push(message);
+			},
+			onReceiveHalfClose() {
+				stream.push(null);
+			},
+			onCancel() {
+				if (stream) {
+					stream.cancelled = true;
+					stream.emit("cancelled", "cancelled");
+					stream.destroy();
+				}
+			}
+		});
 	}
-	async function handleServerStreaming(call, handler, metadata, encoding) {
-		try {
-			const request = await call.receiveUnaryMessage(encoding);
-			if (request === void 0 || call.cancelled) return;
-			const stream = new server_call_1.ServerWritableStreamImpl(call, metadata, handler.serialize, request);
-			handler.func(stream);
-		} catch (err) {
-			call.sendError(err);
-		}
+	function handleServerStreaming(call, handler) {
+		let stream;
+		let requestMetadata;
+		let requestMessage = null;
+		call.start({
+			onReceiveMetadata(metadata) {
+				requestMetadata = metadata;
+				call.startRead();
+			},
+			onReceiveMessage(message) {
+				if (requestMessage) {
+					call.sendStatus({
+						code: constants_1.Status.UNIMPLEMENTED,
+						details: `Received a second request message for server streaming method ${handler.path}`,
+						metadata: null
+					});
+					return;
+				}
+				requestMessage = message;
+				call.startRead();
+			},
+			onReceiveHalfClose() {
+				if (!requestMessage) {
+					call.sendStatus({
+						code: constants_1.Status.UNIMPLEMENTED,
+						details: `Received no request message for server streaming method ${handler.path}`,
+						metadata: null
+					});
+					return;
+				}
+				stream = new server_call_1.ServerWritableStreamImpl(handler.path, call, requestMetadata, requestMessage);
+				try {
+					handler.func(stream);
+				} catch (err) {
+					let details;
+					if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Server method handler threw error ${err.message}`;
+					else details = "Unknown error";
+					call.sendStatus({
+						code: constants_1.Status.UNKNOWN,
+						details,
+						metadata: null
+					});
+				}
+			},
+			onCancel() {
+				if (stream) {
+					stream.cancelled = true;
+					stream.emit("cancelled", "cancelled");
+					stream.destroy();
+				}
+			}
+		});
 	}
-	function handleBidiStreaming(call, handler, metadata, encoding) {
-		const stream = new server_call_1.ServerDuplexStreamImpl(call, metadata, handler.serialize, handler.deserialize, encoding);
-		if (call.cancelled) return;
-		handler.func(stream);
+	function handleBidiStreaming(call, handler) {
+		let stream;
+		call.start({
+			onReceiveMetadata(metadata) {
+				stream = new server_call_1.ServerDuplexStreamImpl(handler.path, call, metadata);
+				try {
+					handler.func(stream);
+				} catch (err) {
+					let details;
+					if (environment_1.GRPC_NODE_DEBUG_SEND_ERROR_DETAILS) details = `Server method handler threw error ${err.message}`;
+					else details = "Unknown error";
+					call.sendStatus({
+						code: constants_1.Status.UNKNOWN,
+						details,
+						metadata: null
+					});
+				}
+			},
+			onReceiveMessage(message) {
+				stream.push(message);
+			},
+			onReceiveHalfClose() {
+				stream.push(null);
+			},
+			onCancel() {
+				if (stream) {
+					stream.cancelled = true;
+					stream.emit("cancelled", "cancelled");
+					stream.destroy();
+				}
+			}
+		});
 	}
 }));
 // node_modules/@grpc/grpc-js/build/src/status-builder.js
@@ -19385,738 +22811,21 @@ var require_status_builder = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.StatusBuilder = StatusBuilder;
 }));
-// node_modules/@grpc/grpc-js/build/src/duration.js
-var require_duration = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.msToDuration = msToDuration;
-	exports.durationToMs = durationToMs;
-	exports.isDuration = isDuration;
-	function msToDuration(millis) {
-		return {
-			seconds: millis / 1e3 | 0,
-			nanos: millis % 1e3 * 1e6 | 0
-		};
-	}
-	function durationToMs(duration) {
-		return duration.seconds * 1e3 + duration.nanos / 1e6 | 0;
-	}
-	function isDuration(value) {
-		return typeof value.seconds === "number" && typeof value.nanos === "number";
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/load-balancer-outlier-detection.js
-var require_load_balancer_outlier_detection = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var _a;
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.OutlierDetectionLoadBalancer = exports.OutlierDetectionLoadBalancingConfig = void 0;
-	exports.setup = setup;
-	var connectivity_state_1 = require_connectivity_state();
-	var constants_1 = require_constants();
-	var duration_1 = require_duration();
-	var experimental_1 = require_experimental();
-	var load_balancer_1 = require_load_balancer();
-	var load_balancer_child_handler_1 = require_load_balancer_child_handler();
-	var picker_1 = require_picker();
-	var subchannel_address_1 = require_subchannel_address();
-	var subchannel_interface_1 = require_subchannel_interface();
-	var logging = require_logging();
-	var TRACER_NAME = "outlier_detection";
-	function trace(text) {
-		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
-	}
-	var TYPE_NAME = "outlier_detection";
-	var OUTLIER_DETECTION_ENABLED = ((_a = process.env.GRPC_EXPERIMENTAL_ENABLE_OUTLIER_DETECTION) !== null && _a !== void 0 ? _a : "true") === "true";
-	var defaultSuccessRateEjectionConfig = {
-		stdev_factor: 1900,
-		enforcement_percentage: 100,
-		minimum_hosts: 5,
-		request_volume: 100
-	};
-	var defaultFailurePercentageEjectionConfig = {
-		threshold: 85,
-		enforcement_percentage: 100,
-		minimum_hosts: 5,
-		request_volume: 50
-	};
-	function validateFieldType(obj, fieldName, expectedType, objectName) {
-		if (fieldName in obj && typeof obj[fieldName] !== expectedType) {
-			const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
-			throw new Error(`outlier detection config ${fullFieldName} parse error: expected ${expectedType}, got ${typeof obj[fieldName]}`);
-		}
-	}
-	function validatePositiveDuration(obj, fieldName, objectName) {
-		const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
-		if (fieldName in obj) {
-			if (!(0, duration_1.isDuration)(obj[fieldName])) throw new Error(`outlier detection config ${fullFieldName} parse error: expected Duration, got ${typeof obj[fieldName]}`);
-			if (!(obj[fieldName].seconds >= 0 && obj[fieldName].seconds <= 315576e6 && obj[fieldName].nanos >= 0 && obj[fieldName].nanos <= 999999999)) throw new Error(`outlier detection config ${fullFieldName} parse error: values out of range for non-negative Duaration`);
-		}
-	}
-	function validatePercentage(obj, fieldName, objectName) {
-		const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
-		validateFieldType(obj, fieldName, "number", objectName);
-		if (fieldName in obj && !(obj[fieldName] >= 0 && obj[fieldName] <= 100)) throw new Error(`outlier detection config ${fullFieldName} parse error: value out of range for percentage (0-100)`);
-	}
-	var OutlierDetectionLoadBalancingConfig = class OutlierDetectionLoadBalancingConfig {
-		constructor(intervalMs, baseEjectionTimeMs, maxEjectionTimeMs, maxEjectionPercent, successRateEjection, failurePercentageEjection, childPolicy) {
-			this.childPolicy = childPolicy;
-			if (childPolicy.length > 0 && childPolicy[0].getLoadBalancerName() === "pick_first") throw new Error("outlier_detection LB policy cannot have a pick_first child policy");
-			this.intervalMs = intervalMs !== null && intervalMs !== void 0 ? intervalMs : 1e4;
-			this.baseEjectionTimeMs = baseEjectionTimeMs !== null && baseEjectionTimeMs !== void 0 ? baseEjectionTimeMs : 3e4;
-			this.maxEjectionTimeMs = maxEjectionTimeMs !== null && maxEjectionTimeMs !== void 0 ? maxEjectionTimeMs : 3e5;
-			this.maxEjectionPercent = maxEjectionPercent !== null && maxEjectionPercent !== void 0 ? maxEjectionPercent : 10;
-			this.successRateEjection = successRateEjection ? Object.assign(Object.assign({}, defaultSuccessRateEjectionConfig), successRateEjection) : null;
-			this.failurePercentageEjection = failurePercentageEjection ? Object.assign(Object.assign({}, defaultFailurePercentageEjectionConfig), failurePercentageEjection) : null;
-		}
-		getLoadBalancerName() {
-			return TYPE_NAME;
-		}
-		toJsonObject() {
-			return {
-				interval: (0, duration_1.msToDuration)(this.intervalMs),
-				base_ejection_time: (0, duration_1.msToDuration)(this.baseEjectionTimeMs),
-				max_ejection_time: (0, duration_1.msToDuration)(this.maxEjectionTimeMs),
-				max_ejection_percent: this.maxEjectionPercent,
-				success_rate_ejection: this.successRateEjection,
-				failure_percentage_ejection: this.failurePercentageEjection,
-				child_policy: this.childPolicy.map((policy) => policy.toJsonObject())
-			};
-		}
-		getIntervalMs() {
-			return this.intervalMs;
-		}
-		getBaseEjectionTimeMs() {
-			return this.baseEjectionTimeMs;
-		}
-		getMaxEjectionTimeMs() {
-			return this.maxEjectionTimeMs;
-		}
-		getMaxEjectionPercent() {
-			return this.maxEjectionPercent;
-		}
-		getSuccessRateEjectionConfig() {
-			return this.successRateEjection;
-		}
-		getFailurePercentageEjectionConfig() {
-			return this.failurePercentageEjection;
-		}
-		getChildPolicy() {
-			return this.childPolicy;
-		}
-		copyWithChildPolicy(childPolicy) {
-			return new OutlierDetectionLoadBalancingConfig(this.intervalMs, this.baseEjectionTimeMs, this.maxEjectionTimeMs, this.maxEjectionPercent, this.successRateEjection, this.failurePercentageEjection, childPolicy);
-		}
-		static createFromJson(obj) {
-			var _a;
-			validatePositiveDuration(obj, "interval");
-			validatePositiveDuration(obj, "base_ejection_time");
-			validatePositiveDuration(obj, "max_ejection_time");
-			validatePercentage(obj, "max_ejection_percent");
-			if ("success_rate_ejection" in obj) {
-				if (typeof obj.success_rate_ejection !== "object") throw new Error("outlier detection config success_rate_ejection must be an object");
-				validateFieldType(obj.success_rate_ejection, "stdev_factor", "number", "success_rate_ejection");
-				validatePercentage(obj.success_rate_ejection, "enforcement_percentage", "success_rate_ejection");
-				validateFieldType(obj.success_rate_ejection, "minimum_hosts", "number", "success_rate_ejection");
-				validateFieldType(obj.success_rate_ejection, "request_volume", "number", "success_rate_ejection");
-			}
-			if ("failure_percentage_ejection" in obj) {
-				if (typeof obj.failure_percentage_ejection !== "object") throw new Error("outlier detection config failure_percentage_ejection must be an object");
-				validatePercentage(obj.failure_percentage_ejection, "threshold", "failure_percentage_ejection");
-				validatePercentage(obj.failure_percentage_ejection, "enforcement_percentage", "failure_percentage_ejection");
-				validateFieldType(obj.failure_percentage_ejection, "minimum_hosts", "number", "failure_percentage_ejection");
-				validateFieldType(obj.failure_percentage_ejection, "request_volume", "number", "failure_percentage_ejection");
-			}
-			return new OutlierDetectionLoadBalancingConfig(obj.interval ? (0, duration_1.durationToMs)(obj.interval) : null, obj.base_ejection_time ? (0, duration_1.durationToMs)(obj.base_ejection_time) : null, obj.max_ejection_time ? (0, duration_1.durationToMs)(obj.max_ejection_time) : null, (_a = obj.max_ejection_percent) !== null && _a !== void 0 ? _a : null, obj.success_rate_ejection, obj.failure_percentage_ejection, obj.child_policy.map(load_balancer_1.validateLoadBalancingConfig));
-		}
-	};
-	exports.OutlierDetectionLoadBalancingConfig = OutlierDetectionLoadBalancingConfig;
-	var OutlierDetectionSubchannelWrapper = class extends subchannel_interface_1.BaseSubchannelWrapper {
-		constructor(childSubchannel, mapEntry) {
-			super(childSubchannel);
-			this.mapEntry = mapEntry;
-			this.stateListeners = [];
-			this.ejected = false;
-			this.refCount = 0;
-			this.childSubchannelState = childSubchannel.getConnectivityState();
-			childSubchannel.addConnectivityStateListener((subchannel, previousState, newState, keepaliveTime) => {
-				this.childSubchannelState = newState;
-				if (!this.ejected) for (const listener of this.stateListeners) listener(this, previousState, newState, keepaliveTime);
-			});
-		}
-		getConnectivityState() {
-			if (this.ejected) return connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE;
-			else return this.childSubchannelState;
-		}
-		/**
-		* Add a listener function to be called whenever the wrapper's
-		* connectivity state changes.
-		* @param listener
-		*/
-		addConnectivityStateListener(listener) {
-			this.stateListeners.push(listener);
-		}
-		/**
-		* Remove a listener previously added with `addConnectivityStateListener`
-		* @param listener A reference to a function previously passed to
-		*     `addConnectivityStateListener`
-		*/
-		removeConnectivityStateListener(listener) {
-			const listenerIndex = this.stateListeners.indexOf(listener);
-			if (listenerIndex > -1) this.stateListeners.splice(listenerIndex, 1);
-		}
-		ref() {
-			this.child.ref();
-			this.refCount += 1;
-		}
-		unref() {
-			this.child.unref();
-			this.refCount -= 1;
-			if (this.refCount <= 0) {
-				if (this.mapEntry) {
-					const index = this.mapEntry.subchannelWrappers.indexOf(this);
-					if (index >= 0) this.mapEntry.subchannelWrappers.splice(index, 1);
-				}
-			}
-		}
-		eject() {
-			this.ejected = true;
-			for (const listener of this.stateListeners) listener(this, this.childSubchannelState, connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, -1);
-		}
-		uneject() {
-			this.ejected = false;
-			for (const listener of this.stateListeners) listener(this, connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, this.childSubchannelState, -1);
-		}
-		getMapEntry() {
-			return this.mapEntry;
-		}
-		getWrappedSubchannel() {
-			return this.child;
-		}
-	};
-	function createEmptyBucket() {
-		return {
-			success: 0,
-			failure: 0
-		};
-	}
-	var CallCounter = class {
-		constructor() {
-			this.activeBucket = createEmptyBucket();
-			this.inactiveBucket = createEmptyBucket();
-		}
-		addSuccess() {
-			this.activeBucket.success += 1;
-		}
-		addFailure() {
-			this.activeBucket.failure += 1;
-		}
-		switchBuckets() {
-			this.inactiveBucket = this.activeBucket;
-			this.activeBucket = createEmptyBucket();
-		}
-		getLastSuccesses() {
-			return this.inactiveBucket.success;
-		}
-		getLastFailures() {
-			return this.inactiveBucket.failure;
-		}
-	};
-	var OutlierDetectionPicker = class {
-		constructor(wrappedPicker, countCalls) {
-			this.wrappedPicker = wrappedPicker;
-			this.countCalls = countCalls;
-		}
-		pick(pickArgs) {
-			const wrappedPick = this.wrappedPicker.pick(pickArgs);
-			if (wrappedPick.pickResultType === picker_1.PickResultType.COMPLETE) {
-				const subchannelWrapper = wrappedPick.subchannel;
-				const mapEntry = subchannelWrapper.getMapEntry();
-				if (mapEntry) {
-					let onCallEnded = wrappedPick.onCallEnded;
-					if (this.countCalls) onCallEnded = (statusCode) => {
-						var _a;
-						if (statusCode === constants_1.Status.OK) mapEntry.counter.addSuccess();
-						else mapEntry.counter.addFailure();
-						(_a = wrappedPick.onCallEnded) === null || _a === void 0 || _a.call(wrappedPick, statusCode);
-					};
-					return Object.assign(Object.assign({}, wrappedPick), {
-						subchannel: subchannelWrapper.getWrappedSubchannel(),
-						onCallEnded
-					});
-				} else return Object.assign(Object.assign({}, wrappedPick), { subchannel: subchannelWrapper.getWrappedSubchannel() });
-			} else return wrappedPick;
-		}
-	};
-	var OutlierDetectionLoadBalancer = class {
-		constructor(channelControlHelper) {
-			this.addressMap = /* @__PURE__ */ new Map();
-			this.latestConfig = null;
-			this.timerStartTime = null;
-			this.childBalancer = new load_balancer_child_handler_1.ChildLoadBalancerHandler((0, experimental_1.createChildChannelControlHelper)(channelControlHelper, {
-				createSubchannel: (subchannelAddress, subchannelArgs) => {
-					const originalSubchannel = channelControlHelper.createSubchannel(subchannelAddress, subchannelArgs);
-					const mapEntry = this.addressMap.get((0, subchannel_address_1.subchannelAddressToString)(subchannelAddress));
-					const subchannelWrapper = new OutlierDetectionSubchannelWrapper(originalSubchannel, mapEntry);
-					if ((mapEntry === null || mapEntry === void 0 ? void 0 : mapEntry.currentEjectionTimestamp) !== null) subchannelWrapper.eject();
-					mapEntry === null || mapEntry === void 0 || mapEntry.subchannelWrappers.push(subchannelWrapper);
-					return subchannelWrapper;
-				},
-				updateState: (connectivityState, picker) => {
-					if (connectivityState === connectivity_state_1.ConnectivityState.READY) channelControlHelper.updateState(connectivityState, new OutlierDetectionPicker(picker, this.isCountingEnabled()));
-					else channelControlHelper.updateState(connectivityState, picker);
-				}
-			}));
-			this.ejectionTimer = setInterval(() => {}, 0);
-			clearInterval(this.ejectionTimer);
-		}
-		isCountingEnabled() {
-			return this.latestConfig !== null && (this.latestConfig.getSuccessRateEjectionConfig() !== null || this.latestConfig.getFailurePercentageEjectionConfig() !== null);
-		}
-		getCurrentEjectionPercent() {
-			let ejectionCount = 0;
-			for (const mapEntry of this.addressMap.values()) if (mapEntry.currentEjectionTimestamp !== null) ejectionCount += 1;
-			return ejectionCount * 100 / this.addressMap.size;
-		}
-		runSuccessRateCheck(ejectionTimestamp) {
-			if (!this.latestConfig) return;
-			const successRateConfig = this.latestConfig.getSuccessRateEjectionConfig();
-			if (!successRateConfig) return;
-			trace("Running success rate check");
-			const targetRequestVolume = successRateConfig.request_volume;
-			let addresesWithTargetVolume = 0;
-			const successRates = [];
-			for (const [address, mapEntry] of this.addressMap) {
-				const successes = mapEntry.counter.getLastSuccesses();
-				const failures = mapEntry.counter.getLastFailures();
-				trace("Stats for " + address + ": successes=" + successes + " failures=" + failures + " targetRequestVolume=" + targetRequestVolume);
-				if (successes + failures >= targetRequestVolume) {
-					addresesWithTargetVolume += 1;
-					successRates.push(successes / (successes + failures));
-				}
-			}
-			trace("Found " + addresesWithTargetVolume + " success rate candidates; currentEjectionPercent=" + this.getCurrentEjectionPercent() + " successRates=[" + successRates + "]");
-			if (addresesWithTargetVolume < successRateConfig.minimum_hosts) return;
-			const successRateMean = successRates.reduce((a, b) => a + b) / successRates.length;
-			let successRateDeviationSum = 0;
-			for (const rate of successRates) {
-				const deviation = rate - successRateMean;
-				successRateDeviationSum += deviation * deviation;
-			}
-			const successRateVariance = successRateDeviationSum / successRates.length;
-			const successRateStdev = Math.sqrt(successRateVariance);
-			const ejectionThreshold = successRateMean - successRateStdev * (successRateConfig.stdev_factor / 1e3);
-			trace("stdev=" + successRateStdev + " ejectionThreshold=" + ejectionThreshold);
-			for (const [address, mapEntry] of this.addressMap.entries()) {
-				if (this.getCurrentEjectionPercent() >= this.latestConfig.getMaxEjectionPercent()) break;
-				const successes = mapEntry.counter.getLastSuccesses();
-				const failures = mapEntry.counter.getLastFailures();
-				if (successes + failures < targetRequestVolume) continue;
-				const successRate = successes / (successes + failures);
-				trace("Checking candidate " + address + " successRate=" + successRate);
-				if (successRate < ejectionThreshold) {
-					const randomNumber = Math.random() * 100;
-					trace("Candidate " + address + " randomNumber=" + randomNumber + " enforcement_percentage=" + successRateConfig.enforcement_percentage);
-					if (randomNumber < successRateConfig.enforcement_percentage) {
-						trace("Ejecting candidate " + address);
-						this.eject(mapEntry, ejectionTimestamp);
-					}
-				}
-			}
-		}
-		runFailurePercentageCheck(ejectionTimestamp) {
-			if (!this.latestConfig) return;
-			const failurePercentageConfig = this.latestConfig.getFailurePercentageEjectionConfig();
-			if (!failurePercentageConfig) return;
-			trace("Running failure percentage check. threshold=" + failurePercentageConfig.threshold + " request volume threshold=" + failurePercentageConfig.request_volume);
-			let addressesWithTargetVolume = 0;
-			for (const mapEntry of this.addressMap.values()) if (mapEntry.counter.getLastSuccesses() + mapEntry.counter.getLastFailures() >= failurePercentageConfig.request_volume) addressesWithTargetVolume += 1;
-			if (addressesWithTargetVolume < failurePercentageConfig.minimum_hosts) return;
-			for (const [address, mapEntry] of this.addressMap.entries()) {
-				if (this.getCurrentEjectionPercent() >= this.latestConfig.getMaxEjectionPercent()) break;
-				const successes = mapEntry.counter.getLastSuccesses();
-				const failures = mapEntry.counter.getLastFailures();
-				trace("Candidate successes=" + successes + " failures=" + failures);
-				if (successes + failures < failurePercentageConfig.request_volume) continue;
-				if (failures * 100 / (failures + successes) > failurePercentageConfig.threshold) {
-					const randomNumber = Math.random() * 100;
-					trace("Candidate " + address + " randomNumber=" + randomNumber + " enforcement_percentage=" + failurePercentageConfig.enforcement_percentage);
-					if (randomNumber < failurePercentageConfig.enforcement_percentage) {
-						trace("Ejecting candidate " + address);
-						this.eject(mapEntry, ejectionTimestamp);
-					}
-				}
-			}
-		}
-		eject(mapEntry, ejectionTimestamp) {
-			mapEntry.currentEjectionTimestamp = /* @__PURE__ */ new Date();
-			mapEntry.ejectionTimeMultiplier += 1;
-			for (const subchannelWrapper of mapEntry.subchannelWrappers) subchannelWrapper.eject();
-		}
-		uneject(mapEntry) {
-			mapEntry.currentEjectionTimestamp = null;
-			for (const subchannelWrapper of mapEntry.subchannelWrappers) subchannelWrapper.uneject();
-		}
-		switchAllBuckets() {
-			for (const mapEntry of this.addressMap.values()) mapEntry.counter.switchBuckets();
-		}
-		startTimer(delayMs) {
-			var _a, _b;
-			this.ejectionTimer = setTimeout(() => this.runChecks(), delayMs);
-			(_b = (_a = this.ejectionTimer).unref) === null || _b === void 0 || _b.call(_a);
-		}
-		runChecks() {
-			const ejectionTimestamp = /* @__PURE__ */ new Date();
-			trace("Ejection timer running");
-			this.switchAllBuckets();
-			if (!this.latestConfig) return;
-			this.timerStartTime = ejectionTimestamp;
-			this.startTimer(this.latestConfig.getIntervalMs());
-			this.runSuccessRateCheck(ejectionTimestamp);
-			this.runFailurePercentageCheck(ejectionTimestamp);
-			for (const [address, mapEntry] of this.addressMap.entries()) if (mapEntry.currentEjectionTimestamp === null) {
-				if (mapEntry.ejectionTimeMultiplier > 0) mapEntry.ejectionTimeMultiplier -= 1;
-			} else {
-				const baseEjectionTimeMs = this.latestConfig.getBaseEjectionTimeMs();
-				const maxEjectionTimeMs = this.latestConfig.getMaxEjectionTimeMs();
-				const returnTime = new Date(mapEntry.currentEjectionTimestamp.getTime());
-				returnTime.setMilliseconds(returnTime.getMilliseconds() + Math.min(baseEjectionTimeMs * mapEntry.ejectionTimeMultiplier, Math.max(baseEjectionTimeMs, maxEjectionTimeMs)));
-				if (returnTime < /* @__PURE__ */ new Date()) {
-					trace("Unejecting " + address);
-					this.uneject(mapEntry);
-				}
-			}
-		}
-		updateAddressList(addressList, lbConfig, attributes) {
-			if (!(lbConfig instanceof OutlierDetectionLoadBalancingConfig)) return;
-			const subchannelAddresses = /* @__PURE__ */ new Set();
-			for (const address of addressList) subchannelAddresses.add((0, subchannel_address_1.subchannelAddressToString)(address));
-			for (const address of subchannelAddresses) if (!this.addressMap.has(address)) {
-				trace("Adding map entry for " + address);
-				this.addressMap.set(address, {
-					counter: new CallCounter(),
-					currentEjectionTimestamp: null,
-					ejectionTimeMultiplier: 0,
-					subchannelWrappers: []
-				});
-			}
-			for (const key of this.addressMap.keys()) if (!subchannelAddresses.has(key)) {
-				trace("Removing map entry for " + key);
-				this.addressMap.delete(key);
-			}
-			const childPolicy = (0, load_balancer_1.getFirstUsableConfig)(lbConfig.getChildPolicy(), true);
-			this.childBalancer.updateAddressList(addressList, childPolicy, attributes);
-			if (lbConfig.getSuccessRateEjectionConfig() || lbConfig.getFailurePercentageEjectionConfig()) {
-				if (this.timerStartTime) {
-					trace("Previous timer existed. Replacing timer");
-					clearTimeout(this.ejectionTimer);
-					const remainingDelay = lbConfig.getIntervalMs() - ((/* @__PURE__ */ new Date()).getTime() - this.timerStartTime.getTime());
-					this.startTimer(remainingDelay);
-				} else {
-					trace("Starting new timer");
-					this.timerStartTime = /* @__PURE__ */ new Date();
-					this.startTimer(lbConfig.getIntervalMs());
-					this.switchAllBuckets();
-				}
-			} else {
-				trace("Counting disabled. Cancelling timer.");
-				this.timerStartTime = null;
-				clearTimeout(this.ejectionTimer);
-				for (const mapEntry of this.addressMap.values()) {
-					this.uneject(mapEntry);
-					mapEntry.ejectionTimeMultiplier = 0;
-				}
-			}
-			this.latestConfig = lbConfig;
-		}
-		exitIdle() {
-			this.childBalancer.exitIdle();
-		}
-		resetBackoff() {
-			this.childBalancer.resetBackoff();
-		}
-		destroy() {
-			clearTimeout(this.ejectionTimer);
-			this.childBalancer.destroy();
-		}
-		getTypeName() {
-			return TYPE_NAME;
-		}
-	};
-	exports.OutlierDetectionLoadBalancer = OutlierDetectionLoadBalancer;
-	function setup() {
-		if (OUTLIER_DETECTION_ENABLED) (0, experimental_1.registerLoadBalancerType)(TYPE_NAME, OutlierDetectionLoadBalancer, OutlierDetectionLoadBalancingConfig);
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/experimental.js
-var require_experimental = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.OutlierDetectionLoadBalancingConfig = exports.BaseSubchannelWrapper = exports.registerAdminService = exports.FilterStackFactory = exports.BaseFilter = exports.PickResultType = exports.QueuePicker = exports.UnavailablePicker = exports.ChildLoadBalancerHandler = exports.subchannelAddressToString = exports.validateLoadBalancingConfig = exports.getFirstUsableConfig = exports.registerLoadBalancerType = exports.createChildChannelControlHelper = exports.BackoffTimeout = exports.durationToMs = exports.uriToString = exports.createResolver = exports.registerResolver = exports.log = exports.trace = void 0;
-	var logging_1 = require_logging();
-	Object.defineProperty(exports, "trace", {
-		enumerable: true,
-		get: function() {
-			return logging_1.trace;
-		}
-	});
-	Object.defineProperty(exports, "log", {
-		enumerable: true,
-		get: function() {
-			return logging_1.log;
-		}
-	});
-	var resolver_1 = require_resolver();
-	Object.defineProperty(exports, "registerResolver", {
-		enumerable: true,
-		get: function() {
-			return resolver_1.registerResolver;
-		}
-	});
-	Object.defineProperty(exports, "createResolver", {
-		enumerable: true,
-		get: function() {
-			return resolver_1.createResolver;
-		}
-	});
-	var uri_parser_1 = require_uri_parser();
-	Object.defineProperty(exports, "uriToString", {
-		enumerable: true,
-		get: function() {
-			return uri_parser_1.uriToString;
-		}
-	});
-	var duration_1 = require_duration();
-	Object.defineProperty(exports, "durationToMs", {
-		enumerable: true,
-		get: function() {
-			return duration_1.durationToMs;
-		}
-	});
-	var backoff_timeout_1 = require_backoff_timeout();
-	Object.defineProperty(exports, "BackoffTimeout", {
-		enumerable: true,
-		get: function() {
-			return backoff_timeout_1.BackoffTimeout;
-		}
-	});
-	var load_balancer_1 = require_load_balancer();
-	Object.defineProperty(exports, "createChildChannelControlHelper", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_1.createChildChannelControlHelper;
-		}
-	});
-	Object.defineProperty(exports, "registerLoadBalancerType", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_1.registerLoadBalancerType;
-		}
-	});
-	Object.defineProperty(exports, "getFirstUsableConfig", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_1.getFirstUsableConfig;
-		}
-	});
-	Object.defineProperty(exports, "validateLoadBalancingConfig", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_1.validateLoadBalancingConfig;
-		}
-	});
-	var subchannel_address_1 = require_subchannel_address();
-	Object.defineProperty(exports, "subchannelAddressToString", {
-		enumerable: true,
-		get: function() {
-			return subchannel_address_1.subchannelAddressToString;
-		}
-	});
-	var load_balancer_child_handler_1 = require_load_balancer_child_handler();
-	Object.defineProperty(exports, "ChildLoadBalancerHandler", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_child_handler_1.ChildLoadBalancerHandler;
-		}
-	});
-	var picker_1 = require_picker();
-	Object.defineProperty(exports, "UnavailablePicker", {
-		enumerable: true,
-		get: function() {
-			return picker_1.UnavailablePicker;
-		}
-	});
-	Object.defineProperty(exports, "QueuePicker", {
-		enumerable: true,
-		get: function() {
-			return picker_1.QueuePicker;
-		}
-	});
-	Object.defineProperty(exports, "PickResultType", {
-		enumerable: true,
-		get: function() {
-			return picker_1.PickResultType;
-		}
-	});
-	var filter_1 = require_filter();
-	Object.defineProperty(exports, "BaseFilter", {
-		enumerable: true,
-		get: function() {
-			return filter_1.BaseFilter;
-		}
-	});
-	var filter_stack_1 = require_filter_stack();
-	Object.defineProperty(exports, "FilterStackFactory", {
-		enumerable: true,
-		get: function() {
-			return filter_stack_1.FilterStackFactory;
-		}
-	});
-	var admin_1 = require_admin();
-	Object.defineProperty(exports, "registerAdminService", {
-		enumerable: true,
-		get: function() {
-			return admin_1.registerAdminService;
-		}
-	});
-	var subchannel_interface_1 = require_subchannel_interface();
-	Object.defineProperty(exports, "BaseSubchannelWrapper", {
-		enumerable: true,
-		get: function() {
-			return subchannel_interface_1.BaseSubchannelWrapper;
-		}
-	});
-	var load_balancer_outlier_detection_1 = require_load_balancer_outlier_detection();
-	Object.defineProperty(exports, "OutlierDetectionLoadBalancingConfig", {
-		enumerable: true,
-		get: function() {
-			return load_balancer_outlier_detection_1.OutlierDetectionLoadBalancingConfig;
-		}
-	});
-}));
-// node_modules/@grpc/grpc-js/build/src/resolver-uds.js
-var require_resolver_uds = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.setup = setup;
-	var resolver_1 = require_resolver();
-	var UdsResolver = class {
-		constructor(target, listener, channelOptions) {
-			this.listener = listener;
-			this.addresses = [];
-			this.hasReturnedResult = false;
-			let path;
-			if (target.authority === "") path = "/" + target.path;
-			else path = target.path;
-			this.addresses = [{ path }];
-		}
-		updateResolution() {
-			if (!this.hasReturnedResult) {
-				this.hasReturnedResult = true;
-				process.nextTick(this.listener.onSuccessfulResolution, this.addresses, null, null, null, {});
-			}
-		}
-		destroy() {}
-		static getDefaultAuthority(target) {
-			return "localhost";
-		}
-	};
-	function setup() {
-		(0, resolver_1.registerResolver)("unix", UdsResolver);
-	}
-}));
-// node_modules/@grpc/grpc-js/build/src/resolver-ip.js
-var require_resolver_ip = /* @__PURE__ */ __commonJSMin(((exports) => {
-	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.setup = setup;
-	var net_1 = (/* @__PURE__ */ __require())("net");
-	var constants_1 = require_constants();
-	var metadata_1 = require_metadata();
-	var resolver_1 = require_resolver();
-	var uri_parser_1 = require_uri_parser();
-	var logging = require_logging();
-	var TRACER_NAME = "ip_resolver";
-	function trace(text) {
-		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
-	}
-	var IPV4_SCHEME = "ipv4";
-	var IPV6_SCHEME = "ipv6";
-	/**
-	* The default TCP port to connect to if not explicitly specified in the target.
-	*/
-	var DEFAULT_PORT = 443;
-	var IpResolver = class {
-		constructor(target, listener, channelOptions) {
-			var _a;
-			this.listener = listener;
-			this.addresses = [];
-			this.error = null;
-			this.hasReturnedResult = false;
-			trace("Resolver constructed for target " + (0, uri_parser_1.uriToString)(target));
-			const addresses = [];
-			if (!(target.scheme === IPV4_SCHEME || target.scheme === IPV6_SCHEME)) {
-				this.error = {
-					code: constants_1.Status.UNAVAILABLE,
-					details: `Unrecognized scheme ${target.scheme} in IP resolver`,
-					metadata: new metadata_1.Metadata()
-				};
-				return;
-			}
-			const pathList = target.path.split(",");
-			for (const path of pathList) {
-				const hostPort = (0, uri_parser_1.splitHostPort)(path);
-				if (hostPort === null) {
-					this.error = {
-						code: constants_1.Status.UNAVAILABLE,
-						details: `Failed to parse ${target.scheme} address ${path}`,
-						metadata: new metadata_1.Metadata()
-					};
-					return;
-				}
-				if (target.scheme === IPV4_SCHEME && !(0, net_1.isIPv4)(hostPort.host) || target.scheme === IPV6_SCHEME && !(0, net_1.isIPv6)(hostPort.host)) {
-					this.error = {
-						code: constants_1.Status.UNAVAILABLE,
-						details: `Failed to parse ${target.scheme} address ${path}`,
-						metadata: new metadata_1.Metadata()
-					};
-					return;
-				}
-				addresses.push({
-					host: hostPort.host,
-					port: (_a = hostPort.port) !== null && _a !== void 0 ? _a : DEFAULT_PORT
-				});
-			}
-			this.addresses = addresses;
-			trace("Parsed " + target.scheme + " address list " + this.addresses);
-		}
-		updateResolution() {
-			if (!this.hasReturnedResult) {
-				this.hasReturnedResult = true;
-				process.nextTick(() => {
-					if (this.error) this.listener.onError(this.error);
-					else this.listener.onSuccessfulResolution(this.addresses, null, null, null, {});
-				});
-			}
-		}
-		destroy() {
-			this.hasReturnedResult = false;
-		}
-		static getDefaultAuthority(target) {
-			return target.path.split(",")[0];
-		}
-	};
-	function setup() {
-		(0, resolver_1.registerResolver)(IPV4_SCHEME, IpResolver);
-		(0, resolver_1.registerResolver)(IPV6_SCHEME, IpResolver);
-	}
-}));
 // node_modules/@grpc/grpc-js/build/src/load-balancer-pick-first.js
 var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.PickFirstLoadBalancer = exports.PickFirstLoadBalancingConfig = void 0;
+	exports.LeafLoadBalancer = exports.PickFirstLoadBalancer = exports.PickFirstLoadBalancingConfig = void 0;
 	exports.shuffled = shuffled;
 	exports.setup = setup;
 	var load_balancer_1 = require_load_balancer();
 	var connectivity_state_1 = require_connectivity_state();
 	var picker_1 = require_picker();
+	var subchannel_address_1 = require_subchannel_address();
 	var logging = require_logging();
 	var constants_1 = require_constants();
+	var subchannel_address_2 = require_subchannel_address();
+	var net_1 = (/* @__PURE__ */ __require())("net");
+	var call_interface_1 = require_call_interface();
 	var TRACER_NAME = "pick_first";
 	function trace(text) {
 		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
@@ -20179,6 +22888,28 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 		}
 		return result;
 	}
+	/**
+	* Interleave addresses in addressList by family in accordance with RFC-8304 section 4
+	* @param addressList
+	* @returns
+	*/
+	function interleaveAddressFamilies(addressList) {
+		if (addressList.length === 0) return [];
+		const result = [];
+		const ipv6Addresses = [];
+		const ipv4Addresses = [];
+		const ipv6First = (0, subchannel_address_2.isTcpSubchannelAddress)(addressList[0]) && (0, net_1.isIPv6)(addressList[0].host);
+		for (const address of addressList) if ((0, subchannel_address_2.isTcpSubchannelAddress)(address) && (0, net_1.isIPv6)(address.host)) ipv6Addresses.push(address);
+		else ipv4Addresses.push(address);
+		const firstList = ipv6First ? ipv6Addresses : ipv4Addresses;
+		const secondList = ipv6First ? ipv4Addresses : ipv6Addresses;
+		for (let i = 0; i < Math.max(firstList.length, secondList.length); i++) {
+			if (i < firstList.length) result.push(firstList[i]);
+			if (i < secondList.length) result.push(secondList[i]);
+		}
+		return result;
+	}
+	var REPORT_HEALTH_STATUS_OPTION_NAME = "grpc-node.internal.pick-first.report_health_status";
 	var PickFirstLoadBalancer = class {
 		/**
 		* Load balancer that attempts to connect to each backend in the address list
@@ -20216,7 +22947,7 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 			this.subchannelStateListener = (subchannel, previousState, newState, keepaliveTime, errorMessage) => {
 				this.onSubchannelStateUpdate(subchannel, previousState, newState, errorMessage);
 			};
-			this.triedAllSubchannels = false;
+			this.pickedSubchannelHealthListener = () => this.calculateAndReportNewState();
 			/**
 			* The LB policy enters sticky TRANSIENT_FAILURE mode when all
 			* subchannels have failed to connect at least once, and it stays in that
@@ -20224,48 +22955,62 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 			* the LB policy continuously attempts to connect to all of its subchannels.
 			*/
 			this.stickyTransientFailureMode = false;
-			/**
-			* Indicates whether we called channelControlHelper.requestReresolution since
-			* the last call to updateAddressList
-			*/
-			this.requestedResolutionSinceLastUpdate = false;
+			this.reportHealthStatus = false;
 			/**
 			* The most recent error reported by any subchannel as it transitioned to
 			* TRANSIENT_FAILURE.
 			*/
 			this.lastError = null;
 			this.latestAddressList = null;
+			this.latestOptions = {};
+			this.latestResolutionNote = "";
 			this.connectionDelayTimeout = setTimeout(() => {}, 0);
 			clearTimeout(this.connectionDelayTimeout);
 		}
 		allChildrenHaveReportedTF() {
 			return this.children.every((child) => child.hasReportedTransientFailure);
 		}
+		resetChildrenReportedTF() {
+			this.children.every((child) => child.hasReportedTransientFailure = false);
+		}
 		calculateAndReportNewState() {
-			if (this.currentPick) this.updateState(connectivity_state_1.ConnectivityState.READY, new PickFirstPicker(this.currentPick));
-			else if (this.children.length === 0) this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this));
-			else if (this.stickyTransientFailureMode) this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: `No connection established. Last error: ${this.lastError}` }));
-			else this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this));
+			var _a;
+			if (this.currentPick) {
+				if (this.reportHealthStatus && !this.currentPick.isHealthy()) {
+					const errorMessage = `Picked subchannel ${this.currentPick.getAddress()} is unhealthy`;
+					this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+				} else this.updateState(connectivity_state_1.ConnectivityState.READY, new PickFirstPicker(this.currentPick), null);
+			} else if (((_a = this.latestAddressList) === null || _a === void 0 ? void 0 : _a.length) === 0) {
+				const errorMessage = `No connection established. Last error: ${this.lastError}. Resolution note: ${this.latestResolutionNote}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+			} else if (this.children.length === 0) this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this), null);
+			else if (this.stickyTransientFailureMode) {
+				const errorMessage = `No connection established. Last error: ${this.lastError}. Resolution note: ${this.latestResolutionNote}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+			} else this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this), null);
 		}
 		requestReresolution() {
-			this.requestedResolutionSinceLastUpdate = true;
 			this.channelControlHelper.requestReresolution();
 		}
 		maybeEnterStickyTransientFailureMode() {
 			if (!this.allChildrenHaveReportedTF()) return;
-			if (!this.requestedResolutionSinceLastUpdate) this.requestReresolution();
-			if (this.stickyTransientFailureMode) return;
+			this.requestReresolution();
+			this.resetChildrenReportedTF();
+			if (this.stickyTransientFailureMode) {
+				this.calculateAndReportNewState();
+				return;
+			}
 			this.stickyTransientFailureMode = true;
 			for (const { subchannel } of this.children) subchannel.startConnecting();
 			this.calculateAndReportNewState();
 		}
 		removeCurrentPick() {
 			if (this.currentPick !== null) {
-				const currentPick = this.currentPick;
+				this.currentPick.removeConnectivityStateListener(this.subchannelStateListener);
+				this.channelControlHelper.removeChannelzChild(this.currentPick.getChannelzRef());
+				this.currentPick.removeHealthStateWatcher(this.pickedSubchannelHealthListener);
+				this.currentPick.unref();
 				this.currentPick = null;
-				currentPick.unref();
-				currentPick.removeConnectivityStateListener(this.subchannelStateListener);
-				this.channelControlHelper.removeChannelzChild(currentPick.getChannelzRef());
 			}
 		}
 		onSubchannelStateUpdate(subchannel, previousState, newState, errorMessage) {
@@ -20274,7 +23019,6 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 				if (newState !== connectivity_state_1.ConnectivityState.READY) {
 					this.removeCurrentPick();
 					this.calculateAndReportNewState();
-					this.requestReresolution();
 				}
 				return;
 			}
@@ -20292,7 +23036,6 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 		}
 		startNextSubchannelConnecting(startIndex) {
 			clearTimeout(this.connectionDelayTimeout);
-			if (this.triedAllSubchannels) return;
 			for (const [index, child] of this.children.entries()) if (index >= startIndex) {
 				const subchannelState = child.subchannel.getConnectivityState();
 				if (subchannelState === connectivity_state_1.ConnectivityState.IDLE || subchannelState === connectivity_state_1.ConnectivityState.CONNECTING) {
@@ -20300,7 +23043,6 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 					return;
 				}
 			}
-			this.triedAllSubchannels = true;
 			this.maybeEnterStickyTransientFailureMode();
 		}
 		/**
@@ -20318,72 +23060,90 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 					(_a = this.children[subchannelIndex]) === null || _a === void 0 || _a.subchannel.startConnecting();
 				});
 			}
-			this.connectionDelayTimeout = (_b = (_a = setTimeout(() => {
+			this.connectionDelayTimeout = setTimeout(() => {
 				this.startNextSubchannelConnecting(subchannelIndex + 1);
-			}, CONNECTION_DELAY_INTERVAL_MS)).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
+			}, CONNECTION_DELAY_INTERVAL_MS);
+			(_b = (_a = this.connectionDelayTimeout).unref) === null || _b === void 0 || _b.call(_a);
 		}
+		/**
+		* Declare that the specified subchannel should be used to make requests.
+		* This functions the same independent of whether subchannel is a member of
+		* this.children and whether it is equal to this.currentPick.
+		* Prerequisite: subchannel.getConnectivityState() === READY.
+		* @param subchannel
+		*/
 		pickSubchannel(subchannel) {
-			if (this.currentPick && subchannel.realSubchannelEquals(this.currentPick)) return;
 			trace("Pick subchannel with address " + subchannel.getAddress());
 			this.stickyTransientFailureMode = false;
-			if (this.currentPick !== null) {
-				this.currentPick.unref();
-				this.channelControlHelper.removeChannelzChild(this.currentPick.getChannelzRef());
-				this.currentPick.removeConnectivityStateListener(this.subchannelStateListener);
-			}
-			this.currentPick = subchannel;
 			subchannel.ref();
 			this.channelControlHelper.addChannelzChild(subchannel.getChannelzRef());
+			this.removeCurrentPick();
 			this.resetSubchannelList();
+			subchannel.addConnectivityStateListener(this.subchannelStateListener);
+			subchannel.addHealthStateWatcher(this.pickedSubchannelHealthListener);
+			this.currentPick = subchannel;
 			clearTimeout(this.connectionDelayTimeout);
 			this.calculateAndReportNewState();
 		}
-		updateState(newState, picker) {
+		updateState(newState, picker, errorMessage) {
 			trace(connectivity_state_1.ConnectivityState[this.currentState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
 			this.currentState = newState;
-			this.channelControlHelper.updateState(newState, picker);
+			this.channelControlHelper.updateState(newState, picker, errorMessage);
 		}
 		resetSubchannelList() {
 			for (const child of this.children) {
-				if (!(this.currentPick && child.subchannel.realSubchannelEquals(this.currentPick))) child.subchannel.removeConnectivityStateListener(this.subchannelStateListener);
+				child.subchannel.removeConnectivityStateListener(this.subchannelStateListener);
 				child.subchannel.unref();
 				this.channelControlHelper.removeChannelzChild(child.subchannel.getChannelzRef());
 			}
 			this.currentSubchannelIndex = 0;
 			this.children = [];
-			this.triedAllSubchannels = false;
-			this.requestedResolutionSinceLastUpdate = false;
 		}
-		connectToAddressList(addressList) {
+		connectToAddressList(addressList, options) {
+			trace("connectToAddressList([" + addressList.map((address) => (0, subchannel_address_1.subchannelAddressToString)(address)) + "])");
 			const newChildrenList = addressList.map((address) => ({
-				subchannel: this.channelControlHelper.createSubchannel(address, {}),
+				subchannel: this.channelControlHelper.createSubchannel(address, options),
 				hasReportedTransientFailure: false
 			}));
+			for (const { subchannel } of newChildrenList) if (subchannel.getConnectivityState() === connectivity_state_1.ConnectivityState.READY) {
+				this.pickSubchannel(subchannel);
+				return;
+			}
 			for (const { subchannel } of newChildrenList) {
 				subchannel.ref();
 				this.channelControlHelper.addChannelzChild(subchannel.getChannelzRef());
 			}
 			this.resetSubchannelList();
 			this.children = newChildrenList;
-			for (const { subchannel } of this.children) {
-				subchannel.addConnectivityStateListener(this.subchannelStateListener);
-				if (subchannel.getConnectivityState() === connectivity_state_1.ConnectivityState.READY) {
-					this.pickSubchannel(subchannel);
-					return;
-				}
-			}
+			for (const { subchannel } of this.children) subchannel.addConnectivityStateListener(this.subchannelStateListener);
 			for (const child of this.children) if (child.subchannel.getConnectivityState() === connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) child.hasReportedTransientFailure = true;
 			this.startNextSubchannelConnecting(0);
 			this.calculateAndReportNewState();
 		}
-		updateAddressList(addressList, lbConfig) {
-			if (!(lbConfig instanceof PickFirstLoadBalancingConfig)) return;
-			if (lbConfig.getShuffleAddressList()) addressList = shuffled(addressList);
+		updateAddressList(maybeEndpointList, lbConfig, options, resolutionNote) {
+			if (!(lbConfig instanceof PickFirstLoadBalancingConfig)) return false;
+			if (!maybeEndpointList.ok) {
+				if (this.children.length === 0 && this.currentPick === null) this.channelControlHelper.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker(maybeEndpointList.error), maybeEndpointList.error.details);
+				return true;
+			}
+			let endpointList = maybeEndpointList.value;
+			this.reportHealthStatus = options[REPORT_HEALTH_STATUS_OPTION_NAME];
+			if (lbConfig.getShuffleAddressList()) endpointList = shuffled(endpointList);
+			const rawAddressList = [].concat(...endpointList.map((endpoint) => endpoint.addresses));
+			trace("updateAddressList([" + rawAddressList.map((address) => (0, subchannel_address_1.subchannelAddressToString)(address)) + "])");
+			const addressList = interleaveAddressFamilies(rawAddressList);
 			this.latestAddressList = addressList;
-			this.connectToAddressList(addressList);
+			this.latestOptions = options;
+			this.connectToAddressList(addressList, options);
+			this.latestResolutionNote = resolutionNote;
+			if (rawAddressList.length > 0) return true;
+			else {
+				this.lastError = "No addresses resolved";
+				return false;
+			}
 		}
 		exitIdle() {
-			if (this.currentState === connectivity_state_1.ConnectivityState.IDLE && this.latestAddressList) this.connectToAddressList(this.latestAddressList);
+			if (this.currentState === connectivity_state_1.ConnectivityState.IDLE && this.latestAddressList) this.connectToAddressList(this.latestAddressList, this.latestOptions);
 		}
 		resetBackoff() {}
 		destroy() {
@@ -20395,9 +23155,507 @@ var require_load_balancer_pick_first = /* @__PURE__ */ __commonJSMin(((exports) 
 		}
 	};
 	exports.PickFirstLoadBalancer = PickFirstLoadBalancer;
+	var LEAF_CONFIG = new PickFirstLoadBalancingConfig(false);
+	/**
+	* This class handles the leaf load balancing operations for a single endpoint.
+	* It is a thin wrapper around a PickFirstLoadBalancer with a different API
+	* that more closely reflects how it will be used as a leaf balancer.
+	*/
+	var LeafLoadBalancer = class {
+		constructor(endpoint, channelControlHelper, options, resolutionNote) {
+			this.endpoint = endpoint;
+			this.options = options;
+			this.resolutionNote = resolutionNote;
+			this.latestState = connectivity_state_1.ConnectivityState.IDLE;
+			const childChannelControlHelper = (0, load_balancer_1.createChildChannelControlHelper)(channelControlHelper, { updateState: (connectivityState, picker, errorMessage) => {
+				this.latestState = connectivityState;
+				this.latestPicker = picker;
+				channelControlHelper.updateState(connectivityState, picker, errorMessage);
+			} });
+			this.pickFirstBalancer = new PickFirstLoadBalancer(childChannelControlHelper);
+			this.latestPicker = new picker_1.QueuePicker(this.pickFirstBalancer);
+		}
+		startConnecting() {
+			this.pickFirstBalancer.updateAddressList((0, call_interface_1.statusOrFromValue)([this.endpoint]), LEAF_CONFIG, Object.assign(Object.assign({}, this.options), { [REPORT_HEALTH_STATUS_OPTION_NAME]: true }), this.resolutionNote);
+		}
+		/**
+		* Update the endpoint associated with this LeafLoadBalancer to a new
+		* endpoint. Does not trigger connection establishment if a connection
+		* attempt is not already in progress.
+		* @param newEndpoint
+		*/
+		updateEndpoint(newEndpoint, newOptions) {
+			this.options = newOptions;
+			this.endpoint = newEndpoint;
+			if (this.latestState !== connectivity_state_1.ConnectivityState.IDLE) this.startConnecting();
+		}
+		getConnectivityState() {
+			return this.latestState;
+		}
+		getPicker() {
+			return this.latestPicker;
+		}
+		getEndpoint() {
+			return this.endpoint;
+		}
+		exitIdle() {
+			this.pickFirstBalancer.exitIdle();
+		}
+		destroy() {
+			this.pickFirstBalancer.destroy();
+		}
+	};
+	exports.LeafLoadBalancer = LeafLoadBalancer;
 	function setup() {
 		(0, load_balancer_1.registerLoadBalancerType)(TYPE_NAME, PickFirstLoadBalancer, PickFirstLoadBalancingConfig);
 		(0, load_balancer_1.registerDefaultLoadBalancerType)(TYPE_NAME);
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/certificate-provider.js
+var require_certificate_provider = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.FileWatcherCertificateProvider = void 0;
+	var fs = (/* @__PURE__ */ __require())("fs");
+	var logging = require_logging();
+	var constants_1 = require_constants();
+	var util_1 = (/* @__PURE__ */ __require())("util");
+	var TRACER_NAME = "certificate_provider";
+	function trace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	var readFilePromise = (0, util_1.promisify)(fs.readFile);
+	var FileWatcherCertificateProvider = class {
+		constructor(config) {
+			this.config = config;
+			this.refreshTimer = null;
+			this.fileResultPromise = null;
+			this.latestCaUpdate = void 0;
+			this.caListeners = /* @__PURE__ */ new Set();
+			this.latestIdentityUpdate = void 0;
+			this.identityListeners = /* @__PURE__ */ new Set();
+			this.lastUpdateTime = null;
+			if (config.certificateFile === void 0 !== (config.privateKeyFile === void 0)) throw new Error("certificateFile and privateKeyFile must be set or unset together");
+			if (config.certificateFile === void 0 && config.caCertificateFile === void 0) throw new Error("At least one of certificateFile and caCertificateFile must be set");
+			trace("File watcher constructed with config " + JSON.stringify(config));
+		}
+		updateCertificates() {
+			if (this.fileResultPromise) return;
+			this.fileResultPromise = Promise.allSettled([
+				this.config.certificateFile ? readFilePromise(this.config.certificateFile) : Promise.reject(),
+				this.config.privateKeyFile ? readFilePromise(this.config.privateKeyFile) : Promise.reject(),
+				this.config.caCertificateFile ? readFilePromise(this.config.caCertificateFile) : Promise.reject()
+			]);
+			this.fileResultPromise.then(([certificateResult, privateKeyResult, caCertificateResult]) => {
+				if (!this.refreshTimer) return;
+				trace("File watcher read certificates certificate " + certificateResult.status + ", privateKey " + privateKeyResult.status + ", CA certificate " + caCertificateResult.status);
+				this.lastUpdateTime = /* @__PURE__ */ new Date();
+				this.fileResultPromise = null;
+				if (certificateResult.status === "fulfilled" && privateKeyResult.status === "fulfilled") this.latestIdentityUpdate = {
+					certificate: certificateResult.value,
+					privateKey: privateKeyResult.value
+				};
+				else this.latestIdentityUpdate = null;
+				if (caCertificateResult.status === "fulfilled") this.latestCaUpdate = { caCertificate: caCertificateResult.value };
+				else this.latestCaUpdate = null;
+				for (const listener of this.identityListeners) listener(this.latestIdentityUpdate);
+				for (const listener of this.caListeners) listener(this.latestCaUpdate);
+			});
+			trace("File watcher initiated certificate update");
+		}
+		maybeStartWatchingFiles() {
+			if (!this.refreshTimer) {
+				const timeSinceLastUpdate = this.lastUpdateTime ? (/* @__PURE__ */ new Date()).getTime() - this.lastUpdateTime.getTime() : 1e400;
+				if (timeSinceLastUpdate > this.config.refreshIntervalMs) this.updateCertificates();
+				if (timeSinceLastUpdate > this.config.refreshIntervalMs * 2) {
+					this.latestCaUpdate = void 0;
+					this.latestIdentityUpdate = void 0;
+				}
+				this.refreshTimer = setInterval(() => this.updateCertificates(), this.config.refreshIntervalMs);
+				trace("File watcher started watching");
+			}
+		}
+		maybeStopWatchingFiles() {
+			if (this.caListeners.size === 0 && this.identityListeners.size === 0) {
+				this.fileResultPromise = null;
+				if (this.refreshTimer) {
+					clearInterval(this.refreshTimer);
+					this.refreshTimer = null;
+				}
+			}
+		}
+		addCaCertificateListener(listener) {
+			this.caListeners.add(listener);
+			this.maybeStartWatchingFiles();
+			if (this.latestCaUpdate !== void 0) process.nextTick(listener, this.latestCaUpdate);
+		}
+		removeCaCertificateListener(listener) {
+			this.caListeners.delete(listener);
+			this.maybeStopWatchingFiles();
+		}
+		addIdentityCertificateListener(listener) {
+			this.identityListeners.add(listener);
+			this.maybeStartWatchingFiles();
+			if (this.latestIdentityUpdate !== void 0) process.nextTick(listener, this.latestIdentityUpdate);
+		}
+		removeIdentityCertificateListener(listener) {
+			this.identityListeners.delete(listener);
+			this.maybeStopWatchingFiles();
+		}
+	};
+	exports.FileWatcherCertificateProvider = FileWatcherCertificateProvider;
+}));
+// node_modules/@grpc/grpc-js/build/src/experimental.js
+var require_experimental = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX = exports.createCertificateProviderChannelCredentials = exports.FileWatcherCertificateProvider = exports.createCertificateProviderServerCredentials = exports.createServerCredentialsWithInterceptors = exports.BaseSubchannelWrapper = exports.registerAdminService = exports.FilterStackFactory = exports.BaseFilter = exports.statusOrFromError = exports.statusOrFromValue = exports.PickResultType = exports.QueuePicker = exports.UnavailablePicker = exports.ChildLoadBalancerHandler = exports.EndpointMap = exports.endpointHasAddress = exports.endpointToString = exports.subchannelAddressToString = exports.LeafLoadBalancer = exports.isLoadBalancerNameRegistered = exports.parseLoadBalancingConfig = exports.selectLbConfigFromList = exports.registerLoadBalancerType = exports.createChildChannelControlHelper = exports.BackoffTimeout = exports.parseDuration = exports.durationToMs = exports.splitHostPort = exports.uriToString = exports.CHANNEL_ARGS_CONFIG_SELECTOR_KEY = exports.createResolver = exports.registerResolver = exports.log = exports.trace = void 0;
+	var logging_1 = require_logging();
+	Object.defineProperty(exports, "trace", {
+		enumerable: true,
+		get: function() {
+			return logging_1.trace;
+		}
+	});
+	Object.defineProperty(exports, "log", {
+		enumerable: true,
+		get: function() {
+			return logging_1.log;
+		}
+	});
+	var resolver_1 = require_resolver();
+	Object.defineProperty(exports, "registerResolver", {
+		enumerable: true,
+		get: function() {
+			return resolver_1.registerResolver;
+		}
+	});
+	Object.defineProperty(exports, "createResolver", {
+		enumerable: true,
+		get: function() {
+			return resolver_1.createResolver;
+		}
+	});
+	Object.defineProperty(exports, "CHANNEL_ARGS_CONFIG_SELECTOR_KEY", {
+		enumerable: true,
+		get: function() {
+			return resolver_1.CHANNEL_ARGS_CONFIG_SELECTOR_KEY;
+		}
+	});
+	var uri_parser_1 = require_uri_parser();
+	Object.defineProperty(exports, "uriToString", {
+		enumerable: true,
+		get: function() {
+			return uri_parser_1.uriToString;
+		}
+	});
+	Object.defineProperty(exports, "splitHostPort", {
+		enumerable: true,
+		get: function() {
+			return uri_parser_1.splitHostPort;
+		}
+	});
+	var duration_1 = require_duration();
+	Object.defineProperty(exports, "durationToMs", {
+		enumerable: true,
+		get: function() {
+			return duration_1.durationToMs;
+		}
+	});
+	Object.defineProperty(exports, "parseDuration", {
+		enumerable: true,
+		get: function() {
+			return duration_1.parseDuration;
+		}
+	});
+	var backoff_timeout_1 = require_backoff_timeout();
+	Object.defineProperty(exports, "BackoffTimeout", {
+		enumerable: true,
+		get: function() {
+			return backoff_timeout_1.BackoffTimeout;
+		}
+	});
+	var load_balancer_1 = require_load_balancer();
+	Object.defineProperty(exports, "createChildChannelControlHelper", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_1.createChildChannelControlHelper;
+		}
+	});
+	Object.defineProperty(exports, "registerLoadBalancerType", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_1.registerLoadBalancerType;
+		}
+	});
+	Object.defineProperty(exports, "selectLbConfigFromList", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_1.selectLbConfigFromList;
+		}
+	});
+	Object.defineProperty(exports, "parseLoadBalancingConfig", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_1.parseLoadBalancingConfig;
+		}
+	});
+	Object.defineProperty(exports, "isLoadBalancerNameRegistered", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_1.isLoadBalancerNameRegistered;
+		}
+	});
+	var load_balancer_pick_first_1 = require_load_balancer_pick_first();
+	Object.defineProperty(exports, "LeafLoadBalancer", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_pick_first_1.LeafLoadBalancer;
+		}
+	});
+	var subchannel_address_1 = require_subchannel_address();
+	Object.defineProperty(exports, "subchannelAddressToString", {
+		enumerable: true,
+		get: function() {
+			return subchannel_address_1.subchannelAddressToString;
+		}
+	});
+	Object.defineProperty(exports, "endpointToString", {
+		enumerable: true,
+		get: function() {
+			return subchannel_address_1.endpointToString;
+		}
+	});
+	Object.defineProperty(exports, "endpointHasAddress", {
+		enumerable: true,
+		get: function() {
+			return subchannel_address_1.endpointHasAddress;
+		}
+	});
+	Object.defineProperty(exports, "EndpointMap", {
+		enumerable: true,
+		get: function() {
+			return subchannel_address_1.EndpointMap;
+		}
+	});
+	var load_balancer_child_handler_1 = require_load_balancer_child_handler();
+	Object.defineProperty(exports, "ChildLoadBalancerHandler", {
+		enumerable: true,
+		get: function() {
+			return load_balancer_child_handler_1.ChildLoadBalancerHandler;
+		}
+	});
+	var picker_1 = require_picker();
+	Object.defineProperty(exports, "UnavailablePicker", {
+		enumerable: true,
+		get: function() {
+			return picker_1.UnavailablePicker;
+		}
+	});
+	Object.defineProperty(exports, "QueuePicker", {
+		enumerable: true,
+		get: function() {
+			return picker_1.QueuePicker;
+		}
+	});
+	Object.defineProperty(exports, "PickResultType", {
+		enumerable: true,
+		get: function() {
+			return picker_1.PickResultType;
+		}
+	});
+	var call_interface_1 = require_call_interface();
+	Object.defineProperty(exports, "statusOrFromValue", {
+		enumerable: true,
+		get: function() {
+			return call_interface_1.statusOrFromValue;
+		}
+	});
+	Object.defineProperty(exports, "statusOrFromError", {
+		enumerable: true,
+		get: function() {
+			return call_interface_1.statusOrFromError;
+		}
+	});
+	var filter_1 = require_filter();
+	Object.defineProperty(exports, "BaseFilter", {
+		enumerable: true,
+		get: function() {
+			return filter_1.BaseFilter;
+		}
+	});
+	var filter_stack_1 = require_filter_stack();
+	Object.defineProperty(exports, "FilterStackFactory", {
+		enumerable: true,
+		get: function() {
+			return filter_stack_1.FilterStackFactory;
+		}
+	});
+	var admin_1 = require_admin();
+	Object.defineProperty(exports, "registerAdminService", {
+		enumerable: true,
+		get: function() {
+			return admin_1.registerAdminService;
+		}
+	});
+	var subchannel_interface_1 = require_subchannel_interface();
+	Object.defineProperty(exports, "BaseSubchannelWrapper", {
+		enumerable: true,
+		get: function() {
+			return subchannel_interface_1.BaseSubchannelWrapper;
+		}
+	});
+	var server_credentials_1 = require_server_credentials();
+	Object.defineProperty(exports, "createServerCredentialsWithInterceptors", {
+		enumerable: true,
+		get: function() {
+			return server_credentials_1.createServerCredentialsWithInterceptors;
+		}
+	});
+	Object.defineProperty(exports, "createCertificateProviderServerCredentials", {
+		enumerable: true,
+		get: function() {
+			return server_credentials_1.createCertificateProviderServerCredentials;
+		}
+	});
+	var certificate_provider_1 = require_certificate_provider();
+	Object.defineProperty(exports, "FileWatcherCertificateProvider", {
+		enumerable: true,
+		get: function() {
+			return certificate_provider_1.FileWatcherCertificateProvider;
+		}
+	});
+	var channel_credentials_1 = require_channel_credentials();
+	Object.defineProperty(exports, "createCertificateProviderChannelCredentials", {
+		enumerable: true,
+		get: function() {
+			return channel_credentials_1.createCertificateProviderChannelCredentials;
+		}
+	});
+	var internal_channel_1 = require_internal_channel();
+	Object.defineProperty(exports, "SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX", {
+		enumerable: true,
+		get: function() {
+			return internal_channel_1.SUBCHANNEL_ARGS_EXCLUDE_KEY_PREFIX;
+		}
+	});
+}));
+// node_modules/@grpc/grpc-js/build/src/resolver-uds.js
+var require_resolver_uds = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.setup = setup;
+	var resolver_1 = require_resolver();
+	var call_interface_1 = require_call_interface();
+	var UdsResolver = class {
+		constructor(target, listener, channelOptions) {
+			this.listener = listener;
+			this.hasReturnedResult = false;
+			this.endpoints = [];
+			let path;
+			if (target.authority === "") path = "/" + target.path;
+			else path = target.path;
+			this.endpoints = [{ addresses: [{ path }] }];
+		}
+		updateResolution() {
+			if (!this.hasReturnedResult) {
+				this.hasReturnedResult = true;
+				process.nextTick(this.listener, (0, call_interface_1.statusOrFromValue)(this.endpoints), {}, null, "");
+			}
+		}
+		destroy() {
+			this.hasReturnedResult = false;
+		}
+		static getDefaultAuthority(target) {
+			return "localhost";
+		}
+	};
+	function setup() {
+		(0, resolver_1.registerResolver)("unix", UdsResolver);
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/resolver-ip.js
+var require_resolver_ip = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.setup = setup;
+	var net_1 = (/* @__PURE__ */ __require())("net");
+	var call_interface_1 = require_call_interface();
+	var constants_1 = require_constants();
+	var metadata_1 = require_metadata();
+	var resolver_1 = require_resolver();
+	var subchannel_address_1 = require_subchannel_address();
+	var uri_parser_1 = require_uri_parser();
+	var logging = require_logging();
+	var TRACER_NAME = "ip_resolver";
+	function trace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	var IPV4_SCHEME = "ipv4";
+	var IPV6_SCHEME = "ipv6";
+	/**
+	* The default TCP port to connect to if not explicitly specified in the target.
+	*/
+	var DEFAULT_PORT = 443;
+	var IpResolver = class {
+		constructor(target, listener, channelOptions) {
+			var _a;
+			this.listener = listener;
+			this.endpoints = [];
+			this.error = null;
+			this.hasReturnedResult = false;
+			trace("Resolver constructed for target " + (0, uri_parser_1.uriToString)(target));
+			const addresses = [];
+			if (!(target.scheme === IPV4_SCHEME || target.scheme === IPV6_SCHEME)) {
+				this.error = {
+					code: constants_1.Status.UNAVAILABLE,
+					details: `Unrecognized scheme ${target.scheme} in IP resolver`,
+					metadata: new metadata_1.Metadata()
+				};
+				return;
+			}
+			const pathList = target.path.split(",");
+			for (const path of pathList) {
+				const hostPort = (0, uri_parser_1.splitHostPort)(path);
+				if (hostPort === null) {
+					this.error = {
+						code: constants_1.Status.UNAVAILABLE,
+						details: `Failed to parse ${target.scheme} address ${path}`,
+						metadata: new metadata_1.Metadata()
+					};
+					return;
+				}
+				if (target.scheme === IPV4_SCHEME && !(0, net_1.isIPv4)(hostPort.host) || target.scheme === IPV6_SCHEME && !(0, net_1.isIPv6)(hostPort.host)) {
+					this.error = {
+						code: constants_1.Status.UNAVAILABLE,
+						details: `Failed to parse ${target.scheme} address ${path}`,
+						metadata: new metadata_1.Metadata()
+					};
+					return;
+				}
+				addresses.push({
+					host: hostPort.host,
+					port: (_a = hostPort.port) !== null && _a !== void 0 ? _a : DEFAULT_PORT
+				});
+			}
+			this.endpoints = addresses.map((address) => ({ addresses: [address] }));
+			trace("Parsed " + target.scheme + " address list " + addresses.map(subchannel_address_1.subchannelAddressToString));
+		}
+		updateResolution() {
+			if (!this.hasReturnedResult) {
+				this.hasReturnedResult = true;
+				process.nextTick(() => {
+					if (this.error) this.listener((0, call_interface_1.statusOrFromError)(this.error), {}, null, "");
+					else this.listener((0, call_interface_1.statusOrFromValue)(this.endpoints), {}, null, "");
+				});
+			}
+		}
+		destroy() {
+			this.hasReturnedResult = false;
+		}
+		static getDefaultAuthority(target) {
+			return target.path.split(",")[0];
+		}
+	};
+	function setup() {
+		(0, resolver_1.registerResolver)(IPV4_SCHEME, IpResolver);
+		(0, resolver_1.registerResolver)(IPV6_SCHEME, IpResolver);
 	}
 }));
 // node_modules/@grpc/grpc-js/build/src/load-balancer-round-robin.js
@@ -20408,9 +23666,10 @@ var require_load_balancer_round_robin = /* @__PURE__ */ __commonJSMin(((exports)
 	var load_balancer_1 = require_load_balancer();
 	var connectivity_state_1 = require_connectivity_state();
 	var picker_1 = require_picker();
-	var subchannel_address_1 = require_subchannel_address();
 	var logging = require_logging();
 	var constants_1 = require_constants();
+	var subchannel_address_1 = require_subchannel_address();
+	var load_balancer_pick_first_1 = require_load_balancer_pick_first();
 	var TRACER_NAME = "round_robin";
 	function trace(text) {
 		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
@@ -20429,93 +23688,98 @@ var require_load_balancer_round_robin = /* @__PURE__ */ __commonJSMin(((exports)
 		}
 	};
 	var RoundRobinPicker = class {
-		constructor(subchannelList, nextIndex = 0) {
-			this.subchannelList = subchannelList;
+		constructor(children, nextIndex = 0) {
+			this.children = children;
 			this.nextIndex = nextIndex;
 		}
 		pick(pickArgs) {
-			const pickedSubchannel = this.subchannelList[this.nextIndex];
-			this.nextIndex = (this.nextIndex + 1) % this.subchannelList.length;
-			return {
-				pickResultType: picker_1.PickResultType.COMPLETE,
-				subchannel: pickedSubchannel,
-				status: null,
-				onCallStarted: null,
-				onCallEnded: null
-			};
+			const childPicker = this.children[this.nextIndex].picker;
+			this.nextIndex = (this.nextIndex + 1) % this.children.length;
+			return childPicker.pick(pickArgs);
 		}
 		/**
 		* Check what the next subchannel returned would be. Used by the load
 		* balancer implementation to preserve this part of the picker state if
 		* possible when a subchannel connects or disconnects.
 		*/
-		peekNextSubchannel() {
-			return this.subchannelList[this.nextIndex];
+		peekNextEndpoint() {
+			return this.children[this.nextIndex].endpoint;
 		}
 	};
+	function rotateArray(list, startIndex) {
+		return [...list.slice(startIndex), ...list.slice(0, startIndex)];
+	}
 	var RoundRobinLoadBalancer = class {
 		constructor(channelControlHelper) {
 			this.channelControlHelper = channelControlHelper;
-			this.subchannels = [];
+			this.children = [];
 			this.currentState = connectivity_state_1.ConnectivityState.IDLE;
 			this.currentReadyPicker = null;
+			this.updatesPaused = false;
 			this.lastError = null;
-			this.subchannelStateListener = (subchannel, previousState, newState, keepaliveTime, errorMessage) => {
+			this.childChannelControlHelper = (0, load_balancer_1.createChildChannelControlHelper)(channelControlHelper, { updateState: (connectivityState, picker, errorMessage) => {
+				if (this.currentState === connectivity_state_1.ConnectivityState.READY && connectivityState !== connectivity_state_1.ConnectivityState.READY) this.channelControlHelper.requestReresolution();
+				if (errorMessage) this.lastError = errorMessage;
 				this.calculateAndUpdateState();
-				if (newState === connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE || newState === connectivity_state_1.ConnectivityState.IDLE) {
-					if (errorMessage) this.lastError = errorMessage;
-					this.channelControlHelper.requestReresolution();
-					subchannel.startConnecting();
-				}
-			};
+			} });
 		}
-		countSubchannelsWithState(state) {
-			return this.subchannels.filter((subchannel) => subchannel.getConnectivityState() === state).length;
+		countChildrenWithState(state) {
+			return this.children.filter((child) => child.getConnectivityState() === state).length;
 		}
 		calculateAndUpdateState() {
-			if (this.countSubchannelsWithState(connectivity_state_1.ConnectivityState.READY) > 0) {
-				const readySubchannels = this.subchannels.filter((subchannel) => subchannel.getConnectivityState() === connectivity_state_1.ConnectivityState.READY);
+			if (this.updatesPaused) return;
+			if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.READY) > 0) {
+				const readyChildren = this.children.filter((child) => child.getConnectivityState() === connectivity_state_1.ConnectivityState.READY);
 				let index = 0;
 				if (this.currentReadyPicker !== null) {
-					index = readySubchannels.indexOf(this.currentReadyPicker.peekNextSubchannel());
+					const nextPickedEndpoint = this.currentReadyPicker.peekNextEndpoint();
+					index = readyChildren.findIndex((child) => (0, subchannel_address_1.endpointEqual)(child.getEndpoint(), nextPickedEndpoint));
 					if (index < 0) index = 0;
 				}
-				this.updateState(connectivity_state_1.ConnectivityState.READY, new RoundRobinPicker(readySubchannels, index));
-			} else if (this.countSubchannelsWithState(connectivity_state_1.ConnectivityState.CONNECTING) > 0) this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this));
-			else if (this.countSubchannelsWithState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) > 0) this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: `No connection established. Last error: ${this.lastError}` }));
-			else this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this));
+				this.updateState(connectivity_state_1.ConnectivityState.READY, new RoundRobinPicker(readyChildren.map((child) => ({
+					endpoint: child.getEndpoint(),
+					picker: child.getPicker()
+				})), index), null);
+			} else if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.CONNECTING) > 0) this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this), null);
+			else if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) > 0) {
+				const errorMessage = `round_robin: No connection established. Last error: ${this.lastError}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+			} else this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this), null);
+			for (const child of this.children) if (child.getConnectivityState() === connectivity_state_1.ConnectivityState.IDLE) child.exitIdle();
 		}
-		updateState(newState, picker) {
+		updateState(newState, picker, errorMessage) {
 			trace(connectivity_state_1.ConnectivityState[this.currentState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
 			if (newState === connectivity_state_1.ConnectivityState.READY) this.currentReadyPicker = picker;
 			else this.currentReadyPicker = null;
 			this.currentState = newState;
-			this.channelControlHelper.updateState(newState, picker);
+			this.channelControlHelper.updateState(newState, picker, errorMessage);
 		}
 		resetSubchannelList() {
-			for (const subchannel of this.subchannels) {
-				subchannel.removeConnectivityStateListener(this.subchannelStateListener);
-				subchannel.unref();
-				this.channelControlHelper.removeChannelzChild(subchannel.getChannelzRef());
-			}
-			this.subchannels = [];
+			for (const child of this.children) child.destroy();
+			this.children = [];
 		}
-		updateAddressList(addressList, lbConfig) {
+		updateAddressList(maybeEndpointList, lbConfig, options, resolutionNote) {
+			if (!(lbConfig instanceof RoundRobinLoadBalancingConfig)) return false;
+			if (!maybeEndpointList.ok) {
+				if (this.children.length === 0) this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker(maybeEndpointList.error), maybeEndpointList.error.details);
+				return true;
+			}
+			const startIndex = Math.random() * maybeEndpointList.value.length | 0;
+			const endpointList = rotateArray(maybeEndpointList.value, startIndex);
 			this.resetSubchannelList();
-			trace("Connect to address list " + addressList.map((address) => (0, subchannel_address_1.subchannelAddressToString)(address)));
-			this.subchannels = addressList.map((address) => this.channelControlHelper.createSubchannel(address, {}));
-			for (const subchannel of this.subchannels) {
-				subchannel.ref();
-				subchannel.addConnectivityStateListener(this.subchannelStateListener);
-				this.channelControlHelper.addChannelzChild(subchannel.getChannelzRef());
-				const subchannelState = subchannel.getConnectivityState();
-				if (subchannelState === connectivity_state_1.ConnectivityState.IDLE || subchannelState === connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) subchannel.startConnecting();
+			if (endpointList.length === 0) {
+				const errorMessage = `No addresses resolved. Resolution note: ${resolutionNote}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
 			}
+			trace("Connect to endpoint list " + endpointList.map(subchannel_address_1.endpointToString));
+			this.updatesPaused = true;
+			this.children = endpointList.map((endpoint) => new load_balancer_pick_first_1.LeafLoadBalancer(endpoint, this.childChannelControlHelper, options, resolutionNote));
+			for (const child of this.children) child.startConnecting();
+			this.updatesPaused = false;
 			this.calculateAndUpdateState();
+			return true;
 		}
-		exitIdle() {
-			for (const subchannel of this.subchannels) subchannel.startConnecting();
-		}
+		exitIdle() {}
 		resetBackoff() {}
 		destroy() {
 			this.resetSubchannelList();
@@ -20529,10 +23793,795 @@ var require_load_balancer_round_robin = /* @__PURE__ */ __commonJSMin(((exports)
 		(0, load_balancer_1.registerLoadBalancerType)(TYPE_NAME, RoundRobinLoadBalancer, RoundRobinLoadBalancingConfig);
 	}
 }));
+// node_modules/@grpc/grpc-js/build/src/load-balancer-outlier-detection.js
+var require_load_balancer_outlier_detection = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var _a;
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.OutlierDetectionLoadBalancer = exports.OutlierDetectionLoadBalancingConfig = void 0;
+	exports.setup = setup;
+	var connectivity_state_1 = require_connectivity_state();
+	var constants_1 = require_constants();
+	var duration_1 = require_duration();
+	var experimental_1 = require_experimental();
+	var load_balancer_1 = require_load_balancer();
+	var load_balancer_child_handler_1 = require_load_balancer_child_handler();
+	var picker_1 = require_picker();
+	var subchannel_address_1 = require_subchannel_address();
+	var subchannel_interface_1 = require_subchannel_interface();
+	var logging = require_logging();
+	var TRACER_NAME = "outlier_detection";
+	function trace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	var TYPE_NAME = "outlier_detection";
+	var OUTLIER_DETECTION_ENABLED = ((_a = process.env.GRPC_EXPERIMENTAL_ENABLE_OUTLIER_DETECTION) !== null && _a !== void 0 ? _a : "true") === "true";
+	var defaultSuccessRateEjectionConfig = {
+		stdev_factor: 1900,
+		enforcement_percentage: 100,
+		minimum_hosts: 5,
+		request_volume: 100
+	};
+	var defaultFailurePercentageEjectionConfig = {
+		threshold: 85,
+		enforcement_percentage: 100,
+		minimum_hosts: 5,
+		request_volume: 50
+	};
+	function validateFieldType(obj, fieldName, expectedType, objectName) {
+		if (fieldName in obj && obj[fieldName] !== void 0 && typeof obj[fieldName] !== expectedType) {
+			const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
+			throw new Error(`outlier detection config ${fullFieldName} parse error: expected ${expectedType}, got ${typeof obj[fieldName]}`);
+		}
+	}
+	function validatePositiveDuration(obj, fieldName, objectName) {
+		const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
+		if (fieldName in obj && obj[fieldName] !== void 0) {
+			if (!(0, duration_1.isDuration)(obj[fieldName])) throw new Error(`outlier detection config ${fullFieldName} parse error: expected Duration, got ${typeof obj[fieldName]}`);
+			if (!(obj[fieldName].seconds >= 0 && obj[fieldName].seconds <= 315576e6 && obj[fieldName].nanos >= 0 && obj[fieldName].nanos <= 999999999)) throw new Error(`outlier detection config ${fullFieldName} parse error: values out of range for non-negative Duaration`);
+		}
+	}
+	function validatePercentage(obj, fieldName, objectName) {
+		const fullFieldName = objectName ? `${objectName}.${fieldName}` : fieldName;
+		validateFieldType(obj, fieldName, "number", objectName);
+		if (fieldName in obj && obj[fieldName] !== void 0 && !(obj[fieldName] >= 0 && obj[fieldName] <= 100)) throw new Error(`outlier detection config ${fullFieldName} parse error: value out of range for percentage (0-100)`);
+	}
+	var OutlierDetectionLoadBalancingConfig = class OutlierDetectionLoadBalancingConfig {
+		constructor(intervalMs, baseEjectionTimeMs, maxEjectionTimeMs, maxEjectionPercent, successRateEjection, failurePercentageEjection, childPolicy) {
+			this.childPolicy = childPolicy;
+			if (childPolicy.getLoadBalancerName() === "pick_first") throw new Error("outlier_detection LB policy cannot have a pick_first child policy");
+			this.intervalMs = intervalMs !== null && intervalMs !== void 0 ? intervalMs : 1e4;
+			this.baseEjectionTimeMs = baseEjectionTimeMs !== null && baseEjectionTimeMs !== void 0 ? baseEjectionTimeMs : 3e4;
+			this.maxEjectionTimeMs = maxEjectionTimeMs !== null && maxEjectionTimeMs !== void 0 ? maxEjectionTimeMs : 3e5;
+			this.maxEjectionPercent = maxEjectionPercent !== null && maxEjectionPercent !== void 0 ? maxEjectionPercent : 10;
+			this.successRateEjection = successRateEjection ? Object.assign(Object.assign({}, defaultSuccessRateEjectionConfig), successRateEjection) : null;
+			this.failurePercentageEjection = failurePercentageEjection ? Object.assign(Object.assign({}, defaultFailurePercentageEjectionConfig), failurePercentageEjection) : null;
+		}
+		getLoadBalancerName() {
+			return TYPE_NAME;
+		}
+		toJsonObject() {
+			var _a, _b;
+			return { outlier_detection: {
+				interval: (0, duration_1.msToDuration)(this.intervalMs),
+				base_ejection_time: (0, duration_1.msToDuration)(this.baseEjectionTimeMs),
+				max_ejection_time: (0, duration_1.msToDuration)(this.maxEjectionTimeMs),
+				max_ejection_percent: this.maxEjectionPercent,
+				success_rate_ejection: (_a = this.successRateEjection) !== null && _a !== void 0 ? _a : void 0,
+				failure_percentage_ejection: (_b = this.failurePercentageEjection) !== null && _b !== void 0 ? _b : void 0,
+				child_policy: [this.childPolicy.toJsonObject()]
+			} };
+		}
+		getIntervalMs() {
+			return this.intervalMs;
+		}
+		getBaseEjectionTimeMs() {
+			return this.baseEjectionTimeMs;
+		}
+		getMaxEjectionTimeMs() {
+			return this.maxEjectionTimeMs;
+		}
+		getMaxEjectionPercent() {
+			return this.maxEjectionPercent;
+		}
+		getSuccessRateEjectionConfig() {
+			return this.successRateEjection;
+		}
+		getFailurePercentageEjectionConfig() {
+			return this.failurePercentageEjection;
+		}
+		getChildPolicy() {
+			return this.childPolicy;
+		}
+		static createFromJson(obj) {
+			var _a;
+			validatePositiveDuration(obj, "interval");
+			validatePositiveDuration(obj, "base_ejection_time");
+			validatePositiveDuration(obj, "max_ejection_time");
+			validatePercentage(obj, "max_ejection_percent");
+			if ("success_rate_ejection" in obj && obj.success_rate_ejection !== void 0) {
+				if (typeof obj.success_rate_ejection !== "object") throw new Error("outlier detection config success_rate_ejection must be an object");
+				validateFieldType(obj.success_rate_ejection, "stdev_factor", "number", "success_rate_ejection");
+				validatePercentage(obj.success_rate_ejection, "enforcement_percentage", "success_rate_ejection");
+				validateFieldType(obj.success_rate_ejection, "minimum_hosts", "number", "success_rate_ejection");
+				validateFieldType(obj.success_rate_ejection, "request_volume", "number", "success_rate_ejection");
+			}
+			if ("failure_percentage_ejection" in obj && obj.failure_percentage_ejection !== void 0) {
+				if (typeof obj.failure_percentage_ejection !== "object") throw new Error("outlier detection config failure_percentage_ejection must be an object");
+				validatePercentage(obj.failure_percentage_ejection, "threshold", "failure_percentage_ejection");
+				validatePercentage(obj.failure_percentage_ejection, "enforcement_percentage", "failure_percentage_ejection");
+				validateFieldType(obj.failure_percentage_ejection, "minimum_hosts", "number", "failure_percentage_ejection");
+				validateFieldType(obj.failure_percentage_ejection, "request_volume", "number", "failure_percentage_ejection");
+			}
+			if (!("child_policy" in obj) || !Array.isArray(obj.child_policy)) throw new Error("outlier detection config child_policy must be an array");
+			const childPolicy = (0, load_balancer_1.selectLbConfigFromList)(obj.child_policy);
+			if (!childPolicy) throw new Error("outlier detection config child_policy: no valid recognized policy found");
+			return new OutlierDetectionLoadBalancingConfig(obj.interval ? (0, duration_1.durationToMs)(obj.interval) : null, obj.base_ejection_time ? (0, duration_1.durationToMs)(obj.base_ejection_time) : null, obj.max_ejection_time ? (0, duration_1.durationToMs)(obj.max_ejection_time) : null, (_a = obj.max_ejection_percent) !== null && _a !== void 0 ? _a : null, obj.success_rate_ejection, obj.failure_percentage_ejection, childPolicy);
+		}
+	};
+	exports.OutlierDetectionLoadBalancingConfig = OutlierDetectionLoadBalancingConfig;
+	var OutlierDetectionSubchannelWrapper = class extends subchannel_interface_1.BaseSubchannelWrapper {
+		constructor(childSubchannel, mapEntry) {
+			super(childSubchannel);
+			this.mapEntry = mapEntry;
+			this.refCount = 0;
+		}
+		ref() {
+			this.child.ref();
+			this.refCount += 1;
+		}
+		unref() {
+			this.child.unref();
+			this.refCount -= 1;
+			if (this.refCount <= 0) {
+				if (this.mapEntry) {
+					const index = this.mapEntry.subchannelWrappers.indexOf(this);
+					if (index >= 0) this.mapEntry.subchannelWrappers.splice(index, 1);
+				}
+			}
+		}
+		eject() {
+			this.setHealthy(false);
+		}
+		uneject() {
+			this.setHealthy(true);
+		}
+		getMapEntry() {
+			return this.mapEntry;
+		}
+		getWrappedSubchannel() {
+			return this.child;
+		}
+	};
+	function createEmptyBucket() {
+		return {
+			success: 0,
+			failure: 0
+		};
+	}
+	var CallCounter = class {
+		constructor() {
+			this.activeBucket = createEmptyBucket();
+			this.inactiveBucket = createEmptyBucket();
+		}
+		addSuccess() {
+			this.activeBucket.success += 1;
+		}
+		addFailure() {
+			this.activeBucket.failure += 1;
+		}
+		switchBuckets() {
+			this.inactiveBucket = this.activeBucket;
+			this.activeBucket = createEmptyBucket();
+		}
+		getLastSuccesses() {
+			return this.inactiveBucket.success;
+		}
+		getLastFailures() {
+			return this.inactiveBucket.failure;
+		}
+	};
+	var OutlierDetectionPicker = class {
+		constructor(wrappedPicker, countCalls) {
+			this.wrappedPicker = wrappedPicker;
+			this.countCalls = countCalls;
+		}
+		pick(pickArgs) {
+			const wrappedPick = this.wrappedPicker.pick(pickArgs);
+			if (wrappedPick.pickResultType === picker_1.PickResultType.COMPLETE) {
+				const subchannelWrapper = wrappedPick.subchannel;
+				const mapEntry = subchannelWrapper.getMapEntry();
+				if (mapEntry) {
+					let onCallEnded = wrappedPick.onCallEnded;
+					if (this.countCalls) onCallEnded = (statusCode, details, metadata) => {
+						var _a;
+						if (statusCode === constants_1.Status.OK) mapEntry.counter.addSuccess();
+						else mapEntry.counter.addFailure();
+						(_a = wrappedPick.onCallEnded) === null || _a === void 0 || _a.call(wrappedPick, statusCode, details, metadata);
+					};
+					return Object.assign(Object.assign({}, wrappedPick), {
+						subchannel: subchannelWrapper.getWrappedSubchannel(),
+						onCallEnded
+					});
+				} else return Object.assign(Object.assign({}, wrappedPick), { subchannel: subchannelWrapper.getWrappedSubchannel() });
+			} else return wrappedPick;
+		}
+	};
+	var OutlierDetectionLoadBalancer = class {
+		constructor(channelControlHelper) {
+			this.entryMap = new subchannel_address_1.EndpointMap();
+			this.latestConfig = null;
+			this.timerStartTime = null;
+			this.childBalancer = new load_balancer_child_handler_1.ChildLoadBalancerHandler((0, experimental_1.createChildChannelControlHelper)(channelControlHelper, {
+				createSubchannel: (subchannelAddress, subchannelArgs) => {
+					const originalSubchannel = channelControlHelper.createSubchannel(subchannelAddress, subchannelArgs);
+					const mapEntry = this.entryMap.getForSubchannelAddress(subchannelAddress);
+					const subchannelWrapper = new OutlierDetectionSubchannelWrapper(originalSubchannel, mapEntry);
+					if ((mapEntry === null || mapEntry === void 0 ? void 0 : mapEntry.currentEjectionTimestamp) !== null) subchannelWrapper.eject();
+					mapEntry === null || mapEntry === void 0 || mapEntry.subchannelWrappers.push(subchannelWrapper);
+					return subchannelWrapper;
+				},
+				updateState: (connectivityState, picker, errorMessage) => {
+					if (connectivityState === connectivity_state_1.ConnectivityState.READY) channelControlHelper.updateState(connectivityState, new OutlierDetectionPicker(picker, this.isCountingEnabled()), errorMessage);
+					else channelControlHelper.updateState(connectivityState, picker, errorMessage);
+				}
+			}));
+			this.ejectionTimer = setInterval(() => {}, 0);
+			clearInterval(this.ejectionTimer);
+		}
+		isCountingEnabled() {
+			return this.latestConfig !== null && (this.latestConfig.getSuccessRateEjectionConfig() !== null || this.latestConfig.getFailurePercentageEjectionConfig() !== null);
+		}
+		getCurrentEjectionPercent() {
+			let ejectionCount = 0;
+			for (const mapEntry of this.entryMap.values()) if (mapEntry.currentEjectionTimestamp !== null) ejectionCount += 1;
+			return ejectionCount * 100 / this.entryMap.size;
+		}
+		runSuccessRateCheck(ejectionTimestamp) {
+			if (!this.latestConfig) return;
+			const successRateConfig = this.latestConfig.getSuccessRateEjectionConfig();
+			if (!successRateConfig) return;
+			trace("Running success rate check");
+			const targetRequestVolume = successRateConfig.request_volume;
+			let addresesWithTargetVolume = 0;
+			const successRates = [];
+			for (const [endpoint, mapEntry] of this.entryMap.entries()) {
+				const successes = mapEntry.counter.getLastSuccesses();
+				const failures = mapEntry.counter.getLastFailures();
+				trace("Stats for " + (0, subchannel_address_1.endpointToString)(endpoint) + ": successes=" + successes + " failures=" + failures + " targetRequestVolume=" + targetRequestVolume);
+				if (successes + failures >= targetRequestVolume) {
+					addresesWithTargetVolume += 1;
+					successRates.push(successes / (successes + failures));
+				}
+			}
+			trace("Found " + addresesWithTargetVolume + " success rate candidates; currentEjectionPercent=" + this.getCurrentEjectionPercent() + " successRates=[" + successRates + "]");
+			if (addresesWithTargetVolume < successRateConfig.minimum_hosts) return;
+			const successRateMean = successRates.reduce((a, b) => a + b) / successRates.length;
+			let successRateDeviationSum = 0;
+			for (const rate of successRates) {
+				const deviation = rate - successRateMean;
+				successRateDeviationSum += deviation * deviation;
+			}
+			const successRateVariance = successRateDeviationSum / successRates.length;
+			const successRateStdev = Math.sqrt(successRateVariance);
+			const ejectionThreshold = successRateMean - successRateStdev * (successRateConfig.stdev_factor / 1e3);
+			trace("stdev=" + successRateStdev + " ejectionThreshold=" + ejectionThreshold);
+			for (const [address, mapEntry] of this.entryMap.entries()) {
+				if (this.getCurrentEjectionPercent() >= this.latestConfig.getMaxEjectionPercent()) break;
+				const successes = mapEntry.counter.getLastSuccesses();
+				const failures = mapEntry.counter.getLastFailures();
+				if (successes + failures < targetRequestVolume) continue;
+				const successRate = successes / (successes + failures);
+				trace("Checking candidate " + address + " successRate=" + successRate);
+				if (successRate < ejectionThreshold) {
+					const randomNumber = Math.random() * 100;
+					trace("Candidate " + address + " randomNumber=" + randomNumber + " enforcement_percentage=" + successRateConfig.enforcement_percentage);
+					if (randomNumber < successRateConfig.enforcement_percentage) {
+						trace("Ejecting candidate " + address);
+						this.eject(mapEntry, ejectionTimestamp);
+					}
+				}
+			}
+		}
+		runFailurePercentageCheck(ejectionTimestamp) {
+			if (!this.latestConfig) return;
+			const failurePercentageConfig = this.latestConfig.getFailurePercentageEjectionConfig();
+			if (!failurePercentageConfig) return;
+			trace("Running failure percentage check. threshold=" + failurePercentageConfig.threshold + " request volume threshold=" + failurePercentageConfig.request_volume);
+			let addressesWithTargetVolume = 0;
+			for (const mapEntry of this.entryMap.values()) if (mapEntry.counter.getLastSuccesses() + mapEntry.counter.getLastFailures() >= failurePercentageConfig.request_volume) addressesWithTargetVolume += 1;
+			if (addressesWithTargetVolume < failurePercentageConfig.minimum_hosts) return;
+			for (const [address, mapEntry] of this.entryMap.entries()) {
+				if (this.getCurrentEjectionPercent() >= this.latestConfig.getMaxEjectionPercent()) break;
+				const successes = mapEntry.counter.getLastSuccesses();
+				const failures = mapEntry.counter.getLastFailures();
+				trace("Candidate successes=" + successes + " failures=" + failures);
+				if (successes + failures < failurePercentageConfig.request_volume) continue;
+				if (failures * 100 / (failures + successes) > failurePercentageConfig.threshold) {
+					const randomNumber = Math.random() * 100;
+					trace("Candidate " + address + " randomNumber=" + randomNumber + " enforcement_percentage=" + failurePercentageConfig.enforcement_percentage);
+					if (randomNumber < failurePercentageConfig.enforcement_percentage) {
+						trace("Ejecting candidate " + address);
+						this.eject(mapEntry, ejectionTimestamp);
+					}
+				}
+			}
+		}
+		eject(mapEntry, ejectionTimestamp) {
+			mapEntry.currentEjectionTimestamp = /* @__PURE__ */ new Date();
+			mapEntry.ejectionTimeMultiplier += 1;
+			for (const subchannelWrapper of mapEntry.subchannelWrappers) subchannelWrapper.eject();
+		}
+		uneject(mapEntry) {
+			mapEntry.currentEjectionTimestamp = null;
+			for (const subchannelWrapper of mapEntry.subchannelWrappers) subchannelWrapper.uneject();
+		}
+		switchAllBuckets() {
+			for (const mapEntry of this.entryMap.values()) mapEntry.counter.switchBuckets();
+		}
+		startTimer(delayMs) {
+			var _a, _b;
+			this.ejectionTimer = setTimeout(() => this.runChecks(), delayMs);
+			(_b = (_a = this.ejectionTimer).unref) === null || _b === void 0 || _b.call(_a);
+		}
+		runChecks() {
+			const ejectionTimestamp = /* @__PURE__ */ new Date();
+			trace("Ejection timer running");
+			this.switchAllBuckets();
+			if (!this.latestConfig) return;
+			this.timerStartTime = ejectionTimestamp;
+			this.startTimer(this.latestConfig.getIntervalMs());
+			this.runSuccessRateCheck(ejectionTimestamp);
+			this.runFailurePercentageCheck(ejectionTimestamp);
+			for (const [address, mapEntry] of this.entryMap.entries()) if (mapEntry.currentEjectionTimestamp === null) {
+				if (mapEntry.ejectionTimeMultiplier > 0) mapEntry.ejectionTimeMultiplier -= 1;
+			} else {
+				const baseEjectionTimeMs = this.latestConfig.getBaseEjectionTimeMs();
+				const maxEjectionTimeMs = this.latestConfig.getMaxEjectionTimeMs();
+				const returnTime = new Date(mapEntry.currentEjectionTimestamp.getTime());
+				returnTime.setMilliseconds(returnTime.getMilliseconds() + Math.min(baseEjectionTimeMs * mapEntry.ejectionTimeMultiplier, Math.max(baseEjectionTimeMs, maxEjectionTimeMs)));
+				if (returnTime < /* @__PURE__ */ new Date()) {
+					trace("Unejecting " + address);
+					this.uneject(mapEntry);
+				}
+			}
+		}
+		updateAddressList(endpointList, lbConfig, options, resolutionNote) {
+			if (!(lbConfig instanceof OutlierDetectionLoadBalancingConfig)) return false;
+			trace("Received update with config: " + JSON.stringify(lbConfig.toJsonObject(), void 0, 2));
+			if (endpointList.ok) {
+				for (const endpoint of endpointList.value) if (!this.entryMap.has(endpoint)) {
+					trace("Adding map entry for " + (0, subchannel_address_1.endpointToString)(endpoint));
+					this.entryMap.set(endpoint, {
+						counter: new CallCounter(),
+						currentEjectionTimestamp: null,
+						ejectionTimeMultiplier: 0,
+						subchannelWrappers: []
+					});
+				}
+				this.entryMap.deleteMissing(endpointList.value);
+			}
+			const childPolicy = lbConfig.getChildPolicy();
+			this.childBalancer.updateAddressList(endpointList, childPolicy, options, resolutionNote);
+			if (lbConfig.getSuccessRateEjectionConfig() || lbConfig.getFailurePercentageEjectionConfig()) {
+				if (this.timerStartTime) {
+					trace("Previous timer existed. Replacing timer");
+					clearTimeout(this.ejectionTimer);
+					const remainingDelay = lbConfig.getIntervalMs() - ((/* @__PURE__ */ new Date()).getTime() - this.timerStartTime.getTime());
+					this.startTimer(remainingDelay);
+				} else {
+					trace("Starting new timer");
+					this.timerStartTime = /* @__PURE__ */ new Date();
+					this.startTimer(lbConfig.getIntervalMs());
+					this.switchAllBuckets();
+				}
+			} else {
+				trace("Counting disabled. Cancelling timer.");
+				this.timerStartTime = null;
+				clearTimeout(this.ejectionTimer);
+				for (const mapEntry of this.entryMap.values()) {
+					this.uneject(mapEntry);
+					mapEntry.ejectionTimeMultiplier = 0;
+				}
+			}
+			this.latestConfig = lbConfig;
+			return true;
+		}
+		exitIdle() {
+			this.childBalancer.exitIdle();
+		}
+		resetBackoff() {
+			this.childBalancer.resetBackoff();
+		}
+		destroy() {
+			clearTimeout(this.ejectionTimer);
+			this.childBalancer.destroy();
+		}
+		getTypeName() {
+			return TYPE_NAME;
+		}
+	};
+	exports.OutlierDetectionLoadBalancer = OutlierDetectionLoadBalancer;
+	function setup() {
+		if (OUTLIER_DETECTION_ENABLED) (0, experimental_1.registerLoadBalancerType)(TYPE_NAME, OutlierDetectionLoadBalancer, OutlierDetectionLoadBalancingConfig);
+	}
+}));
+// node_modules/@grpc/grpc-js/build/src/priority-queue.js
+var require_priority_queue = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.PriorityQueue = void 0;
+	var top = 0;
+	var parent = (i) => Math.floor(i / 2);
+	var left = (i) => i * 2 + 1;
+	var right = (i) => i * 2 + 2;
+	/**
+	* A generic priority queue implemented as an array-based binary heap.
+	* Adapted from https://stackoverflow.com/a/42919752/159388
+	*/
+	var PriorityQueue = class {
+		/**
+		*
+		* @param comparator Returns true if the first argument should precede the
+		*   second in the queue. Defaults to `(a, b) => a > b`
+		*/
+		constructor(comparator = (a, b) => a > b) {
+			this.comparator = comparator;
+			this.heap = [];
+		}
+		/**
+		* @returns The number of items currently in the queue
+		*/
+		size() {
+			return this.heap.length;
+		}
+		/**
+		* @returns True if there are no items in the queue, false otherwise
+		*/
+		isEmpty() {
+			return this.size() == 0;
+		}
+		/**
+		* Look at the front item that would be popped, without modifying the contents
+		* of the queue
+		* @returns The front item in the queue, or undefined if the queue is empty
+		*/
+		peek() {
+			return this.heap[top];
+		}
+		/**
+		* Add the items to the queue
+		* @param values The items to add
+		* @returns The new size of the queue after adding the items
+		*/
+		push(...values) {
+			values.forEach((value) => {
+				this.heap.push(value);
+				this.siftUp();
+			});
+			return this.size();
+		}
+		/**
+		* Remove the front item in the queue and return it
+		* @returns The front item in the queue, or undefined if the queue is empty
+		*/
+		pop() {
+			const poppedValue = this.peek();
+			const bottom = this.size() - 1;
+			if (bottom > top) this.swap(top, bottom);
+			this.heap.pop();
+			this.siftDown();
+			return poppedValue;
+		}
+		/**
+		* Simultaneously remove the front item in the queue and add the provided
+		* item.
+		* @param value The item to add
+		* @returns The front item in the queue, or undefined if the queue is empty
+		*/
+		replace(value) {
+			const replacedValue = this.peek();
+			this.heap[top] = value;
+			this.siftDown();
+			return replacedValue;
+		}
+		greater(i, j) {
+			return this.comparator(this.heap[i], this.heap[j]);
+		}
+		swap(i, j) {
+			[this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]];
+		}
+		siftUp() {
+			let node = this.size() - 1;
+			while (node > top && this.greater(node, parent(node))) {
+				this.swap(node, parent(node));
+				node = parent(node);
+			}
+		}
+		siftDown() {
+			let node = top;
+			while (left(node) < this.size() && this.greater(left(node), node) || right(node) < this.size() && this.greater(right(node), node)) {
+				let maxChild = right(node) < this.size() && this.greater(right(node), left(node)) ? right(node) : left(node);
+				this.swap(node, maxChild);
+				node = maxChild;
+			}
+		}
+	};
+	exports.PriorityQueue = PriorityQueue;
+}));
+// node_modules/@grpc/grpc-js/build/src/load-balancer-weighted-round-robin.js
+var require_load_balancer_weighted_round_robin = /* @__PURE__ */ __commonJSMin(((exports) => {
+	Object.defineProperty(exports, "__esModule", { value: true });
+	exports.WeightedRoundRobinLoadBalancingConfig = void 0;
+	exports.setup = setup;
+	var connectivity_state_1 = require_connectivity_state();
+	var constants_1 = require_constants();
+	var duration_1 = require_duration();
+	var load_balancer_1 = require_load_balancer();
+	var load_balancer_pick_first_1 = require_load_balancer_pick_first();
+	var logging = require_logging();
+	var orca_1 = require_orca();
+	var picker_1 = require_picker();
+	var priority_queue_1 = require_priority_queue();
+	var subchannel_address_1 = require_subchannel_address();
+	var TRACER_NAME = "weighted_round_robin";
+	function trace(text) {
+		logging.trace(constants_1.LogVerbosity.DEBUG, TRACER_NAME, text);
+	}
+	var TYPE_NAME = "weighted_round_robin";
+	var DEFAULT_OOB_REPORTING_PERIOD_MS = 1e4;
+	var DEFAULT_BLACKOUT_PERIOD_MS = 1e4;
+	var DEFAULT_WEIGHT_EXPIRATION_PERIOD_MS = 18e4;
+	var DEFAULT_WEIGHT_UPDATE_PERIOD_MS = 1e3;
+	var DEFAULT_ERROR_UTILIZATION_PENALTY = 1;
+	function validateFieldType(obj, fieldName, expectedType) {
+		if (fieldName in obj && obj[fieldName] !== void 0 && typeof obj[fieldName] !== expectedType) throw new Error(`weighted round robin config ${fieldName} parse error: expected ${expectedType}, got ${typeof obj[fieldName]}`);
+	}
+	function parseDurationField(obj, fieldName) {
+		if (fieldName in obj && obj[fieldName] !== void 0 && obj[fieldName] !== null) {
+			let durationObject;
+			if ((0, duration_1.isDuration)(obj[fieldName])) durationObject = obj[fieldName];
+			else if ((0, duration_1.isDurationMessage)(obj[fieldName])) durationObject = (0, duration_1.durationMessageToDuration)(obj[fieldName]);
+			else if (typeof obj[fieldName] === "string") {
+				const parsedDuration = (0, duration_1.parseDuration)(obj[fieldName]);
+				if (!parsedDuration) throw new Error(`weighted round robin config ${fieldName}: failed to parse duration string ${obj[fieldName]}`);
+				durationObject = parsedDuration;
+			} else throw new Error(`weighted round robin config ${fieldName}: expected duration, got ${typeof obj[fieldName]}`);
+			return (0, duration_1.durationToMs)(durationObject);
+		}
+		return null;
+	}
+	var WeightedRoundRobinLoadBalancingConfig = class WeightedRoundRobinLoadBalancingConfig {
+		constructor(enableOobLoadReport, oobLoadReportingPeriodMs, blackoutPeriodMs, weightExpirationPeriodMs, weightUpdatePeriodMs, errorUtilizationPenalty) {
+			this.enableOobLoadReport = enableOobLoadReport !== null && enableOobLoadReport !== void 0 ? enableOobLoadReport : false;
+			this.oobLoadReportingPeriodMs = oobLoadReportingPeriodMs !== null && oobLoadReportingPeriodMs !== void 0 ? oobLoadReportingPeriodMs : DEFAULT_OOB_REPORTING_PERIOD_MS;
+			this.blackoutPeriodMs = blackoutPeriodMs !== null && blackoutPeriodMs !== void 0 ? blackoutPeriodMs : DEFAULT_BLACKOUT_PERIOD_MS;
+			this.weightExpirationPeriodMs = weightExpirationPeriodMs !== null && weightExpirationPeriodMs !== void 0 ? weightExpirationPeriodMs : DEFAULT_WEIGHT_EXPIRATION_PERIOD_MS;
+			this.weightUpdatePeriodMs = Math.max(weightUpdatePeriodMs !== null && weightUpdatePeriodMs !== void 0 ? weightUpdatePeriodMs : DEFAULT_WEIGHT_UPDATE_PERIOD_MS, 100);
+			this.errorUtilizationPenalty = errorUtilizationPenalty !== null && errorUtilizationPenalty !== void 0 ? errorUtilizationPenalty : DEFAULT_ERROR_UTILIZATION_PENALTY;
+		}
+		getLoadBalancerName() {
+			return TYPE_NAME;
+		}
+		toJsonObject() {
+			return {
+				enable_oob_load_report: this.enableOobLoadReport,
+				oob_load_reporting_period: (0, duration_1.durationToString)((0, duration_1.msToDuration)(this.oobLoadReportingPeriodMs)),
+				blackout_period: (0, duration_1.durationToString)((0, duration_1.msToDuration)(this.blackoutPeriodMs)),
+				weight_expiration_period: (0, duration_1.durationToString)((0, duration_1.msToDuration)(this.weightExpirationPeriodMs)),
+				weight_update_period: (0, duration_1.durationToString)((0, duration_1.msToDuration)(this.weightUpdatePeriodMs)),
+				error_utilization_penalty: this.errorUtilizationPenalty
+			};
+		}
+		static createFromJson(obj) {
+			validateFieldType(obj, "enable_oob_load_report", "boolean");
+			validateFieldType(obj, "error_utilization_penalty", "number");
+			if (obj.error_utilization_penalty < 0) throw new Error("weighted round robin config error_utilization_penalty < 0");
+			return new WeightedRoundRobinLoadBalancingConfig(obj.enable_oob_load_report, parseDurationField(obj, "oob_load_reporting_period"), parseDurationField(obj, "blackout_period"), parseDurationField(obj, "weight_expiration_period"), parseDurationField(obj, "weight_update_period"), obj.error_utilization_penalty);
+		}
+		getEnableOobLoadReport() {
+			return this.enableOobLoadReport;
+		}
+		getOobLoadReportingPeriodMs() {
+			return this.oobLoadReportingPeriodMs;
+		}
+		getBlackoutPeriodMs() {
+			return this.blackoutPeriodMs;
+		}
+		getWeightExpirationPeriodMs() {
+			return this.weightExpirationPeriodMs;
+		}
+		getWeightUpdatePeriodMs() {
+			return this.weightUpdatePeriodMs;
+		}
+		getErrorUtilizationPenalty() {
+			return this.errorUtilizationPenalty;
+		}
+	};
+	exports.WeightedRoundRobinLoadBalancingConfig = WeightedRoundRobinLoadBalancingConfig;
+	var WeightedRoundRobinPicker = class {
+		constructor(children, metricsHandler) {
+			this.metricsHandler = metricsHandler;
+			this.queue = new priority_queue_1.PriorityQueue((a, b) => a.deadline < b.deadline);
+			const positiveWeight = children.filter((picker) => picker.weight > 0);
+			let averageWeight;
+			if (positiveWeight.length < 2) averageWeight = 1;
+			else {
+				let weightSum = 0;
+				for (const { weight } of positiveWeight) weightSum += weight;
+				averageWeight = weightSum / positiveWeight.length;
+			}
+			for (const child of children) {
+				const period = child.weight > 0 ? 1 / child.weight : averageWeight;
+				this.queue.push({
+					endpointName: child.endpointName,
+					picker: child.picker,
+					period,
+					deadline: Math.random() * period
+				});
+			}
+		}
+		pick(pickArgs) {
+			const entry = this.queue.pop();
+			this.queue.push(Object.assign(Object.assign({}, entry), { deadline: entry.deadline + entry.period }));
+			const childPick = entry.picker.pick(pickArgs);
+			if (childPick.pickResultType === picker_1.PickResultType.COMPLETE) {
+				if (this.metricsHandler) return Object.assign(Object.assign({}, childPick), { onCallEnded: (0, orca_1.createMetricsReader)((loadReport) => this.metricsHandler(loadReport, entry.endpointName), childPick.onCallEnded) });
+				else {
+					const subchannelWrapper = childPick.subchannel;
+					return Object.assign(Object.assign({}, childPick), { subchannel: subchannelWrapper.getWrappedSubchannel() });
+				}
+			} else return childPick;
+		}
+	};
+	var WeightedRoundRobinLoadBalancer = class {
+		constructor(channelControlHelper) {
+			this.channelControlHelper = channelControlHelper;
+			this.latestConfig = null;
+			this.children = /* @__PURE__ */ new Map();
+			this.currentState = connectivity_state_1.ConnectivityState.IDLE;
+			this.updatesPaused = false;
+			this.lastError = null;
+			this.weightUpdateTimer = null;
+		}
+		countChildrenWithState(state) {
+			let count = 0;
+			for (const entry of this.children.values()) if (entry.child.getConnectivityState() === state) count += 1;
+			return count;
+		}
+		updateWeight(entry, loadReport) {
+			var _a, _b;
+			const qps = loadReport.rps_fractional;
+			let utilization = loadReport.application_utilization;
+			if (utilization > 0 && qps > 0) utilization += loadReport.eps / qps * ((_b = (_a = this.latestConfig) === null || _a === void 0 ? void 0 : _a.getErrorUtilizationPenalty()) !== null && _b !== void 0 ? _b : 0);
+			const newWeight = utilization === 0 ? 0 : qps / utilization;
+			if (newWeight === 0) return;
+			const now = /* @__PURE__ */ new Date();
+			if (entry.nonEmptySince === null) entry.nonEmptySince = now;
+			entry.lastUpdated = now;
+			entry.weight = newWeight;
+		}
+		getWeight(entry) {
+			if (!this.latestConfig) return 0;
+			const now = (/* @__PURE__ */ new Date()).getTime();
+			if (now - entry.lastUpdated.getTime() >= this.latestConfig.getWeightExpirationPeriodMs()) {
+				entry.nonEmptySince = null;
+				return 0;
+			}
+			const blackoutPeriod = this.latestConfig.getBlackoutPeriodMs();
+			if (blackoutPeriod > 0 && (entry.nonEmptySince === null || now - entry.nonEmptySince.getTime() < blackoutPeriod)) return 0;
+			return entry.weight;
+		}
+		calculateAndUpdateState() {
+			if (this.updatesPaused || !this.latestConfig) return;
+			if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.READY) > 0) {
+				const weightedPickers = [];
+				for (const [endpoint, entry] of this.children) {
+					if (entry.child.getConnectivityState() !== connectivity_state_1.ConnectivityState.READY) continue;
+					weightedPickers.push({
+						endpointName: endpoint,
+						picker: entry.child.getPicker(),
+						weight: this.getWeight(entry)
+					});
+				}
+				trace("Created picker with weights: " + weightedPickers.map((entry) => entry.endpointName + ":" + entry.weight).join(","));
+				let metricsHandler;
+				if (!this.latestConfig.getEnableOobLoadReport()) metricsHandler = (loadReport, endpointName) => {
+					const childEntry = this.children.get(endpointName);
+					if (childEntry) this.updateWeight(childEntry, loadReport);
+				};
+				else metricsHandler = null;
+				this.updateState(connectivity_state_1.ConnectivityState.READY, new WeightedRoundRobinPicker(weightedPickers, metricsHandler), null);
+			} else if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.CONNECTING) > 0) this.updateState(connectivity_state_1.ConnectivityState.CONNECTING, new picker_1.QueuePicker(this), null);
+			else if (this.countChildrenWithState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE) > 0) {
+				const errorMessage = `weighted_round_robin: No connection established. Last error: ${this.lastError}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+			} else this.updateState(connectivity_state_1.ConnectivityState.IDLE, new picker_1.QueuePicker(this), null);
+			for (const { child } of this.children.values()) if (child.getConnectivityState() === connectivity_state_1.ConnectivityState.IDLE) child.exitIdle();
+		}
+		updateState(newState, picker, errorMessage) {
+			trace(connectivity_state_1.ConnectivityState[this.currentState] + " -> " + connectivity_state_1.ConnectivityState[newState]);
+			this.currentState = newState;
+			this.channelControlHelper.updateState(newState, picker, errorMessage);
+		}
+		updateAddressList(maybeEndpointList, lbConfig, options, resolutionNote) {
+			var _a, _b;
+			if (!(lbConfig instanceof WeightedRoundRobinLoadBalancingConfig)) return false;
+			if (!maybeEndpointList.ok) {
+				if (this.children.size === 0) this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker(maybeEndpointList.error), maybeEndpointList.error.details);
+				return true;
+			}
+			if (maybeEndpointList.value.length === 0) {
+				const errorMessage = `No addresses resolved. Resolution note: ${resolutionNote}`;
+				this.updateState(connectivity_state_1.ConnectivityState.TRANSIENT_FAILURE, new picker_1.UnavailablePicker({ details: errorMessage }), errorMessage);
+				return false;
+			}
+			trace("Connect to endpoint list " + maybeEndpointList.value.map(subchannel_address_1.endpointToString));
+			const now = /* @__PURE__ */ new Date();
+			const seenEndpointNames = /* @__PURE__ */ new Set();
+			this.updatesPaused = true;
+			this.latestConfig = lbConfig;
+			for (const endpoint of maybeEndpointList.value) {
+				const name = (0, subchannel_address_1.endpointToString)(endpoint);
+				seenEndpointNames.add(name);
+				let entry = this.children.get(name);
+				if (!entry) {
+					entry = {
+						child: new load_balancer_pick_first_1.LeafLoadBalancer(endpoint, (0, load_balancer_1.createChildChannelControlHelper)(this.channelControlHelper, {
+							updateState: (connectivityState, picker, errorMessage) => {
+								if (this.currentState === connectivity_state_1.ConnectivityState.READY && connectivityState !== connectivity_state_1.ConnectivityState.READY) this.channelControlHelper.requestReresolution();
+								if (connectivityState === connectivity_state_1.ConnectivityState.READY) entry.nonEmptySince = null;
+								if (errorMessage) this.lastError = errorMessage;
+								this.calculateAndUpdateState();
+							},
+							createSubchannel: (subchannelAddress, subchannelArgs) => {
+								const subchannel = this.channelControlHelper.createSubchannel(subchannelAddress, subchannelArgs);
+								if (entry === null || entry === void 0 ? void 0 : entry.oobMetricsListener) return new orca_1.OrcaOobMetricsSubchannelWrapper(subchannel, entry.oobMetricsListener, this.latestConfig.getOobLoadReportingPeriodMs());
+								else return subchannel;
+							}
+						}), options, resolutionNote),
+						lastUpdated: now,
+						nonEmptySince: null,
+						weight: 0,
+						oobMetricsListener: null
+					};
+					this.children.set(name, entry);
+				}
+				if (lbConfig.getEnableOobLoadReport()) entry.oobMetricsListener = (loadReport) => {
+					this.updateWeight(entry, loadReport);
+				};
+				else entry.oobMetricsListener = null;
+			}
+			for (const [endpointName, entry] of this.children) if (seenEndpointNames.has(endpointName)) entry.child.startConnecting();
+			else {
+				entry.child.destroy();
+				this.children.delete(endpointName);
+			}
+			this.updatesPaused = false;
+			this.calculateAndUpdateState();
+			if (this.weightUpdateTimer) clearInterval(this.weightUpdateTimer);
+			this.weightUpdateTimer = (_b = (_a = setInterval(() => {
+				if (this.currentState === connectivity_state_1.ConnectivityState.READY) this.calculateAndUpdateState();
+			}, lbConfig.getWeightUpdatePeriodMs())).unref) === null || _b === void 0 ? void 0 : _b.call(_a);
+			return true;
+		}
+		exitIdle() {}
+		resetBackoff() {}
+		destroy() {
+			for (const entry of this.children.values()) entry.child.destroy();
+			this.children.clear();
+			if (this.weightUpdateTimer) clearInterval(this.weightUpdateTimer);
+		}
+		getTypeName() {
+			return TYPE_NAME;
+		}
+	};
+	function setup() {
+		(0, load_balancer_1.registerLoadBalancerType)(TYPE_NAME, WeightedRoundRobinLoadBalancer, WeightedRoundRobinLoadBalancingConfig);
+	}
+}));
 // node_modules/@grpc/grpc-js/build/src/index.js
 var require_src = /* @__PURE__ */ __commonJSMin(((exports) => {
 	Object.defineProperty(exports, "__esModule", { value: true });
-	exports.experimental = exports.addAdminServicesToServer = exports.getChannelzHandlers = exports.getChannelzServiceDefinition = exports.InterceptorConfigurationError = exports.InterceptingCall = exports.RequesterBuilder = exports.ListenerBuilder = exports.StatusBuilder = exports.getClientChannel = exports.ServerCredentials = exports.Server = exports.setLogVerbosity = exports.setLogger = exports.load = exports.loadObject = exports.CallCredentials = exports.ChannelCredentials = exports.waitForClientReady = exports.closeClient = exports.Channel = exports.makeGenericClientConstructor = exports.makeClientConstructor = exports.loadPackageDefinition = exports.Client = exports.compressionAlgorithms = exports.propagate = exports.connectivityState = exports.status = exports.logVerbosity = exports.Metadata = exports.credentials = void 0;
+	exports.experimental = exports.ServerMetricRecorder = exports.ServerInterceptingCall = exports.ResponderBuilder = exports.ServerListenerBuilder = exports.addAdminServicesToServer = exports.getChannelzHandlers = exports.getChannelzServiceDefinition = exports.InterceptorConfigurationError = exports.InterceptingCall = exports.RequesterBuilder = exports.ListenerBuilder = exports.StatusBuilder = exports.getClientChannel = exports.ServerCredentials = exports.Server = exports.setLogVerbosity = exports.setLogger = exports.load = exports.loadObject = exports.CallCredentials = exports.ChannelCredentials = exports.waitForClientReady = exports.closeClient = exports.Channel = exports.makeGenericClientConstructor = exports.makeClientConstructor = exports.loadPackageDefinition = exports.Client = exports.compressionAlgorithms = exports.propagate = exports.connectivityState = exports.status = exports.logVerbosity = exports.Metadata = exports.credentials = void 0;
 	var call_credentials_1 = require_call_credentials();
 	Object.defineProperty(exports, "CallCredentials", {
 		enumerable: true,
@@ -20745,6 +24794,32 @@ var require_src = /* @__PURE__ */ __commonJSMin(((exports) => {
 			return admin_1.addAdminServicesToServer;
 		}
 	});
+	var server_interceptors_1 = require_server_interceptors();
+	Object.defineProperty(exports, "ServerListenerBuilder", {
+		enumerable: true,
+		get: function() {
+			return server_interceptors_1.ServerListenerBuilder;
+		}
+	});
+	Object.defineProperty(exports, "ResponderBuilder", {
+		enumerable: true,
+		get: function() {
+			return server_interceptors_1.ResponderBuilder;
+		}
+	});
+	Object.defineProperty(exports, "ServerInterceptingCall", {
+		enumerable: true,
+		get: function() {
+			return server_interceptors_1.ServerInterceptingCall;
+		}
+	});
+	var orca_1 = require_orca();
+	Object.defineProperty(exports, "ServerMetricRecorder", {
+		enumerable: true,
+		get: function() {
+			return orca_1.ServerMetricRecorder;
+		}
+	});
 	exports.experimental = require_experimental();
 	var resolver_dns = require_resolver_dns();
 	var resolver_uds = require_resolver_uds();
@@ -20752,6 +24827,7 @@ var require_src = /* @__PURE__ */ __commonJSMin(((exports) => {
 	var load_balancer_pick_first = require_load_balancer_pick_first();
 	var load_balancer_round_robin = require_load_balancer_round_robin();
 	var load_balancer_outlier_detection = require_load_balancer_outlier_detection();
+	var load_balancer_weighted_round_robin = require_load_balancer_weighted_round_robin();
 	var channelz = require_channelz();
 	(() => {
 		resolver_dns.setup();
@@ -20760,6 +24836,7 @@ var require_src = /* @__PURE__ */ __commonJSMin(((exports) => {
 		load_balancer_pick_first.setup();
 		load_balancer_round_robin.setup();
 		load_balancer_outlier_detection.setup();
+		load_balancer_weighted_round_robin.setup();
 		channelz.setup();
 	})();
 }));
@@ -27515,7 +31592,7 @@ var RE2JS = class RE2JS {
 		return this.flagsInput === other.flagsInput && this.patternInput === other.patternInput;
 	}
 };
-// node_modules/@firebase/firestore/dist/common-leYbMIxr.node.mjs
+// node_modules/@firebase/firestore/dist/common-CSCnbSE9.node.mjs
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -27533,7 +31610,7 @@ var RE2JS = class RE2JS {
 * limitations under the License.
 */
 /** The semver (www.semver.org) version of the SDK. */
-var SDK_VERSION = "13.3.0";
+var SDK_VERSION = "13.5.0";
 function setSDKVersion(version) {
 	SDK_VERSION = version;
 }
@@ -34881,7 +38958,10 @@ var FirebaseAppCheckTokenProvider = class {
 	start(asyncQueue, changeListener) {
 		hardAssert(this.tokenListener === void 0, 3512);
 		const onTokenChanged = (tokenResult) => {
-			if (tokenResult.error != null) logDebug("FirebaseAppCheckTokenProvider", `Error getting App Check token; using placeholder token instead. Error: ${tokenResult.error.message}`);
+			if (tokenResult.error != null) {
+				logDebug("FirebaseAppCheckTokenProvider", `Error getting App Check token; keeping existing streams until App Check provides a valid token. Error: ${tokenResult.error.message}`);
+				return Promise.resolve();
+			}
 			const tokenUpdated = tokenResult.token !== this.latestAppCheckToken;
 			this.latestAppCheckToken = tokenResult.token;
 			logDebug("FirebaseAppCheckTokenProvider", `Received ${tokenUpdated ? "new" : "existing"} token.`);
@@ -34912,7 +38992,7 @@ var FirebaseAppCheckTokenProvider = class {
 		return this.appCheck.getToken(forceRefresh).then((tokenResult) => {
 			if (tokenResult) {
 				hardAssert(typeof tokenResult.token === "string", 44558, { tokenResult });
-				this.latestAppCheckToken = tokenResult.token;
+				if (tokenResult.error == null) this.latestAppCheckToken = tokenResult.token;
 				return new AppCheckToken(tokenResult.token);
 			} else return null;
 		});
@@ -35170,7 +39250,7 @@ function nodePromise(action) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-var grpcVersion = "1.9.16";
+var grpcVersion = "1.14.7";
 var LOG_TAG$h = "GrpcConnection";
 var X_GOOG_API_CLIENT_VALUE = `gl-node/${process.versions.node} fire/${SDK_VERSION} grpc/${grpcVersion}`;
 function createMetadata(databasePath, authToken, appCheckToken, appId, apiKey, customHeaders) {
@@ -35196,6 +39276,7 @@ var GrpcConnection = class {
 	constructor(protos, databaseInfo) {
 		this.databaseInfo = databaseInfo;
 		this.cachedStub = null;
+		this.terminated = false;
 		this.firestore = protos["google"]["firestore"]["v1"];
 		this.databasePath = `projects/${databaseInfo.databaseId.projectId}/databases/${databaseInfo.databaseId.database}`;
 	}
@@ -35214,6 +39295,10 @@ var GrpcConnection = class {
 		return this.cachedStub;
 	}
 	invokeRPC(rpcName, path, request, authToken, appCheckToken) {
+		if (this.terminated) {
+			logDebug(LOG_TAG$h, `RPC '${rpcName}' not invoked because GrpcConnection is terminated.`);
+			return new Promise(() => {});
+		}
 		const streamId = generateUniqueDebugId();
 		const stub = this.ensureActiveStub();
 		const metadata = createMetadata(this.databasePath, authToken, appCheckToken, this.databaseInfo.appId, this.databaseInfo.apiKey, this.databaseInfo._customHeaders);
@@ -35224,6 +39309,10 @@ var GrpcConnection = class {
 		return nodePromise((callback) => {
 			logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} invoked with request:`, request);
 			return stub[rpcName](jsonRequest, metadata, (grpcError, value) => {
+				if (this.terminated) {
+					logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} ignoring callback after terminate.`);
+					return;
+				}
 				if (grpcError) {
 					logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} failed with error:`, grpcError);
 					callback(new FirestoreError(mapCodeFromRpcCode(grpcError.code), grpcError.message));
@@ -35235,6 +39324,10 @@ var GrpcConnection = class {
 		});
 	}
 	invokeStreamingRPC(rpcName, path, request, authToken, appCheckToken, expectedResponseCount) {
+		if (this.terminated) {
+			logDebug(LOG_TAG$h, `RPC '${rpcName}' (streaming) not invoked because GrpcConnection is terminated.`);
+			return new Promise(() => {});
+		}
 		const streamId = generateUniqueDebugId();
 		const results = [];
 		const responseDeferred = new Deferred();
@@ -35248,6 +39341,10 @@ var GrpcConnection = class {
 		const stream = stub[rpcName](jsonRequest, metadata);
 		let callbackFired = false;
 		stream.on("data", (response) => {
+			if (this.terminated) {
+				logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} ignoring data after terminate.`);
+				return;
+			}
 			logDebug(LOG_TAG$h, `RPC ${rpcName} ${streamId} received result:`, response);
 			results.push(response);
 			if (expectedResponseCount !== void 0 && results.length === expectedResponseCount) {
@@ -35256,6 +39353,10 @@ var GrpcConnection = class {
 			}
 		});
 		stream.on("end", () => {
+			if (this.terminated) {
+				logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} ignoring end after terminate.`);
+				return;
+			}
 			logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} completed.`);
 			if (!callbackFired) {
 				callbackFired = true;
@@ -35263,6 +39364,10 @@ var GrpcConnection = class {
 			}
 		});
 		stream.on("error", (grpcError) => {
+			if (this.terminated) {
+				logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} ignoring error after terminate:`, grpcError);
+				return;
+			}
 			logDebug(LOG_TAG$h, `RPC '${rpcName}' ${streamId} failed with error:`, grpcError);
 			const code = mapCodeFromRpcCode(grpcError.code);
 			responseDeferred.reject(new FirestoreError(code, grpcError.message));
@@ -35270,6 +39375,13 @@ var GrpcConnection = class {
 		return responseDeferred.promise;
 	}
 	openStream(rpcName, authToken, appCheckToken) {
+		if (this.terminated) {
+			logDebug(LOG_TAG$h, `RPC '${rpcName}' stream not opened because GrpcConnection is terminated.`);
+			return new StreamBridge({
+				sendFn: () => {},
+				closeFn: () => {}
+			});
+		}
 		const streamId = generateUniqueDebugId();
 		const stub = this.ensureActiveStub();
 		const metadata = createMetadata(this.databasePath, authToken, appCheckToken, this.databaseInfo.appId, this.databaseInfo.apiKey, this.databaseInfo._customHeaders);
@@ -35335,10 +39447,10 @@ var GrpcConnection = class {
 	* in leaked resources of the gRPC client.
 	*/
 	terminate() {
-		if (this.cachedStub) {
-			this.cachedStub.close();
-			this.cachedStub = void 0;
-		}
+		this.terminated = true;
+		const stub = this.cachedStub;
+		this.cachedStub = null;
+		stub?.close();
 	}
 };
 var options = { syntax: "proto3" };
@@ -42803,43 +46915,51 @@ var AggregateFunction = class AggregateFunction {
 		return new AliasedAggregate(this, name, "as");
 	}
 	/**
-	* @beta
-	*
-	* Evaluates this aggregate function over a specific window frame, rather than
-	* over the window frame defined by the enclosing
-	* {@link @firebase/firestore/pipelines#Pipeline.(addWindowFields:1)} stage.
-	*
-	* Window Functions SDK features are in preview until the backend feature launches. Look for launch announcement at: https://docs.cloud.google.com/firestore/docs/release-notes
+	* Evaluates this aggregate function over the given window frame. Can only be
+	* used when the enclosing
+	* {@link @firebase/firestore/pipelines#Pipeline.(addWindowFields:1)} stage
+	* does not specify a window frame.
 	*
 	* The backend only accepts a frame (`documents` or `range`) here, and
 	* rejects `partition` and `sort`, which must be specified on the enclosing
 	* `addWindowFields()` stage.
 	*
-	* - In a `documents` frame, bounds are document offsets relative to the
-	*   current document's position (`'current'` refers strictly to the current
-	*   document's position; tied documents are not included). For `preceding`,
-	*   a positive integer (e.g. `2`) includes up to that many documents before
-	*   the current document, and a negative integer (e.g. `-1`) indicates a
-	*   boundary following the current document, enabling frames that start after
-	*   the current document. For `following`, a positive integer (e.g. `2`)
-	*   includes up to that many documents after the current document, and a
-	*   negative integer (e.g. `-1`) indicates a boundary preceding the current
-	*   document, enabling frames that end before the current document (e.g.
-	*   excluding the current document).
-	* - In a `range` frame, bounds are value or time offsets relative to the
-	*   current document's sort value(s) (`'current'` is peer-inclusive and
-	*   includes all documents tied with the current document's sort value(s),
-	*   equivalent to an offset of `0`). For `preceding`, a positive offset
-	*   subtracts from the current document's sort value (looking into the past),
-	*   and a negative offset adds to the current document's sort value (shifting
-	*   the lower boundary past the current document). For `following`, a
-	*   positive offset adds to the current document's sort value (looking into
-	*   the future), and a negative offset subtracts from the current document's
-	*   sort value (shifting the upper boundary before the current document).
-	*   Range frames with numeric or time-unit offsets require a single numeric
-	*   or timestamp `sort` ordering on the enclosing stage, whereas range frames
-	*   bounded only by `'current'` and `'unbounded'` support multiple `sort`
-	*   orderings and non-numeric sort values.
+	* <ul>
+	*   <li>In a `documents` frame, bounds are document offsets relative to the
+	*     current document's position (`'current'` refers strictly to the current
+	*     document's position; tied documents are not included).
+	*     <p>For `preceding`, a positive integer (e.g. `2`) includes up to that
+	*     many documents before the current document, and a negative integer
+	*     (e.g. `-1`) indicates a boundary following the current document,
+	*     enabling frames that start after the current document.</p>
+	*     <p>For `following`, a positive integer (e.g. `2`) includes up to that
+	*     many documents after the current document, and a negative integer
+	*     (e.g. `-1`) indicates a boundary preceding the current document,
+	*     enabling frames that end before the current document (e.g. excluding
+	*     the current document).</p>
+	*   </li>
+	*   <li>In a `range` frame, bounds are value or time offsets relative to the
+	*     current document's sort value(s) (`'current'` is peer-inclusive and
+	*     includes all documents tied with the current document's sort value(s),
+	*     equivalent to an offset of `0`, but also allowed with multiple or
+	*     non-numeric sort keys).
+	*     <p>For `preceding`, a positive offset subtracts from the current
+	*     document's sort value (looking into the past), and a negative offset
+	*     adds to the current document's sort value (shifting the lower boundary
+	*     past the current document). For a descending sort, the direction is
+	*     reversed.</p>
+	*     <p>For `following`, a positive offset adds to the current document's
+	*     sort value (looking into the future), and a negative offset subtracts
+	*     from the current document's sort value (shifting the upper boundary
+	*     before the current document). For a descending sort, the direction is
+	*     reversed.</p>
+	*     <p>Range frames with numeric or time-unit offsets require a single
+	*     numeric or timestamp `sort` ordering on the enclosing stage (and
+	*     whole-number offsets when a `unit` is specified), whereas range frames
+	*     bounded only by `'current'` and `'unbounded'` support multiple `sort`
+	*     orderings and non-numeric sort values.</p>
+	*   </li>
+	* </ul>
 	*
 	* @example
 	* ```typescript
@@ -43369,8 +47489,6 @@ var WindowSpecInternal = class {
 			if (frame === void 0) continue;
 			if (isExpr(frame.preceding)) frame.preceding._readUserData(context);
 			if (isExpr(frame.following)) frame.following._readUserData(context);
-			const unit = frame.unit;
-			if (unit !== void 0 && isExpr(unit)) unit._readUserData(context);
 		}
 	}
 	/**
@@ -43382,7 +47500,7 @@ var WindowSpecInternal = class {
 		if (frame.preceding !== void 0) fields.preceding = this.frameBoundToProto(serializer, frame.preceding, "preceding");
 		if (frame.following !== void 0) fields.following = this.frameBoundToProto(serializer, frame.following, "following");
 		const unit = frame.unit;
-		if (unit !== void 0) fields.unit = isString$1(unit) ? toStringValue(unit) : unit._toProto(serializer);
+		if (unit !== void 0) fields.unit = toStringValue(unit);
 		return { mapValue: { fields } };
 	}
 	/**
@@ -43396,18 +47514,14 @@ var WindowSpecInternal = class {
 	}
 };
 /**
-* @beta
-*
 * A function that is evaluated over a window frame of documents, as part of an
 * {@link @firebase/firestore/pipelines#Pipeline.(addWindowFields:1)} stage.
-*
-* Window Functions SDK features are in preview until the backend feature launches. Look for launch announcement at: https://docs.cloud.google.com/firestore/docs/release-notes
 *
 * A `WindowFunction` is created either by one of the dedicated window function
 * factories (such as {@link @firebase/firestore/pipelines#rank}), or by calling
 * `over()` on an {@link @firebase/firestore/pipelines#AggregateFunction}.
 */
-var WindowFunction = class WindowFunction {
+var WindowFunction = class {
 	constructor(name, params = [], window, _methodName) {
 		this.name = name;
 		this.params = params;
@@ -43417,58 +47531,8 @@ var WindowFunction = class WindowFunction {
 		this._protoValueType = "ProtoValue";
 	}
 	/**
-	* @beta
-	*
-	* Evaluates this window function over a specific window frame, rather than
-	* over the window frame defined by the enclosing
-	* {@link @firebase/firestore/pipelines#Pipeline.(addWindowFields:1)} stage.
-	*
-	* Window Functions SDK features are in preview until the backend feature launches. Look for launch announcement at: https://docs.cloud.google.com/firestore/docs/release-notes
-	*
-	* The backend only accepts a frame (`documents` or `range`) here, and
-	* rejects `partition` and `sort`, which must be specified on the enclosing
-	* `addWindowFields()` stage.
-	*
-	* - In a `documents` frame, bounds are document offsets relative to the
-	*   current document's position (`'current'` refers strictly to the current
-	*   document's position; tied documents are not included). For `preceding`,
-	*   a positive integer (e.g. `2`) includes up to that many documents before
-	*   the current document, and a negative integer (e.g. `-1`) indicates a
-	*   boundary following the current document, enabling frames that start after
-	*   the current document. For `following`, a positive integer (e.g. `2`)
-	*   includes up to that many documents after the current document, and a
-	*   negative integer (e.g. `-1`) indicates a boundary preceding the current
-	*   document, enabling frames that end before the current document (e.g.
-	*   excluding the current document).
-	* - In a `range` frame, bounds are value or time offsets relative to the
-	*   current document's sort value(s) (`'current'` is peer-inclusive and
-	*   includes all documents tied with the current document's sort value(s),
-	*   equivalent to an offset of `0`). For `preceding`, a positive offset
-	*   subtracts from the current document's sort value (looking into the past),
-	*   and a negative offset adds to the current document's sort value (shifting
-	*   the lower boundary past the current document). For `following`, a
-	*   positive offset adds to the current document's sort value (looking into
-	*   the future), and a negative offset subtracts from the current document's
-	*   sort value (shifting the upper boundary before the current document).
-	*   Range frames with numeric or time-unit offsets require a single numeric
-	*   or timestamp `sort` ordering on the enclosing stage, whereas range frames
-	*   bounded only by `'current'` and `'unbounded'` support multiple `sort`
-	*   orderings and non-numeric sort values.
-	*
-	* @param frame - The `documents` or `range` window frame to evaluate this
-	*     function over.
-	* @returns A new {@link @firebase/firestore/pipelines#WindowFunction}.
-	*/
-	over(frame) {
-		return new WindowFunction(this.name, this.params, new WindowSpecInternal(frame), this._methodName ?? "over");
-	}
-	/**
-	* @beta
-	*
 	* Assigns an alias to this `WindowFunction`. The alias specifies the name that
 	* the computed value will have in the output document.
-	*
-	* Window Functions SDK features are in preview until the backend feature launches. Look for launch announcement at: https://docs.cloud.google.com/firestore/docs/release-notes
 	*
 	* @param name - The alias to assign to this `WindowFunction`.
 	* @returns A new {@link @firebase/firestore/pipelines#AliasedWindowFunction}.
@@ -43504,11 +47568,7 @@ var WindowFunction = class WindowFunction {
 	}
 };
 /**
-* @beta
-*
 * A {@link @firebase/firestore/pipelines#WindowFunction} with an alias.
-*
-* Window Functions SDK features are in preview until the backend feature launches. Look for launch announcement at: https://docs.cloud.google.com/firestore/docs/release-notes
 */
 var AliasedWindowFunction = class {
 	constructor(windowFunction, alias, _methodName) {
@@ -52071,7 +56131,7 @@ var ExpUserDataWriter = class extends AbstractUserDataWriter {
 */
 // node_modules/@firebase/firestore/dist/index.node.mjs
 var name$1 = "@firebase/firestore";
-var version = "4.20.0";
+var version = "4.21.0";
 /**
 * @license
 * Copyright 2020 Google LLC

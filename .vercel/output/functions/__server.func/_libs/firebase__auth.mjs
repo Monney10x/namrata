@@ -1,5 +1,5 @@
 import { C as getModularInstance, D as isCloudflareWorker, E as isCloudWorkstation, M as querystring, N as querystringDecode, O as isMobileCordova, T as isBrowserExtension, b as extractQuerystring, d as Logger, f as Component, g as base64Decode, h as FirebaseError, i as _registerComponent, j as pingServer, k as isReactNative, l as registerVersion, m as ErrorFactory, n as _getProvider, o as getApp, p as Deferred, r as _isFirebaseServerApp, t as SDK_VERSION, u as LogLevel, v as createSubscribe, w as getUA, x as getDefaultEmulatorHost, y as deepEqual } from "./@firebase/app+[...].mjs";
-// node_modules/@firebase/auth/dist/node-esm/totp-Cx8BEadN.js
+// node_modules/@firebase/auth/dist/node-esm/totp-CrqILR_b.js
 /**
 * @license
 * Copyright 2021 Google LLC
@@ -1068,7 +1068,11 @@ var UserImpl = class UserImpl {
 		_assert(accessToken, this.auth, "internal-error");
 		if (this.accessToken !== accessToken) {
 			this.accessToken = accessToken;
-			await this.auth._persistUserIfCurrent(this);
+			try {
+				await this.auth._persistUserIfCurrent(this);
+			} catch (e) {
+				_logWarn(`Failed to persist refreshed token: ${e}`);
+			}
 			this.auth._notifyListenersIfCurrent(this);
 		}
 		return accessToken;
@@ -1092,6 +1096,7 @@ var UserImpl = class UserImpl {
 		this.providerData = user.providerData.map((userInfo) => ({ ...userInfo }));
 		this.metadata._copy(user.metadata);
 		this.stsTokenManager._assign(user.stsTokenManager);
+		this.accessToken = this.stsTokenManager.accessToken;
 	}
 	_clone(auth) {
 		const newUser = new UserImpl({
@@ -1342,22 +1347,60 @@ function _persistenceKeyName(key, apiKey, appName) {
 	return `firebase:${key}:${apiKey}:${appName}`;
 }
 var PersistenceUserManager = class PersistenceUserManager {
-	constructor(persistence, auth, userKey) {
+	constructor(persistence, auth, userKey, initialUser = null) {
 		this.persistence = persistence;
 		this.auth = auth;
 		this.userKey = userKey;
 		const { config, name } = this.auth;
 		this.fullUserKey = _persistenceKeyName(this.userKey, config.apiKey, name);
 		this.fullPersistenceKey = _persistenceKeyName("persistence", config.apiKey, name);
-		this.boundEventHandler = auth._onStorageEvent.bind(auth);
+		this.initialUser = initialUser;
+		this.boundEventHandler = () => {
+			Promise.resolve(auth._onStorageEvent()).catch(() => {});
+		};
 		try {
 			this.persistence._addListener(this.fullUserKey, this.boundEventHandler);
 		} catch {}
 	}
+	clearInitialUser() {
+		this.initialUser = null;
+	}
+	_consumeInitialUser() {
+		const user = this.initialUser;
+		this.clearInitialUser();
+		return user;
+	}
 	setCurrentUser(user) {
+		this.clearInitialUser();
 		return this.persistence._set(this.fullUserKey, user.toJSON());
 	}
+	async setCurrentUserIfSameUid(user) {
+		this.clearInitialUser();
+		if (!this.persistence._setIf) {
+			await this.persistence._set(this.fullUserKey, user.toJSON());
+			return { persisted: true };
+		}
+		const result = await this.persistence._setIf(this.fullUserKey, user.toJSON(), (existing) => typeof existing === "object" && existing !== null && existing.uid === user.uid);
+		if (result.persisted) return { persisted: true };
+		const existingValue = result.existingValue ?? null;
+		if (!existingValue || typeof existingValue !== "object") return {
+			persisted: false,
+			storedUser: null
+		};
+		try {
+			return {
+				persisted: false,
+				storedUser: UserImpl._fromJSON(this.auth, existingValue)
+			};
+		} catch {
+			return {
+				persisted: false,
+				storedUser: null
+			};
+		}
+	}
 	async getCurrentUser() {
+		this.clearInitialUser();
 		const blob = await this.persistence._get(this.fullUserKey);
 		if (!blob) return null;
 		if (typeof blob === "string") {
@@ -1368,6 +1411,7 @@ var PersistenceUserManager = class PersistenceUserManager {
 		return UserImpl._fromJSON(this.auth, blob);
 	}
 	removeCurrentUser() {
+		this.clearInitialUser();
 		return this.persistence._remove(this.fullUserKey);
 	}
 	savePersistenceForRedirect() {
@@ -1375,12 +1419,14 @@ var PersistenceUserManager = class PersistenceUserManager {
 	}
 	async setPersistence(newPersistence) {
 		if (this.persistence === newPersistence) return;
+		this.clearInitialUser();
 		const currentUser = await this.getCurrentUser();
 		await this.removeCurrentUser();
 		this.persistence = newPersistence;
 		if (currentUser) return this.setCurrentUser(currentUser);
 	}
 	delete() {
+		this.clearInitialUser();
 		try {
 			this.persistence._removeListener(this.fullUserKey, this.boundEventHandler);
 		} catch {}
@@ -1399,24 +1445,32 @@ var PersistenceUserManager = class PersistenceUserManager {
 				unreadablePersistences.add(persistence);
 				continue;
 			}
+			if (!blob) continue;
 			try {
-				if (blob) {
-					let user;
-					if (typeof blob === "string") {
-						const response = await getAccountInfo(auth, { idToken: blob }).catch(() => void 0);
-						if (!response) break;
-						user = await UserImpl._fromGetAccountInfoResponse(auth, response, blob);
-					} else user = UserImpl._fromJSON(auth, blob);
-					foundUser = user;
-					foundPersistence = persistence;
-					break;
-				}
+				let user;
+				if (typeof blob === "string") {
+					const response = await getAccountInfo(auth, { idToken: blob }).catch(() => void 0);
+					if (!response) break;
+					user = await UserImpl._fromGetAccountInfoResponse(auth, response, blob);
+				} else user = UserImpl._fromJSON(auth, blob);
+				foundUser = user;
+				foundPersistence = persistence;
+				break;
 			} catch {}
 		}
+		const timedOutPersistences = /* @__PURE__ */ new Set();
 		const availablePersistences = (await Promise.all(persistenceHierarchy.map(async (persistence) => {
 			try {
+				if (persistence._probeAvailability) {
+					const { available, timedOut } = await persistence._probeAvailability();
+					if (available) return persistence;
+					if (timedOut) {
+						unreadablePersistences.add(persistence);
+						timedOutPersistences.add(persistence);
+					}
+					return;
+				}
 				if (await persistence._isAvailable()) return persistence;
-				if (persistence._lastProbeTimedOut) unreadablePersistences.add(persistence);
 			} catch {
 				return;
 			}
@@ -1427,16 +1481,19 @@ var PersistenceUserManager = class PersistenceUserManager {
 			if (foundPersistence !== selectedPersistence) userToMigrate = foundUser;
 			selectedPersistence = foundPersistence;
 		}
+		const initialUser = timedOutPersistences.has(selectedPersistence) ? foundUser : null;
 		const migrationHierarchy = availablePersistences.filter((p) => p._shouldAllowMigration);
-		if (!selectedPersistence._shouldAllowMigration || !migrationHierarchy.length) return new PersistenceUserManager(selectedPersistence, auth, userKey);
-		selectedPersistence = migrationHierarchy[0];
-		if (userToMigrate) await selectedPersistence._set(key, userToMigrate.toJSON());
+		if (!selectedPersistence._shouldAllowMigration || !migrationHierarchy.length && !timedOutPersistences.has(selectedPersistence)) return new PersistenceUserManager(selectedPersistence, auth, userKey, initialUser);
+		if (!timedOutPersistences.has(selectedPersistence)) {
+			selectedPersistence = migrationHierarchy[0];
+			if (userToMigrate) await selectedPersistence._set(key, userToMigrate.toJSON());
+		}
 		await Promise.all(persistenceHierarchy.map(async (persistence) => {
 			if (persistence !== selectedPersistence && !unreadablePersistences.has(persistence)) try {
 				await persistence._remove(key);
 			} catch {}
 		}));
-		return new PersistenceUserManager(selectedPersistence, auth, userKey);
+		return new PersistenceUserManager(selectedPersistence, auth, userKey, initialUser);
 	}
 };
 /**
@@ -1788,14 +1845,27 @@ var AuthImpl = class {
 	*/
 	async _onStorageEvent() {
 		if (this._deleted) return;
-		const user = await this.assertedPersistence.getCurrentUser();
-		if (!this.currentUser && !user) return;
-		if (this.currentUser && user && this.currentUser.uid === user.uid) {
-			this._currentUser._assign(user);
-			await this.currentUser.getIdToken();
-			return;
-		}
-		await this._updateCurrentUser(user, true);
+		let sameUserToSync = null;
+		await this.queue(async () => {
+			if (this._deleted) return;
+			const user = await this.assertedPersistence.getCurrentUser();
+			if (this._deleted) return;
+			if (!this.currentUser && !user) return;
+			if (this.currentUser && user && this.currentUser.uid === user.uid) {
+				const previousAccessToken = this._currentUser.stsTokenManager.accessToken;
+				this._currentUser._assign(user);
+				if (this._currentUser.stsTokenManager.accessToken && !this._currentUser.stsTokenManager.isExpired) {
+					if (previousAccessToken !== this._currentUser.stsTokenManager.accessToken) this.notifyAuthListeners();
+					return;
+				}
+				sameUserToSync = this._currentUser;
+				return;
+			}
+			if (user) _assert(this.tenantId === user.tenantId, this, "tenant-id-mismatch");
+			await this.directlySetCurrentUser(user, false, true);
+			this.notifyAuthListeners();
+		});
+		if (sameUserToSync && !this._deleted) await sameUserToSync.getIdToken();
 	}
 	async initializeCurrentUserFromIdToken(idToken) {
 		try {
@@ -1815,7 +1885,8 @@ var AuthImpl = class {
 			});
 			else return this.directlySetCurrentUser(null);
 		}
-		const previouslyStoredUser = await this.assertedPersistence.getCurrentUser();
+		const previouslyStoredUser = this.assertedPersistence._consumeInitialUser() ?? await this.assertedPersistence.getCurrentUser();
+		const initialUserJson = previouslyStoredUser ? JSON.stringify(previouslyStoredUser.toJSON()) : null;
 		let futureCurrentUser = previouslyStoredUser;
 		let needsTocheckMiddleware = false;
 		if (popupRedirectResolver && this.config.authDomain) {
@@ -1836,13 +1907,13 @@ var AuthImpl = class {
 				futureCurrentUser = previouslyStoredUser;
 				this._popupRedirectResolver._overrideRedirectResult(this, () => Promise.reject(e));
 			}
-			if (futureCurrentUser) return this.reloadAndSetCurrentUserOrClear(futureCurrentUser);
+			if (futureCurrentUser) return this.reloadAndSetCurrentUserOrClear(futureCurrentUser, futureCurrentUser === previouslyStoredUser ? initialUserJson : null);
 			else return this.directlySetCurrentUser(null);
 		}
 		_assert(this._popupRedirectResolver, this, "argument-error");
 		await this.getOrInitRedirectPersistenceManager();
-		if (this.redirectUser && this.redirectUser._redirectEventId === futureCurrentUser._redirectEventId) return this.directlySetCurrentUser(futureCurrentUser);
-		return this.reloadAndSetCurrentUserOrClear(futureCurrentUser);
+		if (this.redirectUser && this.redirectUser._redirectEventId === futureCurrentUser._redirectEventId) return this.directlySetCurrentUser(futureCurrentUser, false, futureCurrentUser === previouslyStoredUser);
+		return this.reloadAndSetCurrentUserOrClear(futureCurrentUser, futureCurrentUser === previouslyStoredUser ? initialUserJson : null);
 	}
 	async tryRedirectSignIn(redirectResolver) {
 		let result = null;
@@ -1853,13 +1924,17 @@ var AuthImpl = class {
 		}
 		return result;
 	}
-	async reloadAndSetCurrentUserOrClear(user) {
+	async reloadAndSetCurrentUserOrClear(user, persistedUserJson = null) {
 		try {
 			await _reloadWithoutSaving(user);
 		} catch (e) {
 			if (_isUserInvalidated(e)) return this.directlySetCurrentUser(null);
 		}
-		return this.directlySetCurrentUser(user);
+		const fromStorage = persistedUserJson !== null;
+		const unchanged = fromStorage && JSON.stringify(user.toJSON()) === persistedUserJson;
+		if (!fromStorage || unchanged) return this.directlySetCurrentUser(user, false, unchanged);
+		await this.directlySetCurrentUser(user, false, true);
+		return this.directlyPersistUserIfSameUid(user);
 	}
 	useDeviceLanguage() {
 		this.languageCode = _getUserLanguage();
@@ -1878,7 +1953,8 @@ var AuthImpl = class {
 		if (user) _assert(this.tenantId === user.tenantId, this, "tenant-id-mismatch");
 		if (!skipBeforeStateCallbacks) await this.beforeStateQueue.runMiddleware(user);
 		return this.queue(async () => {
-			await this.directlySetCurrentUser(user);
+			if (this._deleted) return;
+			await this.directlySetCurrentUser(user, true);
 			this.notifyAuthListeners();
 		});
 	}
@@ -1984,8 +2060,28 @@ var AuthImpl = class {
 		if (this.redirectUser?._redirectEventId === id) return this.redirectUser;
 		return null;
 	}
+	async directlyPersistUserIfSameUid(user) {
+		if (user !== this.currentUser || this._deleted) return;
+		if (!this.persistenceManager) return;
+		let result;
+		try {
+			result = await this.persistenceManager.setCurrentUserIfSameUid(user);
+		} catch (e) {
+			const originalMessage = e?.message || String(e);
+			const error = _errorWithCustomMessage(this, "internal-error", `An internal AuthError has occurred: ${originalMessage}`);
+			error.customData = { originalError: e };
+			throw error;
+		}
+		if (this._deleted || user !== this.currentUser) return;
+		if (!result.persisted) {
+			const stored = result.storedUser ?? null;
+			if (stored) _assert(this.tenantId === stored.tenantId, this, "tenant-id-mismatch");
+			await this.directlySetCurrentUser(stored, false, true);
+			this.notifyAuthListeners();
+		}
+	}
 	async _persistUserIfCurrent(user) {
-		if (user === this.currentUser) return this.queue(async () => this.directlySetCurrentUser(user));
+		if (user === this.currentUser) return this.queue(() => this.directlyPersistUserIfSameUid(user));
 	}
 	/** Notifies listeners only if the user is current */
 	_notifyListenersIfCurrent(user) {
@@ -2007,7 +2103,7 @@ var AuthImpl = class {
 		return this.currentUser;
 	}
 	notifyAuthListeners() {
-		if (!this._isInitialized) return;
+		if (!this._isInitialized || this._deleted) return;
 		this.idTokenSubscription.next(this.currentUser);
 		const currentUid = this.currentUser?.uid ?? null;
 		if (this.lastNotifiedUid !== currentUid) {
@@ -2049,11 +2145,14 @@ var AuthImpl = class {
 	* should only be called from within a queued callback. This is necessary
 	* because the queue shouldn't rely on another queued callback.
 	*/
-	async directlySetCurrentUser(user) {
-		if (this.currentUser && this.currentUser !== user) this._currentUser._stopProactiveRefresh();
-		if (user && this.isProactiveRefreshEnabled) user._startProactiveRefresh();
-		this.currentUser = user;
-		if (this.persistenceManager) try {
+	async directlySetCurrentUser(user, persistBeforeUpdatingState = false, skipPersistence = false) {
+		const updateInMemoryState = () => {
+			if (this.currentUser && this.currentUser !== user) this._currentUser._stopProactiveRefresh();
+			if (user && this.isProactiveRefreshEnabled && !this._deleted) user._startProactiveRefresh();
+			this.currentUser = user;
+		};
+		if (!persistBeforeUpdatingState || skipPersistence) updateInMemoryState();
+		if (this.persistenceManager && !skipPersistence) try {
 			if (user) await this.persistenceManager.setCurrentUser(user);
 			else await this.persistenceManager.removeCurrentUser();
 		} catch (e) {
@@ -2061,6 +2160,13 @@ var AuthImpl = class {
 			const error = _errorWithCustomMessage(this, "internal-error", `An internal AuthError has occurred: ${originalMessage}`);
 			error.customData = { originalError: e };
 			throw error;
+		}
+		if (persistBeforeUpdatingState && !skipPersistence) {
+			if (this._deleted) {
+				if (this.currentUser) this._currentUser._stopProactiveRefresh();
+				return;
+			}
+			updateInMemoryState();
 		}
 	}
 	queue(action) {
@@ -4361,7 +4467,7 @@ function finalizeEnrollTotpMfa(auth, request) {
 	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:finalize", _addTidIfNecessary(auth, request));
 }
 var name = "@firebase/auth";
-var version = "1.13.11";
+var version = "1.13.12";
 /**
 * @license
 * Copyright 2020 Google LLC

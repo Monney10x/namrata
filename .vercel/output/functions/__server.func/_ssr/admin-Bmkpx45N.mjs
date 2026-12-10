@@ -1,10 +1,10 @@
-import { o as __toESM } from "../_runtime.mjs";
-import { Ht as require_react, Vt as require_react_dom, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
+import { s as __toESM } from "../_runtime.mjs";
+import { Gt as require_react_dom, Kt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
 import { A as LayoutGrid, C as MessageCircle, D as LogOut, F as CreditCard, H as BookOpen, I as CloudSun, L as Clock, O as List, R as CircleHelp, T as Megaphone, U as Bell, V as Calendar, _ as Plus, h as Search, j as LayoutDashboard, l as Trash2, o as Users, p as Settings, q as Armchair, r as Wallet, s as UserRound, t as X, u as Sun, y as Moon, z as Check } from "../_libs/lucide-react.mjs";
 import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BGdOI_Sa.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-BGo95qHN.js
+// node_modules/.nitro/vite/services/ssr/assets/admin-Bmkpx45N.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_react_dom = require_react_dom();
 var import_jsx_runtime = require_jsx_runtime();
@@ -3420,7 +3420,7 @@ function shiftIconOf(shift) {
 }
 function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpdateRenewals, onAddMember }) {
 	const setShift = onShiftChange;
-	const [onlyAllFree, setOnlyAllFree] = (0, import_react.useState)(false);
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
 	const [viewMode, setViewMode] = (0, import_react.useState)("grid");
 	const [seatQuery, setSeatQuery] = (0, import_react.useState)("");
 	const [picked, setPicked] = (0, import_react.useState)(null);
@@ -3454,18 +3454,14 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 			Night: "1"
 		}
 	});
-	(0, import_react.useEffect)(() => {
-		if (shift !== "All" && onlyAllFree) setOnlyAllFree(false);
-	}, [shift, onlyAllFree]);
 	function showAllShifts() {
 		setShift("All");
-		setOnlyAllFree(false);
+		setStatusFilter("all");
 		setPicked(null);
 		setInspectShift(null);
 	}
-	function showOnlyAllFree() {
-		setShift("All");
-		setOnlyAllFree(true);
+	function applyStatusFilter(next) {
+		setStatusFilter((prev) => next !== "all" && prev === next ? "all" : next);
 		setPicked(null);
 		setInspectShift(null);
 		seatGridRef.current?.scrollIntoView({
@@ -3651,14 +3647,29 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 	const trimmedQuery = seatQuery.trim().toLowerCase();
 	const visibleRows = (0, import_react.useMemo)(() => {
 		return seatRows.filter((row) => {
-			if (onlyAllFree && !row.allVacant) return false;
+			if (statusFilter !== "all") {
+				if (shift === "All") {
+					if (statusFilter === "available" && !row.allVacant) return false;
+					if (statusFilter === "occupied" && !row.anyActive) return false;
+					if (statusFilter === "expired" && !row.heldOnly) return false;
+				} else {
+					const slot = row.slots.find((item) => item.shift === shift);
+					const isOccupied = Boolean(slot?.member) && !slot?.isHeld;
+					const isExpired = Boolean(slot?.member) && Boolean(slot?.isHeld);
+					const isAvailable = !slot?.member;
+					if (statusFilter === "available" && !isAvailable) return false;
+					if (statusFilter === "occupied" && !isOccupied) return false;
+					if (statusFilter === "expired" && !isExpired) return false;
+				}
+			}
 			if (!trimmedQuery) return true;
 			if (String(row.seat) === trimmedQuery || `seat ${row.seat}`.includes(trimmedQuery)) return true;
 			return row.occupiedSlots.some((slot) => slot.member && (slot.member.name.toLowerCase().includes(trimmedQuery) || slot.member.phone.toLowerCase().includes(trimmedQuery)));
 		});
 	}, [
-		onlyAllFree,
 		seatRows,
+		shift,
+		statusFilter,
 		trimmedQuery
 	]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -3711,8 +3722,8 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
-						onClick: showAllShifts,
-						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${shift === "All" && !onlyAllFree ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
+						onClick: () => applyStatusFilter("all"),
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "all" ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
@@ -3727,8 +3738,10 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => applyStatusFilter("occupied"),
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "occupied" ? "border-[#b93848] bg-[#fdf5f6] ring-1 ring-[#b93848]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#e6bcc2]"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#f0cdd2] bg-[#fbecee] text-[#b93848]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
@@ -3736,7 +3749,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 							className: "min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs font-medium text-[#6b6257]",
-								children: shift === "All" ? "Any Shift Occupied" : `${shift} Occupied`
+								children: shift === "All" ? "Full (Any Shift)" : `${shift} Full`
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
 								children: full
@@ -3745,10 +3758,8 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
-						onClick: () => {
-							if (shift === "All") showOnlyAllFree();
-						},
-						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${onlyAllFree ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"}`,
+						onClick: () => applyStatusFilter("available"),
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "available" ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#c7ddc5] bg-[#edf5ec] text-[#2a4427]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
@@ -3756,15 +3767,19 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 							className: "min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs font-medium text-[#6b6257]",
-								children: shift === "All" ? "Sab Shift Khali" : "Vacant Seats"
+								children: shift === "All" ? "Sab Shift Khali" : "Khali Seats"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#1a361b] tabular-nums",
 								children: shift === "All" ? allFreeCount : empty
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							if (parked > 0 || statusFilter === "expired") applyStatusFilter("expired");
+						},
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "expired" ? "border-[#8a6624] bg-[#fbf4e4] ring-1 ring-[#8a6624]" : parked > 0 ? "border-[#e3dbce] bg-[#fffdf8] hover:border-[#d9be83]" : "border-[#e3dbce] bg-[#fffdf8]"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-5" })
@@ -3782,33 +3797,67 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center gap-2 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "mr-1 text-xs font-semibold tracking-wide text-[#5a5247] uppercase",
-						children: "View Mode:"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				className: "flex flex-col gap-2.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "mr-0.5 text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase",
+							children: "Filter:"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => applyStatusFilter("all"),
+							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "all" ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
+							children: [statusFilter === "all" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"All (",
+								SEATS,
+								")"
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => applyStatusFilter("available"),
+							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "available" ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#c7ddc5] bg-[#edf5ec]/70 text-[#1a361b] hover:bg-[#e1ede0]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "available" ? "bg-[#a7dca3]" : "bg-[#2a4427]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Khali (",
+								empty,
+								")"
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => applyStatusFilter("occupied"),
+							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "occupied" ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs" : "border-[#f0cdd2] bg-[#fbecee]/70 text-[#8e2230] hover:bg-[#f7dfe3]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "occupied" ? "bg-[#ffd8dc]" : "bg-[#b93848]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Full (",
+								full,
+								")"
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => applyStatusFilter("expired"),
+							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "expired" ? "border-[#8a6624] bg-[#8a6624] text-[#fffdf8] shadow-xs" : "border-[#ebdcb8] bg-[#fbf4e4]/80 text-[#6e5018] hover:bg-[#f5e7c4]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "expired" ? "bg-[#f8e1a6]" : "bg-[#b5872f]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Expired (",
+								parked,
+								")"
+							] })]
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 border-t border-[#efe9de] pt-2 sm:border-t-0 sm:pt-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: showAllShifts,
-						className: `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${shift === "All" && !onlyAllFree ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
-						children: [shift === "All" && !onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"All Shifts (",
-							SEATS,
-							")"
-						] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: showOnlyAllFree,
-						className: `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${onlyAllFree ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#c7ddc5] bg-[#fffdf8] text-[#1a361b] hover:bg-[#edf5ec]"}`,
-						children: [onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"Sab Shift Me Khali (",
-							allFreeCount,
-							")"
-						] })]
-					})
-				]
+						className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${shift === "All" ? "border-[#1d321b] bg-[#f4f7f3] text-[#1d321b] ring-1 ring-[#1d321b]/40" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
+						children: [shift === "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Shifts" })]
+					}), shift !== "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "rounded-lg bg-[#f2ece1] px-2.5 py-1 text-[11px] font-semibold text-[#474037]",
+						children: ["Shift: ", shift]
+					}) : null]
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "grid grid-cols-2 gap-3 lg:grid-cols-4",
@@ -3819,7 +3868,6 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 						type: "button",
 						onClick: () => {
 							setShift(item.id);
-							setOnlyAllFree(false);
 							setPicked(null);
 							setInspectShift(null);
 						},
@@ -3871,18 +3919,19 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 				className: "overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4d7] bg-[#faf7f1]/70 px-4 py-3.5 sm:px-5",
-					children: [onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [statusFilter !== "all" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center gap-2.5 text-xs",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-1 font-bold text-[#1a361b] tabular-nums",
+							className: `inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-bold tabular-nums ${statusFilter === "available" ? "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b]" : statusFilter === "occupied" ? "border-[#f0cdd2] bg-[#fbecee] text-[#8e2230]" : "border-[#ebdcb8] bg-[#fbf4e4] text-[#6e5018]"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"Sab Shift Me Khali · ",
+								statusFilter === "available" ? shift === "All" ? "Sab Shift Me Khali" : `${shift} · Khali Seats` : statusFilter === "occupied" ? shift === "All" ? "Full / Occupied Seats" : `${shift} · Full Seats` : shift === "All" ? "Expired (Held) Seats" : `${shift} · Expired Seats`,
+								" · ",
 								visibleRows.length,
 								" Seats"
 							] })]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: showAllShifts,
+							onClick: () => setStatusFilter("all"),
 							className: "rounded-lg border border-[#dcd3c4] bg-[#fffdf8] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 							children: [
 								"Show All ",
@@ -3948,10 +3997,19 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 						className: "rounded-xl border border-dashed border-[#dcd3c4] bg-[#faf7f1] px-5 py-10 text-center",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-sm font-semibold text-[#1c1915]",
-							children: onlyAllFree ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : "Search se koi seat match nahi hui."
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-1 text-xs text-[#6b6257]",
-							children: "Filter reset karke sabhi 100 seats dekhein."
+							children: trimmedQuery ? "Search se koi seat match nahi hui." : statusFilter === "available" ? shift === "All" ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : `${shift} shift me abhi koi seat khali nahi hai.` : statusFilter === "occupied" ? `${shift === "All" ? "Abhi" : `${shift} shift me`} koi seat full (occupied) nahi hai.` : `${shift === "All" ? "Abhi" : `${shift} shift me`} koi expired (held) seat nahi hai.`
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								setStatusFilter("all");
+								setSeatQuery("");
+							},
+							className: "mt-3 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3.5 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+							children: [
+								"Reset Filter · Show All ",
+								SEATS,
+								" Seats"
+							]
 						})]
 					}) : viewMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10",
