@@ -101,7 +101,7 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'name', 'phone', 'seat', 'shift', 'holds', 'expiry', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly([
           'id', 'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
-          'joined', 'address', 'idProof', 'idNumber', 'createdAt', 'updatedAt'
+          'joined', 'address', 'idProof', 'idNumber', 'renewals', 'createdAt', 'updatedAt'
         ]) &&
         data.id is number && data.id > 0 &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
@@ -115,6 +115,7 @@ service cloud.firestore {
         (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
         (!('idProof' in data) || (data.idProof is string && data.idProof.size() <= 60)) &&
         (!('idNumber' in data) || (data.idNumber is string && data.idNumber.size() <= 60)) &&
+        (!('renewals' in data) || (data.renewals is number && data.renewals >= 0 && data.renewals <= 999)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -237,7 +238,7 @@ service cloud.firestore {
           parentDeskExists(deskId) &&
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
-            'joined', 'address', 'idProof', 'idNumber', 'updatedAt'
+            'joined', 'address', 'idProof', 'idNumber', 'renewals', 'updatedAt'
           ]) &&
           incoming().id == existing().id &&
           incoming().createdAt == existing().createdAt &&
@@ -332,7 +333,7 @@ service cloud.firestore {
           parentDeskExists(deskId) &&
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name', 'phone', 'seat', 'shift', 'holds', 'expiry',
-            'joined', 'address', 'idProof', 'idNumber', 'updatedAt'
+            'joined', 'address', 'idProof', 'idNumber', 'renewals', 'updatedAt'
           ]) &&
           incoming().id == existing().id &&
           incoming().createdAt == existing().createdAt &&

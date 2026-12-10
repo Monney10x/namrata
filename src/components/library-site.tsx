@@ -470,7 +470,7 @@ export function LibrarySite() {
                     text="Study Hall"
                     tone="light"
                     align="left"
-                    color="#d98400"
+                    color="#f3a81e"
                     highlight="#ffffff"
                     accentColor="#1d321b"
                     fontSize={60}

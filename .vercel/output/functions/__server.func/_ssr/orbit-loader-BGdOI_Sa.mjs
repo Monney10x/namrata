@@ -4,7 +4,7 @@ import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from ".
 import { c as signInWithEmailAndPassword, d as signOut, n as createUserWithEmailAndPassword, r as getAuth, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { a as onSnapshot, c as updateDoc, d as doc, f as getFirestore, i as limit, l as writeBatch, m as serverTimestamp, n as getDoc, o as query, p as initializeFirestore, r as getDocs, s as setDoc, t as deleteDoc, u as collection } from "../_libs/@firebase/firestore+[...].mjs";
-// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-BpH1ncsN.js
+// node_modules/.nitro/vite/services/ssr/assets/orbit-loader-BGdOI_Sa.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var firebase_applet_config_default = {
@@ -197,6 +197,7 @@ function cleanMemberPayload(member) {
 	if (member.address !== void 0) base.address = String(member.address).trim().slice(0, 240);
 	if (member.idProof !== void 0) base.idProof = String(member.idProof).trim().slice(0, 60);
 	if (member.idNumber !== void 0) base.idNumber = String(member.idNumber).trim().slice(0, 60);
+	if (member.renewals !== void 0) base.renewals = Math.min(999, Math.max(0, Math.round(Number(member.renewals) || 0)));
 	return base;
 }
 function cleanPaymentPayload(payment) {
@@ -233,7 +234,7 @@ function cleanTrashPayload(item) {
 		deletedOn: sanitizeDate(item.deletedOn)
 	};
 	if (item.member) {
-		const { id, name, phone, seat, shift, holds, expiry, joined, address, idProof, idNumber } = cleanMemberPayload(item.member);
+		const { id, name, phone, seat, shift, holds, expiry, joined, address, idProof, idNumber, renewals } = cleanMemberPayload(item.member);
 		payload.member = {
 			id,
 			name,
@@ -245,7 +246,8 @@ function cleanTrashPayload(item) {
 			...joined !== void 0 ? { joined } : {},
 			...address !== void 0 ? { address } : {},
 			...idProof !== void 0 ? { idProof } : {},
-			...idNumber !== void 0 ? { idNumber } : {}
+			...idNumber !== void 0 ? { idNumber } : {},
+			...renewals !== void 0 ? { renewals } : {}
 		};
 	}
 	if (item.payment) payload.payment = cleanPaymentPayload(item.payment);

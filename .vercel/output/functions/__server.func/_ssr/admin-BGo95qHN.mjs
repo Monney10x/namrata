@@ -1,10 +1,10 @@
 import { o as __toESM } from "../_runtime.mjs";
 import { Ht as require_react, Vt as require_react_dom, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
-import { C as Megaphone, D as LayoutDashboard, H as Armchair, I as Calendar, L as BookOpen, M as Clock, N as CircleHelp, R as Bell, T as LogOut, f as Settings, g as Plus, j as CreditCard, l as Trash2, m as Search, o as Users, r as Wallet, s as UserRound, x as MessageCircle } from "../_libs/lucide-react.mjs";
+import { A as LayoutGrid, C as MessageCircle, D as LogOut, F as CreditCard, H as BookOpen, I as CloudSun, L as Clock, O as List, R as CircleHelp, T as Megaphone, U as Bell, V as Calendar, _ as Plus, h as Search, j as LayoutDashboard, l as Trash2, o as Users, p as Settings, q as Armchair, r as Wallet, s as UserRound, t as X, u as Sun, y as Moon, z as Check } from "../_libs/lucide-react.mjs";
 import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
-import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BpH1ncsN.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-Cmj7fwS1.js
+import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BGdOI_Sa.mjs";
+// node_modules/.nitro/vite/services/ssr/assets/admin-BGo95qHN.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_react_dom = require_react_dom();
 var import_jsx_runtime = require_jsx_runtime();
@@ -314,6 +314,11 @@ function payFor(member, payment) {
 	if (payment.phone) return payment.phone === member.phone && payment.name === member.name;
 	return payment.name === member.name;
 }
+function renewalCountOf(member, payments) {
+	if (typeof member.renewals === "number" && Number.isFinite(member.renewals)) return Math.min(999, Math.max(0, Math.round(member.renewals)));
+	const confirmedCount = payments.filter((payment) => payment.status === "Confirmed" && payFor(member, payment)).length;
+	return Math.max(0, confirmedCount - 1);
+}
 function withHolds(member, holds) {
 	const first = holds[0];
 	return {
@@ -473,7 +478,7 @@ function AdminDesk() {
 	const [waText, setWaText] = (0, import_react.useState)("Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.");
 	const [slip, setSlip] = (0, import_react.useState)(null);
 	const [renewId, setRenewId] = (0, import_react.useState)(null);
-	const [seatShift, setSeatShift] = (0, import_react.useState)("Morning");
+	const [seatShift, setSeatShift] = (0, import_react.useState)("All");
 	const skipSave = (0, import_react.useRef)(true);
 	const dirty = (0, import_react.useRef)(false);
 	const fromServer = (0, import_react.useRef)(false);
@@ -661,10 +666,21 @@ function AdminDesk() {
 			members: current.members.map((item) => item.id === member.id ? withHolds({
 				...item,
 				joined: plan.joined,
-				expiry: plan.expiry
+				expiry: plan.expiry,
+				renewals: typeof plan.renewals === "number" && Number.isFinite(plan.renewals) ? Math.min(999, Math.max(0, Math.round(plan.renewals))) : Math.min(999, renewalCountOf(item, current.payments) + 1)
 			}, plan.holds) : item)
 		}), `${member.name} ab ${pretty(plan.joined)} se ${pretty(plan.expiry)} tak`);
 		return true;
+	}
+	function setMemberRenewals(member, count) {
+		const nextCount = Math.min(999, Math.max(0, Math.round(Number(count) || 0)));
+		commit((current) => ({
+			...current,
+			members: current.members.map((item) => item.id === member.id ? {
+				...item,
+				renewals: nextCount
+			} : item)
+		}), `${member.name} · Total Renewals: ${nextCount}`);
 	}
 	function moveSeat(member, seat, shift, from) {
 		if (seatTaken(dataRef.current.members, shift, seat, member.id)) {
@@ -699,13 +715,15 @@ function AdminDesk() {
 			return false;
 		}
 		commit((current) => {
+			const nextRenewals = typeof draft.renewals === "number" && Number.isFinite(draft.renewals) ? Math.min(999, Math.max(0, Math.round(draft.renewals))) : draft.renewed || draft.expiry > member.expiry ? Math.min(999, renewalCountOf(member, current.payments) + 1) : member.renewals;
 			const nextMember = withHolds({
 				...member,
 				name: draft.name.trim(),
 				phone,
 				joined: draft.joined,
 				expiry: draft.expiry,
-				address: draft.address.trim()
+				address: draft.address.trim(),
+				...nextRenewals !== void 0 ? { renewals: nextRenewals } : {}
 			}, draft.holds);
 			let payments = current.payments.map((payment) => payFor(member, payment) ? {
 				...payment,
@@ -1380,6 +1398,7 @@ function AdminDesk() {
 										},
 										onRemove: removeMember,
 										onRenew: renew,
+										onUpdateRenewals: setMemberRenewals,
 										renewId,
 										onReceipt: (member, payment) => setSlip(slipOf(member, payment)),
 										former: data.former ?? [],
@@ -1392,7 +1411,9 @@ function AdminDesk() {
 										shift: seatShift,
 										onShiftChange: setSeatShift,
 										onMove: moveSeat,
-										onSave: saveStudent
+										onSave: saveStudent,
+										onUpdateRenewals: setMemberRenewals,
+										onAddMember: () => setView("members")
 									}) : null,
 									view === "shifts" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shifts, {
 										members: data.members,
@@ -1419,6 +1440,7 @@ function AdminDesk() {
 										expiring,
 										expired,
 										former: data.former ?? [],
+										payments: data.payments,
 										onRemind: remind,
 										onRenew: (member) => {
 											setRenewId(member.id);
@@ -2442,7 +2464,7 @@ function PayTable({ payments, onVerify, onRemove, emptyLabel = "No payments reco
 		}, payment.id))
 	});
 }
-function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt, renewId, former, onRemoveFormer, onClearFormer }) {
+function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateRenewals, onReceipt, renewId, former, onRemoveFormer, onClearFormer }) {
 	const [open, setOpen] = (0, import_react.useState)(true);
 	const [confirmClearFormer, setConfirmClearFormer] = (0, import_react.useState)(false);
 	const [error, setError] = (0, import_react.useState)("");
@@ -2451,6 +2473,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 		start: dayStamp(0),
 		months: "1",
 		expiry: addMonth(dayStamp(0)),
+		renewals: "1",
 		picks: {
 			Morning: true,
 			Afternoon: false,
@@ -2495,6 +2518,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 			start: dayStamp(0),
 			months: "1",
 			expiry: addMonth(dayStamp(0)),
+			renewals: String(Math.min(999, renewalCountOf(member, payments) + 1)),
 			picks: {
 				Morning: holds.some((hold) => hold.shift === "Morning"),
 				Afternoon: holds.some((hold) => hold.shift === "Afternoon"),
@@ -2542,7 +2566,8 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 			seat: holds[0].seat,
 			shift: holds[0].shift,
 			joined: form.joined,
-			expiry: form.expiry
+			expiry: form.expiry,
+			renewals: 0
 		}, holds);
 		onAdd(member, amount > 0 ? {
 			id: member.id + 1,
@@ -3000,6 +3025,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 					const confirmed = mine.filter((payment) => payment.status === "Confirmed" && payment.date >= start).sort((a, b) => b.date.localeCompare(a.date))[0];
 					const waiting = mine.find((payment) => payment.status === "Pending" && payment.date >= start);
 					const paid = confirmed ? `Paid · ${pretty(confirmed.date)}` : waiting ? "Pending" : "Due";
+					const totalRenewals = renewalCountOf(member, payments);
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 						className: "rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3.5 transition-colors hover:border-[#d5cbb9]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -3026,12 +3052,32 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 										children: places(member).map((hold) => `${hold.shift} · Seat ${hold.seat}`).join("  |  ")
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "mt-1 block text-[13.5px] text-[#6b6256] tabular-nums",
-										children: [
+										className: "mt-1 flex flex-wrap items-center gap-2 text-[13.5px] text-[#6b6256] tabular-nums",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 											monthSpan(member.joined || start, member.expiry),
 											" month · ",
 											active ? `Renews ${pretty(member.expiry)}` : `Expired ${pretty(member.expiry)}`
-										]
+										] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex items-center gap-1 rounded-md border border-[#d6e4d4] bg-[#edf4ec] px-2 py-0.5 text-[12px] font-semibold text-[#1d321b]",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Renewals: ", totalRenewals] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `Decrease renewals for ${member.name}`,
+													disabled: totalRenewals <= 0,
+													onClick: () => onUpdateRenewals(member, totalRenewals - 1),
+													className: "ml-0.5 rounded px-1 font-bold hover:bg-[#d8e9d6] disabled:opacity-35",
+													children: "−"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													"aria-label": `Add renewal for ${member.name}`,
+													onClick: () => onUpdateRenewals(member, totalRenewals + 1),
+													className: "rounded bg-[#1d321b] px-1.5 py-0.5 text-[11px] font-bold text-[#fffdf8] hover:bg-[#2a4427]",
+													children: "+1"
+												})
+											]
+										})]
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -3086,10 +3132,12 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 									shift: item.id,
 									seat: Number(plan.seats[item.id])
 								}));
+								const renewals = Math.min(999, Math.max(0, Math.round(Number(plan.renewals) || 0)));
 								if (onRenew(editingMember, {
 									joined: plan.start,
 									expiry: plan.expiry,
-									holds
+									holds,
+									renewals
 								})) setRenewFor(null);
 							},
 							className: "w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
@@ -3154,16 +3202,62 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 											})]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "block text-[13px] font-semibold text-[#3f382f]",
-										children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "date",
-											value: plan.expiry,
-											onChange: (event) => setPlan({
-												...plan,
-												expiry: event.target.value
-											}),
-											className: "mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "block text-[13px] font-semibold text-[#3f382f]",
+											children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "date",
+												value: plan.expiry,
+												onChange: (event) => setPlan({
+													...plan,
+													expiry: event.target.value
+												}),
+												className: "mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[13px] font-semibold text-[#3f382f]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												htmlFor: "member-plan-renewals",
+												className: "block",
+												children: "Total Renewals (Auto +1)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "mt-1.5 flex items-center gap-1.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setPlan({
+															...plan,
+															renewals: String(Math.max(0, (Number(plan.renewals) || 0) - 1))
+														}),
+														className: "grid size-9.5 shrink-0 place-items-center rounded-xl border border-[#d8cfc0] bg-[#faf7f1] text-base font-bold text-[#1c1915] hover:bg-[#efe7d9]",
+														"aria-label": "Decrease total renewals",
+														children: "−"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														id: "member-plan-renewals",
+														type: "number",
+														min: 0,
+														max: 999,
+														value: plan.renewals,
+														onChange: (event) => setPlan({
+															...plan,
+															renewals: event.target.value
+														}),
+														className: "w-full min-w-0 rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-2.5 py-2 text-center text-[14.5px] font-bold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setPlan({
+															...plan,
+															renewals: String(Math.min(999, (Number(plan.renewals) || 0) + 1))
+														}),
+														className: "grid size-9.5 shrink-0 place-items-center rounded-xl bg-[#1d321b] text-xs font-bold text-[#fffdf8] hover:bg-[#2a4427]",
+														"aria-label": "Add one renewal",
+														children: "+1"
+													})
+												]
+											})]
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -3318,14 +3412,26 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onReceipt
 		]
 	});
 }
-function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
+function shiftIconOf(shift) {
+	if (shift === "Morning") return Sun;
+	if (shift === "Afternoon") return CloudSun;
+	if (shift === "Evening") return Clock;
+	return Moon;
+}
+function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpdateRenewals, onAddMember }) {
 	const setShift = onShiftChange;
+	const [onlyAllFree, setOnlyAllFree] = (0, import_react.useState)(false);
+	const [viewMode, setViewMode] = (0, import_react.useState)("grid");
+	const [seatQuery, setSeatQuery] = (0, import_react.useState)("");
 	const [picked, setPicked] = (0, import_react.useState)(null);
+	const [inspectShift, setInspectShift] = (0, import_react.useState)(null);
 	const [who, setWho] = (0, import_react.useState)("");
 	const [nextSeat, setNextSeat] = (0, import_react.useState)("1");
 	const [nextShift, setNextShift] = (0, import_react.useState)("Morning");
 	const [error, setError] = (0, import_react.useState)("");
 	const [editing, setEditing] = (0, import_react.useState)(false);
+	const [renewing, setRenewing] = (0, import_react.useState)(false);
+	const seatGridRef = (0, import_react.useRef)(null);
 	const [draft, setDraft] = (0, import_react.useState)({
 		name: "",
 		phone: "",
@@ -3333,6 +3439,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 		expiry: addMonth(dayStamp(0)),
 		months: "1",
 		fee: "0",
+		renewals: "0",
 		address: "Jamui, Bihar",
 		picks: {
 			Morning: true,
@@ -3347,30 +3454,110 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 			Night: "1"
 		}
 	});
-	const sitting = /* @__PURE__ */ new Map();
-	const waiting = /* @__PURE__ */ new Map();
-	for (const member of members) {
-		const hold = places(member).find((item) => item.shift === shift);
-		if (!hold) continue;
-		if (stillIn(member.expiry)) sitting.set(hold.seat, member);
-		else if (held(member.expiry) && !sitting.has(hold.seat)) waiting.set(hold.seat, member);
+	(0, import_react.useEffect)(() => {
+		if (shift !== "All" && onlyAllFree) setOnlyAllFree(false);
+	}, [shift, onlyAllFree]);
+	function showAllShifts() {
+		setShift("All");
+		setOnlyAllFree(false);
+		setPicked(null);
+		setInspectShift(null);
 	}
-	const full = sitting.size;
-	const parked = [...waiting.keys()].filter((seat) => !sitting.has(seat)).length;
-	const empty = SEATS - full - parked;
-	const chosen = picked ? sitting.get(picked) ?? waiting.get(picked) : void 0;
-	const people = members.filter((member) => stillIn(member.expiry));
+	function showOnlyAllFree() {
+		setShift("All");
+		setOnlyAllFree(true);
+		setPicked(null);
+		setInspectShift(null);
+		seatGridRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "nearest"
+		});
+	}
 	const desk = useDesk();
-	function openSeat(seat) {
-		const member = sitting.get(seat) ?? waiting.get(seat);
-		const hold = member ? places(member).find((item) => item.shift === shift) : void 0;
-		setPicked(seat);
-		setError("");
-		setEditing(false);
-		setNextSeat(String(hold?.seat ?? seat));
-		setNextShift(hold?.shift ?? shift);
-		setWho(member ? String(member.id) : "");
-		if (!member) return;
+	const todayKey = dayStamp(0);
+	const seatShiftMap = (0, import_react.useMemo)(() => {
+		const byShift = {
+			Morning: {
+				active: /* @__PURE__ */ new Map(),
+				heldMap: /* @__PURE__ */ new Map()
+			},
+			Afternoon: {
+				active: /* @__PURE__ */ new Map(),
+				heldMap: /* @__PURE__ */ new Map()
+			},
+			Evening: {
+				active: /* @__PURE__ */ new Map(),
+				heldMap: /* @__PURE__ */ new Map()
+			},
+			Night: {
+				active: /* @__PURE__ */ new Map(),
+				heldMap: /* @__PURE__ */ new Map()
+			}
+		};
+		for (const member of members) for (const hold of places(member)) {
+			const bucket = byShift[hold.shift];
+			if (!bucket) continue;
+			if (stillIn(member.expiry)) bucket.active.set(hold.seat, member);
+			else if (held(member.expiry) && !bucket.active.has(hold.seat)) bucket.heldMap.set(hold.seat, member);
+		}
+		return byShift;
+	}, [members]);
+	const seatRows = (0, import_react.useMemo)(() => {
+		return Array.from({ length: SEATS }, (_, index) => {
+			const seat = index + 1;
+			const slots = SHIFTS.map((s) => {
+				const activeMember = seatShiftMap[s.id].active.get(seat);
+				const heldMember = activeMember ? void 0 : seatShiftMap[s.id].heldMap.get(seat);
+				return {
+					shift: s.id,
+					short: s.id[0],
+					member: activeMember ?? heldMember,
+					isHeld: Boolean(heldMember)
+				};
+			});
+			const occupiedSlots = slots.filter((slot) => Boolean(slot.member));
+			return {
+				seat,
+				slots,
+				occupiedSlots,
+				allVacant: occupiedSlots.length === 0,
+				heldOnly: occupiedSlots.length > 0 && occupiedSlots.every((slot) => slot.isHeld),
+				anyActive: occupiedSlots.some((slot) => !slot.isHeld)
+			};
+		});
+	}, [seatShiftMap]);
+	const allFreeCount = (0, import_react.useMemo)(() => seatRows.filter((row) => row.allVacant).length, [seatRows]);
+	const todayAdmissionsCount = (0, import_react.useMemo)(() => members.filter((member) => (member.joined || "") === todayKey).length, [members, todayKey]);
+	const activeShiftBucket = shift === "All" ? null : seatShiftMap[shift];
+	const sitting = activeShiftBucket ? activeShiftBucket.active : /* @__PURE__ */ new Map();
+	const waiting = activeShiftBucket ? activeShiftBucket.heldMap : /* @__PURE__ */ new Map();
+	const full = shift === "All" ? seatRows.filter((row) => row.anyActive).length : sitting.size;
+	const parked = shift === "All" ? seatRows.filter((row) => row.heldOnly).length : [...waiting.keys()].filter((seat) => !sitting.has(seat)).length;
+	const empty = SEATS - full - parked;
+	const shiftStats = (0, import_react.useMemo)(() => {
+		return SHIFTS.map((item) => {
+			const configShift = desk.shifts.find((s) => s.id === item.id);
+			const occupiedCount = seatShiftMap[item.id].active.size;
+			const heldCount = [...seatShiftMap[item.id].heldMap.keys()].filter((seat) => !seatShiftMap[item.id].active.has(seat)).length;
+			const usedCount = occupiedCount + heldCount;
+			const freeCount = SEATS - usedCount;
+			const pct = Math.min(100, Math.round(usedCount / SEATS * 100));
+			return {
+				...item,
+				time: configShift?.time ?? item.time,
+				occupiedCount,
+				heldCount,
+				usedCount,
+				freeCount,
+				pct
+			};
+		});
+	}, [desk.shifts, seatShiftMap]);
+	const activeInspectShift = shift === "All" ? inspectShift : shift;
+	const pickedRow = picked ? seatRows[picked - 1] : void 0;
+	const chosen = (pickedRow && activeInspectShift ? pickedRow.slots.find((slot) => slot.shift === activeInspectShift) : void 0)?.member;
+	const people = members.filter((member) => stillIn(member.expiry));
+	function primeDraftForMember(member, seat) {
 		const holds = places(member);
 		const joined = member.joined || monthBefore(member.expiry);
 		const paid = payments.filter((payment) => payment.status === "Confirmed" && payFor(member, payment)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
@@ -3381,6 +3568,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 			expiry: member.expiry,
 			months: String(monthSpan(joined, member.expiry)),
 			fee: String(paid),
+			renewals: String(renewalCountOf(member, payments)),
 			address: member.address || "Jamui, Bihar",
 			picks: {
 				Morning: holds.some((item) => item.shift === "Morning"),
@@ -3396,6 +3584,29 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 			}
 		});
 	}
+	function openSeat(seat, targetShift) {
+		const row = seatRows[seat - 1];
+		setPicked(seat);
+		setError("");
+		setEditing(false);
+		setRenewing(false);
+		if (shift === "All" && !targetShift) {
+			if (row.allVacant) {
+				setInspectShift("Morning");
+				setNextSeat(String(seat));
+				setNextShift("Morning");
+				setWho("");
+			} else setInspectShift(null);
+			return;
+		}
+		const useShift = targetShift ?? (shift === "All" ? "Morning" : shift);
+		setInspectShift(useShift);
+		const member = row.slots.find((item) => item.shift === useShift)?.member;
+		setNextSeat(String(seat));
+		setNextShift(useShift);
+		setWho(member ? String(member.id) : "");
+		if (member) primeDraftForMember(member, seat);
+	}
 	function saveStudent(event) {
 		event.preventDefault();
 		if (!chosen) return;
@@ -3410,9 +3621,15 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 			expiry: draft.expiry,
 			fee: Number(draft.fee) || 0,
 			holds,
-			address: draft.address
+			address: draft.address,
+			renewed: renewing || draft.expiry > chosen.expiry,
+			renewals: Math.min(999, Math.max(0, Math.round(Number(draft.renewals) || 0)))
 		});
 		setError(ok ? "" : "Save nahi hua. Upar wala message dekho.");
+		if (ok) {
+			setEditing(false);
+			setRenewing(false);
+		}
 	}
 	function save(event) {
 		event.preventDefault();
@@ -3422,456 +3639,332 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 			setError("Pehle member chuno.");
 			return;
 		}
-		if (!onMove(member, seat, nextShift, chosen ? shift : void 0)) {
+		if (!onMove(member, seat, nextShift, chosen && activeInspectShift ? activeInspectShift : void 0)) {
 			setError(`Seat ${seat} ${nextShift} full hai.`);
 			return;
 		}
 		setError("");
 		setShift(nextShift);
+		setInspectShift(nextShift);
 		setPicked(seat);
 	}
+	const trimmedQuery = seatQuery.trim().toLowerCase();
+	const visibleRows = (0, import_react.useMemo)(() => {
+		return seatRows.filter((row) => {
+			if (onlyAllFree && !row.allVacant) return false;
+			if (!trimmedQuery) return true;
+			if (String(row.seat) === trimmedQuery || `seat ${row.seat}`.includes(trimmedQuery)) return true;
+			return row.occupiedSlots.some((slot) => slot.member && (slot.member.name.toLowerCase().includes(trimmedQuery) || slot.member.phone.toLowerCase().includes(trimmedQuery)));
+		});
+	}, [
+		onlyAllFree,
+		seatRows,
+		trimmedQuery
+	]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-6",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "border-b border-[#ece4d7] p-5 sm:p-6",
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-start justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-start gap-3.5",
+					className: "flex items-start gap-3.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
+						children: "Seat Management"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-0.5 text-[14px] text-[#5a5247]",
+						children: "View, filter and manage all 100 seats across shifts."
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex w-full flex-wrap items-center gap-2.5 sm:w-auto",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3 py-2 text-sm text-[#474037] focus-within:border-[#2a4427] focus-within:bg-[#fffdf8] sm:w-64 sm:flex-initial",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4 shrink-0 text-[#7c7367]" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								value: seatQuery,
+								onChange: (event) => setSeatQuery(event.target.value),
+								placeholder: "Search Name, Phone or Seat...",
+								className: "min-w-0 flex-1 bg-transparent text-[13.5px] text-[#14120e] placeholder:text-[#867c6f] outline-none"
+							}),
+							seatQuery ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"aria-label": "Clear seat search",
+								onClick: () => setSeatQuery(""),
+								className: "rounded p-0.5 text-[#7c7367] hover:bg-[#ece4d7] hover:text-[#14120e]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-3.5" })
+							}) : null
+						]
+					}), onAddMember ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onAddMember,
+						className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1d321b] px-4 py-2.5 text-[13.5px] font-semibold text-[#fffdf8] shadow-xs transition-colors hover:bg-[#2a4427]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Member" })]
+					}) : null]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: showAllShifts,
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${shift === "All" && !onlyAllFree ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
+							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
-							children: "Seat Management"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-1 text-[14.5px] text-[#5a5247]",
-							children: "Select any seat to view student details, edit profiles, or assign a member."
-						})] })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]",
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-[#6b6257]",
+								children: "Total Seats"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
+								children: SEATS
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#f0cdd2] bg-[#fbecee] text-[#b93848]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-[#6b6257]",
+								children: shift === "All" ? "Any Shift Occupied" : `${shift} Occupied`
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
+								children: full
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							if (shift === "All") showOnlyAllFree();
+						},
+						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${onlyAllFree ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#c7ddc5] bg-[#edf5ec] text-[#2a4427]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-[#6b6257]",
+								children: shift === "All" ? "Sab Shift Khali" : "Vacant Seats"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#1a361b] tabular-nums",
+								children: shift === "All" ? allFreeCount : empty
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs font-medium text-[#6b6257]",
+								children: parked > 0 ? "Expired (Held)" : "Today's Admissions"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
+								children: parked > 0 ? parked : todayAdmissionsCount
+							})]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-wrap items-center gap-2 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "mr-1 text-xs font-semibold tracking-wide text-[#5a5247] uppercase",
+						children: "View Mode:"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: showAllShifts,
+						className: `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${shift === "All" && !onlyAllFree ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
+						children: [shift === "All" && !onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"All Shifts (",
+							SEATS,
+							")"
+						] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: showOnlyAllFree,
+						className: `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${onlyAllFree ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#c7ddc5] bg-[#fffdf8] text-[#1a361b] hover:bg-[#edf5ec]"}`,
+						children: [onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							"Sab Shift Me Khali (",
+							allFreeCount,
+							")"
+						] })]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-2 gap-3 lg:grid-cols-4",
+				children: shiftStats.map((item) => {
+					const Icon = shiftIconOf(item.id);
+					const selected = shift === item.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setShift(item.id);
+							setOnlyAllFree(false);
+							setPicked(null);
+							setInspectShift(null);
+						},
+						className: `rounded-2xl border p-3.5 text-left transition-all ${selected ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "grid size-7 shrink-0 place-items-center rounded-lg border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "size-3.5" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate text-sm font-bold text-[#14120e]",
+											children: item.id
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate text-[11px] text-[#6b6257]",
+											children: item.time
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "shrink-0 rounded-lg bg-[#edf5ec] px-2 py-0.5 text-[11px] font-bold text-[#1a361b] tabular-nums",
+									children: [item.freeCount, " Free"]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-2.5 flex items-center justify-between text-xs font-semibold text-[#474037] tabular-nums",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									item.usedCount,
+									" / ",
+									SEATS
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [item.pct, "%"] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#e6dfd3]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-full rounded-full transition-all ${item.bar}`,
+									style: { width: `${item.pct}%` }
+								})
+							})
+						]
+					}, item.id);
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				ref: seatGridRef,
+				className: "overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4d7] bg-[#faf7f1]/70 px-4 py-3.5 sm:px-5",
+					children: [onlyAllFree ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2.5 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1.5 rounded-lg border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-1 font-bold text-[#1a361b] tabular-nums",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Sab Shift Me Khali · ",
+								visibleRows.length,
+								" Seats"
+							] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: showAllShifts,
+							className: "rounded-lg border border-[#dcd3c4] bg-[#fffdf8] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+							children: [
+								"Show All ",
+								SEATS,
+								" Seats"
+							]
+						})]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#423c33] tabular-nums",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-1.5 sm:gap-2",
+								className: "inline-flex items-center gap-1.5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
-									shift,
-									" Occupied ",
+									"Occupied ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 										className: "font-bold text-[#14120e]",
 										children: full
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								className: "hidden text-[#cfc5b5] sm:inline",
-								children: "·"
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#edf5ec]" }),
+									shift === "All" ? "Sab Shift Khali" : "Available",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "font-bold text-[#14120e]",
+										children: empty
+									})
+								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-1.5 sm:gap-2",
+								className: "inline-flex items-center gap-1.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#d4ab4e]" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }),
 									"Expired ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 										className: "font-bold text-[#14120e]",
 										children: parked
 									})
 								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								className: "hidden text-[#cfc5b5] sm:inline",
-								children: "·"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-1.5 sm:gap-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }),
-									"Available ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-bold text-[#14120e]",
-										children: empty
-									})
-								]
 							})
 						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "inline-flex rounded-xl border border-[#dcd3c4] bg-[#fffdf8] p-0.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setViewMode("grid"),
+							className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "grid" ? "bg-[#1d321b] text-[#fffdf8]" : "text-[#5a5247] hover:text-[#14120e]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutGrid, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Grid View" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setViewMode("list"),
+							className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "list" ? "bg-[#1d321b] text-[#fffdf8]" : "text-[#5a5247] hover:text-[#14120e]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "List View" })]
+						})]
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "mt-5",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShiftCardsGrid, {
-						members,
-						selectedShift: shift,
-						nested: true,
-						onSelect: (next) => {
-							setShift(next);
-							setPicked(null);
-						}
-					})
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-4 sm:p-6",
-				children: [
-					picked && chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
-						onClick: () => {
-							setPicked(null);
-							setEditing(false);
-						},
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex min-h-full items-center justify-center py-4",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "w-full max-w-lg",
-								onClick: (event) => event.stopPropagation(),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => {
-										setPicked(null);
-										setEditing(false);
-									},
-									className: "mb-3 rounded-xl border border-[#e0d8cb] bg-[#fffdf8] px-4 py-2 text-xs font-semibold text-[#1c1915] shadow-sm hover:bg-[#f2ece1]",
-									children: "Close"
-								}), !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-									className: "overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-											className: "flex items-center gap-3.5 bg-[#1b331a] px-5 py-5 text-[#fffdf8]",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "grid size-12 shrink-0 place-items-center rounded-full bg-[#e2c275]/20 text-[#e8ca7f]",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserRound, { className: "size-6" })
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "min-w-0 flex-1",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "truncate text-xl font-bold capitalize tracking-tight",
-														children: chosen.name
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-														className: "mt-0.5 text-xs text-[#b9cab5] tabular-nums",
-														children: [
-															"Seat ",
-															String(picked).padStart(2, "0"),
-															" · NL",
-															String(picked).padStart(3, "0")
-														]
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: `shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`,
-													children: stillIn(chosen.expiry) ? "Active" : "Expire"
-												})
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "grid grid-cols-2 gap-x-5 gap-y-5 p-5",
-											children: [
-												["Phone", chosen.phone],
-												["Address", chosen.address || "Jamui, Bihar"],
-												["Shift", desk.plans.find((plan) => plan.shifts.length === places(chosen).length && plan.shifts.every((item) => places(chosen).some((hold) => hold.shift === item)))?.time || places(chosen).map((hold) => hold.shift).join(", ")],
-												["Plan", `${monthSpan(chosen.joined || monthBefore(chosen.expiry), chosen.expiry)} Month`],
-												["Admission", pretty(chosen.joined || monthBefore(chosen.expiry))],
-												["Expiry", pretty(chosen.expiry)],
-												["Fees", `${rupee(payments.filter((payment) => payment.status === "Confirmed" && payFor(chosen, payment)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0))} · ${payments.some((payment) => payment.status === "Confirmed" && payFor(chosen, payment)) ? "Paid" : "Due"}`],
-												["Photo", "Optional"]
-											].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs font-medium text-[#7c7367]",
-												children: label
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "mt-1 text-[15px] leading-snug font-semibold text-[#1c1915] tabular-nums",
-												children: value
-											})] }, label))
-										}),
-										held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "px-5 text-xs font-medium text-[#8a6624]",
-											children: "Plan expired. This seat stays held in gold until reassigned."
-										}) : null,
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "grid grid-cols-2 gap-2.5 border-t border-[#f0eae0] p-5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setEditing(true),
-												className: "rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
-												children: "Edit Profile"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => {
-													const today = dayStamp(0);
-													setDraft({
-														...draft,
-														joined: today,
-														months: "1",
-														expiry: addMonth(today)
-													});
-													setEditing(true);
-												},
-												className: "rounded-xl bg-[#1d321b] py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
-												children: "Renew Plan"
-											})]
-										})
-									]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-									onSubmit: saveStudent,
-									className: "space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "font-semibold text-[#1c1915]",
-											children: [
-												"Seat ",
-												picked,
-												" · ",
-												chosen.name,
-												" · ",
-												held(chosen.expiry) ? "Expired (Held)" : `${places(chosen).length} shift`,
-												" · ",
-												draft.months,
-												" month"
-											]
-										}),
-										held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-[#8a6624]",
-											children: "Extend the months and save to reactivate this seat for the same student."
-										}) : null,
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "block text-slate-600",
-											children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												value: draft.name,
-												onChange: (event) => setDraft({
-													...draft,
-													name: event.target.value
-												}),
-												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "block text-slate-600",
-											children: ["Mobile", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												value: draft.phone,
-												onChange: (event) => setDraft({
-													...draft,
-													phone: event.target.value
-												}),
-												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "block text-slate-600",
-											children: ["Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												value: draft.address,
-												onChange: (event) => setDraft({
-													...draft,
-													address: event.target.value
-												}),
-												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "grid grid-cols-2 gap-2",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "text-slate-600",
-													children: ["Fee Paid", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "number",
-														min: 0,
-														value: draft.fee,
-														onChange: (event) => setDraft({
-															...draft,
-															fee: event.target.value
-														}),
-														className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "text-slate-600",
-													children: ["Start Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "date",
-														value: draft.joined,
-														onChange: (event) => setDraft({
-															...draft,
-															joined: event.target.value,
-															expiry: addMonths(event.target.value, Number(draft.months) || 1)
-														}),
-														className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "text-slate-600",
-													children: ["Duration (Months)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "number",
-														min: 1,
-														max: 12,
-														value: draft.months,
-														onChange: (event) => {
-															const months = event.target.value;
-															setDraft({
-																...draft,
-																months,
-																expiry: addMonths(draft.joined, Number(months) || 1)
-															});
-														},
-														className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-													})]
-												})
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-slate-500",
-											children: [
-												pretty(draft.joined),
-												" to ",
-												pretty(draft.expiry)
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "grid gap-2 sm:grid-cols-2",
-											children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "rounded-xl border border-[#e4ddd2] p-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													className: "flex items-center gap-2 font-medium",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														type: "checkbox",
-														checked: draft.picks[item.id],
-														onChange: () => setDraft({
-															...draft,
-															picks: {
-																...draft.picks,
-																[item.id]: !draft.picks[item.id]
-															}
-														})
-													}), item.id]
-												}), draft.picks[item.id] ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-													value: draft.seats[item.id],
-													onChange: (event) => setDraft({
-														...draft,
-														seats: {
-															...draft.seats,
-															[item.id]: event.target.value
-														}
-													}),
-													className: "mt-2 w-full rounded-xl border border-[#e4ddd2] px-3 py-2",
-													children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-														value: index + 1,
-														children: ["Seat ", index + 1]
-													}, index + 1))
-												}) : null]
-											}, item.id))
-										}),
-										error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-rose-600",
-											children: error
-										}) : null,
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setEditing(false),
-											className: "rounded-xl border border-[#e4ddd2] px-4 py-2",
-											children: "Back"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "submit",
-											className: "rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]",
-											children: "Save student"
-										})
-									]
-								})]
-							})
-						})
-					}), document.body) : null,
-					picked && !chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
-						onClick: () => setPicked(null),
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex min-h-full items-center justify-center py-4",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								onSubmit: save,
-								onClick: (event) => event.stopPropagation(),
-								className: "w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-[17px] font-bold text-[#1c1915]",
-											children: [
-												"Seat ",
-												picked,
-												" is available"
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setPicked(null),
-											className: "rounded-lg border border-[#e0d8cb] bg-[#faf7f1] px-3 py-1 text-xs font-semibold text-[#1c1915] hover:bg-[#f2ece1]",
-											children: "Close"
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										className: "mt-3.5 block font-medium text-[#474037]",
-										children: ["Assign Member", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-											value: who,
-											onChange: (event) => setWho(event.target.value),
-											className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "",
-												children: "Select member"
-											}), people.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-												value: member.id,
-												children: [
-													member.name,
-													" · ",
-													placeText(member)
-												]
-											}, member.id))]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-3 grid grid-cols-2 gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "font-medium text-[#474037]",
-											children: ["Seat", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												value: nextSeat,
-												onChange: (event) => setNextSeat(event.target.value),
-												className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px] tabular-nums",
-												children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-													value: index + 1,
-													children: ["Seat ", index + 1]
-												}, index + 1))
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "font-medium text-[#474037]",
-											children: ["Shift", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												value: nextShift,
-												onChange: (event) => setNextShift(event.target.value),
-												className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
-												children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-													value: item.id,
-													children: item.id
-												}, item.id))
-											})]
-										})]
-									}),
-									error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-2.5 text-rose-600",
-										children: error
-									}) : null,
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "submit",
-										className: "mt-4 w-full rounded-xl bg-[#1d321b] px-4 py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
-										children: "Save seat"
-									})
-								]
-							})
-						})
-					}), document.body) : null,
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-4 sm:p-6",
+					children: [visibleRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rounded-xl border border-dashed border-[#dcd3c4] bg-[#faf7f1] px-5 py-10 text-center",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-sm font-semibold text-[#1c1915]",
+							children: onlyAllFree ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : "Search se koi seat match nahi hui."
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-[#6b6257]",
+							children: "Filter reset karke sabhi 100 seats dekhein."
+						})]
+					}) : viewMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10",
-						children: Array.from({ length: SEATS }, (_, index) => {
-							const seat = index + 1;
-							const member = sitting.get(seat) ?? waiting.get(seat);
-							const parkedSeat = Boolean(member) && waiting.has(seat) && !sitting.has(seat);
-							const first = member?.name.split(" ")[0] ?? "";
+						children: visibleRows.map((row) => {
+							const seat = row.seat;
+							const slotForSelected = shift === "All" ? null : row.slots.find((s) => s.shift === shift);
+							const member = shift === "All" ? row.occupiedSlots[0]?.member : slotForSelected?.member;
+							const parkedSeat = shift === "All" ? row.heldOnly : Boolean(member) && Boolean(slotForSelected?.isHeld);
+							const subLabel = shift === "All" ? row.allVacant ? "All Free" : row.occupiedSlots.map((s) => s.short).join("·") : member ? member.name.split(" ")[0] : "Open";
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => openSeat(seat),
-								title: member ? member.name : "Available",
+								title: shift === "All" ? row.allVacant ? `Seat ${seat}: Sab shift me khali` : row.occupiedSlots.map((s) => `${s.shift}: ${s.member?.name}`).join(" | ") : member ? `${member.name} (${member.phone})` : "Available",
 								className: `flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${parkedSeat ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]" : member ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]" : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"} ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`,
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: `size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}` }),
@@ -3881,13 +3974,69 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "mt-1 line-clamp-1 w-full text-[11.5px] font-semibold capitalize leading-tight opacity-90",
-										children: member ? first : "Open"
+										children: subLabel
 									})
 								]
 							}, seat);
 						})
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-x-auto rounded-xl border border-[#ece4d7]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+							className: "w-full min-w-[600px] border-collapse text-left text-xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								className: "border-b border-[#ece4d7] bg-[#faf7f1] text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3.5 py-2.5",
+										children: "Seat"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3.5 py-2.5",
+										children: "Status"
+									}),
+									SHIFTS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+										className: "px-3 py-2.5",
+										children: s.id
+									}, s.id))
+								]
+							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+								className: "divide-y divide-[#efe9de]",
+								children: visibleRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+									onClick: () => openSeat(row.seat),
+									className: "cursor-pointer bg-[#fffdf8] transition-colors hover:bg-[#faf7f1]",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+											className: "px-3.5 py-2.5 font-bold text-[#14120e] tabular-nums",
+											children: ["Seat ", String(row.seat).padStart(2, "0")]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "px-3.5 py-2.5",
+											children: row.allVacant ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "inline-flex rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#1a361b]",
+												children: "Sab Shift Khali"
+											}) : row.heldOnly ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "inline-flex rounded-full border border-[#d1ad55] bg-[#f5e7c4] px-2.5 py-0.5 text-[11px] font-semibold text-[#4e3911]",
+												children: "Expired Held"
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex rounded-full border border-[#f0cdd2] bg-[#fbecee] px-2.5 py-0.5 text-[11px] font-semibold text-[#b93848]",
+												children: [row.occupiedSlots.length, "/4 Shifts Filled"]
+											})
+										}),
+										row.slots.map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "px-3 py-2.5",
+											children: slot.member ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `inline-block max-w-[120px] truncate rounded-md px-2 py-0.5 font-medium capitalize ${slot.isHeld ? "bg-[#f5e7c4] text-[#4e3911]" : "bg-[#fbecee] text-[#8e2230]"}`,
+												children: slot.member.name
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-medium text-[#2a4427]",
+												children: "Vacant"
+											})
+										}, slot.shift))
+									]
+								}, row.seat))
+							})]
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0eae0] pt-3.5 text-xs text-[#665e53]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -3903,56 +4052,585 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave }) {
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }), " Expired (Held)"]
 							})
 						]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
+						children: shift === "All" ? "Sab Shift Me Khali Seats (All-Shift Vacant)" : `Occupied seats · ${shift}`
+					}), shift === "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-xs font-bold text-[#1a361b] tabular-nums",
+						children: [allFreeCount, " Seats"]
+					}) : null]
+				}), shift === "All" ? allFreeCount === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2 text-[13.5px] text-[#7c7367]",
+					children: "Abhi koi bhi seat sabhi 4 shift me khali nahi hai."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mt-3 flex flex-wrap gap-2",
+					children: seatRows.filter((row) => row.allVacant).map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => openSeat(row.seat),
+						className: "inline-flex items-center gap-1.5 rounded-xl border border-[#c7ddc5] bg-[#edf5ec] px-3 py-1.5 text-xs font-bold text-[#1a361b] hover:bg-[#e1ede0]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-3.5 text-[#325930]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Seat ", row.seat] })]
+					}, row.seat))
+				}) : full === 0 && parked === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2 text-[13.5px] text-[#7c7367]",
+					children: "All seats in this shift are currently available."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+					className: "mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3",
+					children: [[...sitting.entries()].sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex min-w-0 items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#b93848]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
+								children: [
+									"Seat ",
+									seat,
+									" · ",
+									member.name
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "shrink-0 text-xs font-medium text-[#70675b] tabular-nums",
+							children: [places(member).length, " shift"]
+						})]
+					}, member.id)), [...waiting.entries()].filter(([seat]) => !sitting.has(seat)).sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex min-w-0 items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#8a6624]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
+								children: [
+									"Seat ",
+									seat,
+									" · ",
+									member.name
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "shrink-0 text-xs font-semibold text-[#8a6624]",
+							children: "Expire"
+						})]
+					}, `hold-${member.id}`))]
+				})]
+			}),
+			picked && pickedRow && shift === "All" && !activeInspectShift && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
+				onClick: () => setPicked(null),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex min-h-full items-center justify-center py-4",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						onClick: (event) => event.stopPropagation(),
+						className: "w-full max-w-md overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							className: "flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-lg font-bold tabular-nums",
+								children: [
+									"Seat ",
+									String(picked).padStart(2, "0"),
+									" · All Shifts"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-0.5 text-xs text-[#b9cab5]",
+								children: [pickedRow.occupiedSlots.length, "/4 shifts occupied"]
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPicked(null),
+								className: "rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25",
+								children: "Close"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[#efe9de] p-4",
+							children: pickedRow.slots.map((slot) => {
+								const timeText = desk.shifts.find((item) => item.id === slot.shift)?.time ?? "";
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-sm font-bold text-[#14120e]",
+											children: [
+												slot.shift,
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-normal text-[#7c7367]",
+													children: timeText
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-0.5 truncate text-xs font-medium text-[#474037] capitalize",
+											children: slot.member ? `${slot.member.name} (${slot.member.phone})${slot.isHeld ? " · Expire" : ""}` : "Khali (Available)"
+										})]
+									}), slot.member ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => openSeat(picked, slot.shift),
+										className: "shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+										children: "View / Edit"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => openSeat(picked, slot.shift),
+										className: "shrink-0 rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
+										children: "Assign"
+									})]
+								}, slot.shift);
+							})
+						})]
 					})
-				]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-				className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
-				children: ["Occupied seats · ", shift]
-			}), full === 0 && parked === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-2 text-[13.5px] text-[#7c7367]",
-				children: "All seats in this shift are currently available."
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-				className: "mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3",
-				children: [[...sitting.entries()].sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: "flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "flex min-w-0 items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#b93848]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
+				})
+			}), document.body) : null,
+			picked && activeInspectShift && chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
+				onClick: () => {
+					setPicked(null);
+					setInspectShift(null);
+					setEditing(false);
+					setRenewing(false);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex min-h-full items-center justify-center py-4",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "w-full max-w-lg",
+						onClick: (event) => event.stopPropagation(),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => {
+								setPicked(null);
+								setInspectShift(null);
+								setEditing(false);
+								setRenewing(false);
+							},
+							className: "mb-3 rounded-xl border border-[#e0d8cb] bg-[#fffdf8] px-4 py-2 text-xs font-semibold text-[#1c1915] shadow-sm hover:bg-[#f2ece1]",
+							children: "Close"
+						}), !editing ? (() => {
+							const totalRenewals = renewalCountOf(chosen, payments);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								className: "overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+										className: "flex items-center gap-3.5 bg-[#1b331a] px-5 py-5 text-[#fffdf8]",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "grid size-12 shrink-0 place-items-center rounded-full bg-[#e2c275]/20 text-[#e8ca7f]",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserRound, { className: "size-6" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0 flex-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "truncate text-xl font-bold capitalize tracking-tight",
+													children: chosen.name
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "mt-0.5 text-xs text-[#b9cab5] tabular-nums",
+													children: [
+														"Seat ",
+														String(picked).padStart(2, "0"),
+														" · NL",
+														String(picked).padStart(3, "0")
+													]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex shrink-0 flex-col items-end gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`,
+													children: stillIn(chosen.expiry) ? "Active" : "Expire"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "rounded-md bg-[#e5c779]/20 px-2 py-0.5 text-[11px] font-semibold text-[#f3dca0] tabular-nums",
+													children: [
+														totalRenewals,
+														" ",
+														totalRenewals === 1 ? "Renewal" : "Renewals"
+													]
+												})]
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-x-5 gap-y-5 p-5",
+										children: [[
+											["Phone", chosen.phone],
+											["Address", chosen.address || "Jamui, Bihar"],
+											["Shift", desk.plans.find((plan) => plan.shifts.length === places(chosen).length && plan.shifts.every((item) => places(chosen).some((hold) => hold.shift === item)))?.time || places(chosen).map((hold) => hold.shift).join(", ")],
+											["Plan", `${monthSpan(chosen.joined || monthBefore(chosen.expiry), chosen.expiry)} Month`],
+											["Admission", pretty(chosen.joined || monthBefore(chosen.expiry))],
+											["Expiry", pretty(chosen.expiry)],
+											["Fees", `${rupee(payments.filter((payment) => payment.status === "Confirmed" && payFor(chosen, payment)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0))} · ${payments.some((payment) => payment.status === "Confirmed" && payFor(chosen, payment)) ? "Paid" : "Due"}`]
+										].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-medium text-[#7c7367]",
+											children: label
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-1 text-[15px] leading-snug font-semibold text-[#1c1915] tabular-nums",
+											children: value
+										})] }, label)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs font-medium text-[#7c7367]",
+											children: "Total Renewals"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mt-1 flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: `text-[15px] leading-snug font-semibold tabular-nums ${totalRenewals > 0 ? "text-[#1d321b]" : "text-[#1c1915]"}`,
+												children: totalRenewals === 0 ? "0 (New)" : `${totalRenewals} ${totalRenewals === 1 ? "Time" : "Times"}`
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "inline-flex items-center gap-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													disabled: totalRenewals <= 0,
+													onClick: () => onUpdateRenewals(chosen, totalRenewals - 1),
+													"aria-label": "Decrease total renewals",
+													className: "grid size-6 place-items-center rounded-md border border-[#d8cfc0] bg-[#faf7f1] text-xs font-bold text-[#1c1915] hover:bg-[#efe7d9] disabled:opacity-40",
+													children: "−"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => onUpdateRenewals(chosen, totalRenewals + 1),
+													"aria-label": "Add one renewal",
+													className: "rounded-md bg-[#1d321b] px-2 py-0.5 text-[11px] font-bold text-[#fffdf8] hover:bg-[#2a4427]",
+													children: "+1 Add"
+												})]
+											})]
+										})] })]
+									}),
+									held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "px-5 text-xs font-medium text-[#8a6624]",
+										children: "Plan expired. This seat stays held in gold until reassigned."
+									}) : null,
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-2.5 border-t border-[#f0eae0] p-5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												primeDraftForMember(chosen, picked);
+												setRenewing(false);
+												setEditing(true);
+											},
+											className: "rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+											children: "Edit Profile"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												const today = dayStamp(0);
+												setDraft({
+													...draft,
+													joined: today,
+													months: "1",
+													expiry: addMonth(today),
+													renewals: String(Math.min(999, totalRenewals + 1))
+												});
+												setRenewing(true);
+												setEditing(true);
+											},
+											className: "rounded-xl bg-[#1d321b] py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
+											children: "Renew Plan"
+										})]
+									})
+								]
+							});
+						})() : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: saveStudent,
+							className: "space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl",
 							children: [
-								"Seat ",
-								seat,
-								" · ",
-								member.name
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-semibold text-[#1c1915]",
+									children: [
+										"Seat ",
+										picked,
+										" · ",
+										chosen.name,
+										" · ",
+										held(chosen.expiry) ? "Expired (Held)" : `${places(chosen).length} shift`,
+										" · ",
+										draft.months,
+										" month"
+									]
+								}),
+								held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-xs text-[#8a6624]",
+									children: "Extend the months and save to reactivate this seat for the same student."
+								}) : null,
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "block text-[#5a5247]",
+									children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										value: draft.name,
+										onChange: (event) => setDraft({
+											...draft,
+											name: event.target.value
+										}),
+										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "block text-[#5a5247]",
+									children: ["Mobile", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										value: draft.phone,
+										onChange: (event) => setDraft({
+											...draft,
+											phone: event.target.value
+										}),
+										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "block text-[#5a5247]",
+									children: ["Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										value: draft.address,
+										onChange: (event) => setDraft({
+											...draft,
+											address: event.target.value
+										}),
+										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "text-[#5a5247]",
+											children: ["Fee Paid", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 0,
+												value: draft.fee,
+												onChange: (event) => setDraft({
+													...draft,
+													fee: event.target.value
+												}),
+												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "text-[#5a5247]",
+											children: ["Start Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "date",
+												value: draft.joined,
+												onChange: (event) => setDraft({
+													...draft,
+													joined: event.target.value,
+													expiry: addMonths(event.target.value, Number(draft.months) || 1)
+												}),
+												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "text-[#5a5247]",
+											children: ["Duration (Months)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "number",
+												min: 1,
+												max: 12,
+												value: draft.months,
+												onChange: (event) => {
+													const months = event.target.value;
+													setDraft({
+														...draft,
+														months,
+														expiry: addMonths(draft.joined, Number(months) || 1)
+													});
+												},
+												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[#5a5247]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												htmlFor: "seat-edit-renewals",
+												className: "block",
+												children: "Total Renewals"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "mt-1 flex items-center gap-1.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setDraft({
+															...draft,
+															renewals: String(Math.max(0, (Number(draft.renewals) || 0) - 1))
+														}),
+														className: "grid size-9 shrink-0 place-items-center rounded-xl border border-[#e4ddd2] bg-[#faf7f1] text-base font-bold text-[#1c1915] hover:bg-[#efe7d9]",
+														"aria-label": "Decrease total renewals",
+														children: "−"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+														id: "seat-edit-renewals",
+														type: "number",
+														min: 0,
+														max: 999,
+														value: draft.renewals,
+														onChange: (event) => setDraft({
+															...draft,
+															renewals: event.target.value
+														}),
+														className: "w-full min-w-0 rounded-xl border border-[#e4ddd2] px-2 py-2 text-center font-semibold tabular-nums text-[#14120e]"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => setDraft({
+															...draft,
+															renewals: String(Math.min(999, (Number(draft.renewals) || 0) + 1))
+														}),
+														className: "grid size-9 shrink-0 place-items-center rounded-xl bg-[#1d321b] text-xs font-bold text-[#fffdf8] hover:bg-[#2a4427]",
+														"aria-label": "Add one renewal",
+														children: "+1"
+													})
+												]
+											})]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs text-[#7c7367]",
+									children: [
+										pretty(draft.joined),
+										" to ",
+										pretty(draft.expiry)
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid gap-2 sm:grid-cols-2",
+									children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-xl border border-[#e4ddd2] p-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "flex items-center gap-2 font-medium text-[#1c1915]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: draft.picks[item.id],
+												onChange: () => setDraft({
+													...draft,
+													picks: {
+														...draft.picks,
+														[item.id]: !draft.picks[item.id]
+													}
+												})
+											}), item.id]
+										}), draft.picks[item.id] ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+											value: draft.seats[item.id],
+											onChange: (event) => setDraft({
+												...draft,
+												seats: {
+													...draft.seats,
+													[item.id]: event.target.value
+												}
+											}),
+											className: "mt-2 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]",
+											children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+												value: index + 1,
+												children: ["Seat ", index + 1]
+											}, index + 1))
+										}) : null]
+									}, item.id))
+								}),
+								error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-[#b93848]",
+									children: error
+								}) : null,
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setEditing(false),
+										className: "rounded-xl border border-[#e4ddd2] px-4 py-2",
+										children: "Back"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "submit",
+										className: "rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]",
+										children: "Save student"
+									})]
+								})
 							]
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "shrink-0 text-xs font-medium text-[#70675b] tabular-nums",
-						children: [places(member).length, " shift"]
-					})]
-				}, member.id)), [...waiting.entries()].filter(([seat]) => !sitting.has(seat)).sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: "flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "flex min-w-0 items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#8a6624]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
-							children: [
-								"Seat ",
-								seat,
-								" · ",
-								member.name
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "shrink-0 text-xs font-semibold text-[#8a6624]",
-						children: "Expire"
-					})]
-				}, `hold-${member.id}`))]
-			})]
-		})]
+					})
+				})
+			}), document.body) : null,
+			picked && activeInspectShift && !chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
+				onClick: () => {
+					setPicked(null);
+					setInspectShift(null);
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex min-h-full items-center justify-center py-4",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: save,
+						onClick: (event) => event.stopPropagation(),
+						className: "w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-[17px] font-bold text-[#1c1915]",
+									children: [
+										"Seat ",
+										picked,
+										" is available"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setPicked(null);
+										setInspectShift(null);
+									},
+									className: "rounded-lg border border-[#e0d8cb] bg-[#faf7f1] px-3 py-1 text-xs font-semibold text-[#1c1915] hover:bg-[#f2ece1]",
+									children: "Close"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "mt-3.5 block font-medium text-[#474037]",
+								children: ["Assign Member", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: who,
+									onChange: (event) => setWho(event.target.value),
+									className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "",
+										children: "Select member"
+									}), people.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: member.id,
+										children: [
+											member.name,
+											" · ",
+											placeText(member)
+										]
+									}, member.id))]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-3 grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "font-medium text-[#474037]",
+									children: ["Seat", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										value: nextSeat,
+										onChange: (event) => setNextSeat(event.target.value),
+										className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px] tabular-nums",
+										children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: index + 1,
+											children: ["Seat ", index + 1]
+										}, index + 1))
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "font-medium text-[#474037]",
+									children: ["Shift", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										value: nextShift,
+										onChange: (event) => setNextShift(event.target.value),
+										className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
+										children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: item.id,
+											children: item.id
+										}, item.id))
+									})]
+								})]
+							}),
+							error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2.5 text-[#b93848]",
+								children: error
+							}) : null,
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "submit",
+								className: "mt-4 w-full rounded-xl bg-[#1d321b] px-4 py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
+								children: "Save seat"
+							})
+						]
+					})
+				})
+			}), document.body) : null
+		]
 	});
 }
 function Shifts({ members, onOpenShift }) {
@@ -4168,7 +4846,7 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 		]
 	});
 }
-function Renewals({ expiring, expired, former, onRemind, onRenew }) {
+function Renewals({ expiring, expired, former, payments, onRemind, onRenew }) {
 	const gone = former.filter((member) => !expired.some((item) => item.id === member.id));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "grid gap-3 xl:grid-cols-2",
@@ -4187,7 +4865,9 @@ function Renewals({ expiring, expired, former, onRemind, onRenew }) {
 						placeText(member),
 						" · ",
 						daysLeft(member.expiry),
-						" days"
+						" days · ",
+						renewalCountOf(member, payments),
+						" renewals"
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => onRemind(member),
@@ -4210,7 +4890,10 @@ function Renewals({ expiring, expired, former, onRemind, onRenew }) {
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 							member.name,
 							" · ",
-							placeText(member)
+							placeText(member),
+							" · ",
+							renewalCountOf(member, payments),
+							" renewals"
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => onRenew(member),
@@ -4227,7 +4910,10 @@ function Renewals({ expiring, expired, former, onRemind, onRenew }) {
 								" · ",
 								placeText(member),
 								" · ",
-								pretty(member.expiry)
+								pretty(member.expiry),
+								" · ",
+								renewalCountOf(member, payments),
+								" renewals"
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "text-xs text-slate-500",

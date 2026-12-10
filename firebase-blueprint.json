@@ -150,6 +150,7 @@
         "address": { "type": "string", "maxLength": 240 },
         "idProof": { "type": "string", "maxLength": 60 },
         "idNumber": { "type": "string", "maxLength": 60 },
+        "renewals": { "type": "number", "description": "Total plan renewals completed by this student." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

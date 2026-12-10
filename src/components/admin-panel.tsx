@@ -5,20 +5,27 @@ import {
   Bell,
   BookOpen,
   Calendar,
+  Check,
   Clock,
+  CloudSun,
   CreditCard,
   CircleHelp,
   LayoutDashboard,
+  LayoutGrid,
+  List,
   LogOut,
   Megaphone,
   MessageCircle,
+  Moon,
   Plus,
   Search,
   Settings,
+  Sun,
   Trash2,
   UserRound,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -171,6 +178,7 @@ type Member = {
   address?: string;
   idProof?: string;
   idNumber?: string;
+  renewals?: number;
 };
 
 type Payment = {
@@ -323,6 +331,14 @@ function addMonths(iso: string, count: number) {
 function payFor(member: Member, payment: Payment) {
   if (payment.phone) return payment.phone === member.phone && payment.name === member.name;
   return payment.name === member.name;
+}
+
+function renewalCountOf(member: Member, payments: Payment[]) {
+  if (typeof member.renewals === "number" && Number.isFinite(member.renewals)) {
+    return Math.min(999, Math.max(0, Math.round(member.renewals)));
+  }
+  const confirmedCount = payments.filter((payment) => payment.status === "Confirmed" && payFor(member, payment)).length;
+  return Math.max(0, confirmedCount - 1);
 }
 
 function withHolds(member: Member, holds: Hold[]): Member {
@@ -522,7 +538,7 @@ function AdminDesk() {
   const [waText, setWaText] = useState("Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.");
   const [slip, setSlip] = useState<Slip | null>(null);
   const [renewId, setRenewId] = useState<number | null>(null);
-  const [seatShift, setSeatShift] = useState<Shift>("Morning");
+  const [seatShift, setSeatShift] = useState<"All" | Shift>("All");
   const skipSave = useRef(true);
   const dirty = useRef(false);
   const fromServer = useRef(false);
@@ -711,7 +727,7 @@ function AdminDesk() {
     if (!opened) window.location.href = url;
   }
 
-  function renew(member: Member, plan: { joined: string; expiry: string; holds: Hold[] }) {
+  function renew(member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number }) {
     if (!plan.holds.length || !plan.joined || !plan.expiry || plan.expiry <= plan.joined) {
       note("Nayi date aur kam se kam ek seat chuno.");
       return false;
@@ -725,12 +741,36 @@ function AdminDesk() {
       (current) => ({
         ...current,
         members: current.members.map((item) =>
-          item.id === member.id ? withHolds({ ...item, joined: plan.joined, expiry: plan.expiry }, plan.holds) : item,
+          item.id === member.id
+            ? withHolds(
+                {
+                  ...item,
+                  joined: plan.joined,
+                  expiry: plan.expiry,
+                  renewals:
+                    typeof plan.renewals === "number" && Number.isFinite(plan.renewals)
+                      ? Math.min(999, Math.max(0, Math.round(plan.renewals)))
+                      : Math.min(999, renewalCountOf(item, current.payments) + 1),
+                },
+                plan.holds,
+              )
+            : item,
         ),
       }),
       `${member.name} ab ${pretty(plan.joined)} se ${pretty(plan.expiry)} tak`,
     );
     return true;
+  }
+
+  function setMemberRenewals(member: Member, count: number) {
+    const nextCount = Math.min(999, Math.max(0, Math.round(Number(count) || 0)));
+    commit(
+      (current) => ({
+        ...current,
+        members: current.members.map((item) => (item.id === member.id ? { ...item, renewals: nextCount } : item)),
+      }),
+      `${member.name} · Total Renewals: ${nextCount}`,
+    );
   }
 
   function moveSeat(member: Member, seat: number, shift: Shift, from?: Shift) {
@@ -753,7 +793,7 @@ function AdminDesk() {
 
   function saveStudent(
     member: Member,
-    draft: { name: string; phone: string; joined: string; expiry: string; fee: number; holds: Hold[]; address: string },
+    draft: { name: string; phone: string; joined: string; expiry: string; fee: number; holds: Hold[]; address: string; renewed?: boolean; renewals?: number },
   ) {
     const phone = draft.phone.replace(/\D/g, "").slice(-10);
     if (draft.name.trim().length < 2 || !/^[6-9]\d{9}$/.test(phone)) {
@@ -770,8 +810,22 @@ function AdminDesk() {
       return false;
     }
     commit((current) => {
+      const nextRenewals =
+        typeof draft.renewals === "number" && Number.isFinite(draft.renewals)
+          ? Math.min(999, Math.max(0, Math.round(draft.renewals)))
+          : draft.renewed || draft.expiry > member.expiry
+            ? Math.min(999, renewalCountOf(member, current.payments) + 1)
+            : member.renewals;
       const nextMember = withHolds(
-        { ...member, name: draft.name.trim(), phone, joined: draft.joined, expiry: draft.expiry, address: draft.address.trim() },
+        {
+          ...member,
+          name: draft.name.trim(),
+          phone,
+          joined: draft.joined,
+          expiry: draft.expiry,
+          address: draft.address.trim(),
+          ...(nextRenewals !== undefined ? { renewals: nextRenewals } : {}),
+        },
         draft.holds,
       );
       let payments = current.payments.map((payment) =>
@@ -1432,6 +1486,7 @@ function AdminDesk() {
               }}
               onRemove={removeMember}
               onRenew={renew}
+              onUpdateRenewals={setMemberRenewals}
               renewId={renewId}
               onReceipt={(member, payment) => setSlip(slipOf(member, payment))}
               former={data.former ?? []}
@@ -1447,6 +1502,8 @@ function AdminDesk() {
               onShiftChange={setSeatShift}
               onMove={moveSeat}
               onSave={saveStudent}
+              onUpdateRenewals={setMemberRenewals}
+              onAddMember={() => setView("members")}
             />
           ) : null}
           {view === "shifts" ? (
@@ -1479,6 +1536,7 @@ function AdminDesk() {
               expiring={expiring}
               expired={expired}
               former={data.former ?? []}
+              payments={data.payments}
               onRemind={remind}
               onRenew={(member) => {
                 setRenewId(member.id);
@@ -2384,6 +2442,7 @@ function Members({
   onAdd,
   onRemove,
   onRenew,
+  onUpdateRenewals,
   onReceipt,
   renewId,
   former,
@@ -2395,7 +2454,8 @@ function Members({
   payments: Payment[];
   onAdd: (member: Member, payment: Payment | null) => void;
   onRemove: (member: Member) => void;
-  onRenew: (member: Member, plan: { joined: string; expiry: string; holds: Hold[] }) => boolean;
+  onRenew: (member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number }) => boolean;
+  onUpdateRenewals: (member: Member, count: number) => void;
   onReceipt: (member: Member, payment: Payment) => void;
   renewId: number | null;
   former: Member[];
@@ -2410,6 +2470,7 @@ function Members({
     start: dayStamp(0),
     months: "1",
     expiry: addMonth(dayStamp(0)),
+    renewals: "1",
     picks: { Morning: true, Afternoon: false, Evening: false, Night: false } as Record<Shift, boolean>,
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
   });
@@ -2435,6 +2496,7 @@ function Members({
       start: dayStamp(0),
       months: "1",
       expiry: addMonth(dayStamp(0)),
+      renewals: String(Math.min(999, renewalCountOf(member, payments) + 1)),
       picks: {
         Morning: holds.some((hold) => hold.shift === "Morning"),
         Afternoon: holds.some((hold) => hold.shift === "Afternoon"),
@@ -2484,6 +2546,7 @@ function Members({
         shift: holds[0].shift,
         joined: form.joined,
         expiry: form.expiry,
+        renewals: 0,
       },
       holds,
     );
@@ -2883,6 +2946,7 @@ function Members({
               .sort((a, b) => b.date.localeCompare(a.date))[0];
             const waiting = mine.find((payment) => payment.status === "Pending" && payment.date >= start);
             const paid = confirmed ? `Paid · ${pretty(confirmed.date)}` : waiting ? "Pending" : "Due";
+            const totalRenewals = renewalCountOf(member, payments);
             return (
               <li key={member.id} className="rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3.5 transition-colors hover:border-[#d5cbb9]">
                 <div className="flex items-start justify-between gap-3">
@@ -2897,8 +2961,28 @@ function Members({
                     <span className="mt-1 block text-[14px] font-medium text-[#524a3f] tabular-nums">
                       {places(member).map((hold) => `${hold.shift} · Seat ${hold.seat}`).join("  |  ")}
                     </span>
-                    <span className="mt-1 block text-[13.5px] text-[#6b6256] tabular-nums">
-                      {monthSpan(member.joined || start, member.expiry)} month · {active ? `Renews ${pretty(member.expiry)}` : `Expired ${pretty(member.expiry)}`}
+                    <span className="mt-1 flex flex-wrap items-center gap-2 text-[13.5px] text-[#6b6256] tabular-nums">
+                      <span>{monthSpan(member.joined || start, member.expiry)} month · {active ? `Renews ${pretty(member.expiry)}` : `Expired ${pretty(member.expiry)}`}</span>
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#d6e4d4] bg-[#edf4ec] px-2 py-0.5 text-[12px] font-semibold text-[#1d321b]">
+                        <span>Renewals: {totalRenewals}</span>
+                        <button
+                          type="button"
+                          aria-label={`Decrease renewals for ${member.name}`}
+                          disabled={totalRenewals <= 0}
+                          onClick={() => onUpdateRenewals(member, totalRenewals - 1)}
+                          className="ml-0.5 rounded px-1 font-bold hover:bg-[#d8e9d6] disabled:opacity-35"
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Add renewal for ${member.name}`}
+                          onClick={() => onUpdateRenewals(member, totalRenewals + 1)}
+                          className="rounded bg-[#1d321b] px-1.5 py-0.5 text-[11px] font-bold text-[#fffdf8] hover:bg-[#2a4427]"
+                        >
+                          +1
+                        </button>
+                      </span>
                     </span>
                   </div>
                   <span className={`shrink-0 text-[13.5px] font-bold ${active ? "text-[#223c20]" : "text-[#a12f3d]"}`}>
@@ -2935,7 +3019,8 @@ function Members({
                 onSubmit={(event) => {
                   event.preventDefault();
                   const holds = SHIFTS.filter((item) => plan.picks[item.id]).map((item) => ({ shift: item.id, seat: Number(plan.seats[item.id]) }));
-                  if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds })) setRenewFor(null);
+                  const renewals = Math.min(999, Math.max(0, Math.round(Number(plan.renewals) || 0)));
+                  if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds, renewals })) setRenewFor(null);
                 }}
                 className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
               >
@@ -2979,15 +3064,47 @@ function Members({
                       />
                     </label>
                   </div>
-                  <label className="block text-[13px] font-semibold text-[#3f382f]">
-                    Expiry Date
-                    <input
-                      type="date"
-                      value={plan.expiry}
-                      onChange={(event) => setPlan({ ...plan, expiry: event.target.value })}
-                      className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
-                    />
-                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block text-[13px] font-semibold text-[#3f382f]">
+                      Expiry Date
+                      <input
+                        type="date"
+                        value={plan.expiry}
+                        onChange={(event) => setPlan({ ...plan, expiry: event.target.value })}
+                        className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                      />
+                    </label>
+                    <div className="text-[13px] font-semibold text-[#3f382f]">
+                      <label htmlFor="member-plan-renewals" className="block">Total Renewals (Auto +1)</label>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPlan({ ...plan, renewals: String(Math.max(0, (Number(plan.renewals) || 0) - 1)) })}
+                          className="grid size-9.5 shrink-0 place-items-center rounded-xl border border-[#d8cfc0] bg-[#faf7f1] text-base font-bold text-[#1c1915] hover:bg-[#efe7d9]"
+                          aria-label="Decrease total renewals"
+                        >
+                          −
+                        </button>
+                        <input
+                          id="member-plan-renewals"
+                          type="number"
+                          min={0}
+                          max={999}
+                          value={plan.renewals}
+                          onChange={(event) => setPlan({ ...plan, renewals: event.target.value })}
+                          className="w-full min-w-0 rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-2.5 py-2 text-center text-[14.5px] font-bold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPlan({ ...plan, renewals: String(Math.min(999, (Number(plan.renewals) || 0) + 1)) })}
+                          className="grid size-9.5 shrink-0 place-items-center rounded-xl bg-[#1d321b] text-xs font-bold text-[#fffdf8] hover:bg-[#2a4427]"
+                          aria-label="Add one renewal"
+                        >
+                          +1
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                   <div>
                     <p className="mb-2 text-[13px] font-semibold text-[#3f382f]">Shifts &amp; Seats</p>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -3129,6 +3246,13 @@ function Members({
   );
 }
 
+function shiftIconOf(shift: Shift) {
+  if (shift === "Morning") return Sun;
+  if (shift === "Afternoon") return CloudSun;
+  if (shift === "Evening") return Clock;
+  return Moon;
+}
+
 function Seats({
   members,
   payments,
@@ -3136,21 +3260,31 @@ function Seats({
   onShiftChange,
   onMove,
   onSave,
+  onUpdateRenewals,
+  onAddMember,
 }: {
   members: Member[];
   payments: Payment[];
-  shift: Shift;
-  onShiftChange: (shift: Shift) => void;
+  shift: "All" | Shift;
+  onShiftChange: (shift: "All" | Shift) => void;
   onMove: (member: Member, seat: number, shift: Shift, from?: Shift) => boolean;
-  onSave: (member: Member, draft: { name: string; phone: string; joined: string; expiry: string; fee: number; holds: Hold[]; address: string }) => boolean;
+  onSave: (member: Member, draft: { name: string; phone: string; joined: string; expiry: string; fee: number; holds: Hold[]; address: string; renewed?: boolean; renewals?: number }) => boolean;
+  onUpdateRenewals: (member: Member, count: number) => void;
+  onAddMember?: () => void;
 }) {
   const setShift = onShiftChange;
+  const [onlyAllFree, setOnlyAllFree] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [seatQuery, setSeatQuery] = useState("");
   const [picked, setPicked] = useState<number | null>(null);
+  const [inspectShift, setInspectShift] = useState<Shift | null>(null);
   const [who, setWho] = useState("");
   const [nextSeat, setNextSeat] = useState("1");
   const [nextShift, setNextShift] = useState<Shift>("Morning");
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [renewing, setRenewing] = useState(false);
+  const seatGridRef = useRef<HTMLDivElement | null>(null);
   const [draft, setDraft] = useState({
     name: "",
     phone: "",
@@ -3158,35 +3292,125 @@ function Seats({
     expiry: addMonth(dayStamp(0)),
     months: "1",
     fee: "0",
+    renewals: "0",
     address: "Jamui, Bihar",
     picks: { Morning: true, Afternoon: false, Evening: false, Night: false } as Record<Shift, boolean>,
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
   });
-  const sitting = new Map<number, Member>();
-  const waiting = new Map<number, Member>();
-  for (const member of members) {
-    const hold = places(member).find((item) => item.shift === shift);
-    if (!hold) continue;
-    if (stillIn(member.expiry)) sitting.set(hold.seat, member);
-    else if (held(member.expiry) && !sitting.has(hold.seat)) waiting.set(hold.seat, member);
-  }
-  const full = sitting.size;
-  const parked = [...waiting.keys()].filter((seat) => !sitting.has(seat)).length;
-  const empty = SEATS - full - parked;
-  const chosen = picked ? sitting.get(picked) ?? waiting.get(picked) : undefined;
-  const people = members.filter((member) => stillIn(member.expiry));
-  const desk = useDesk();
 
-  function openSeat(seat: number) {
-    const member = sitting.get(seat) ?? waiting.get(seat);
-    const hold = member ? places(member).find((item) => item.shift === shift) : undefined;
-    setPicked(seat);
-    setError("");
-    setEditing(false);
-    setNextSeat(String(hold?.seat ?? seat));
-    setNextShift(hold?.shift ?? shift);
-    setWho(member ? String(member.id) : "");
-    if (!member) return;
+  useEffect(() => {
+    if (shift !== "All" && onlyAllFree) {
+      setOnlyAllFree(false);
+    }
+  }, [shift, onlyAllFree]);
+
+  function showAllShifts() {
+    setShift("All");
+    setOnlyAllFree(false);
+    setPicked(null);
+    setInspectShift(null);
+  }
+
+  function showOnlyAllFree() {
+    setShift("All");
+    setOnlyAllFree(true);
+    setPicked(null);
+    setInspectShift(null);
+    seatGridRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  const desk = useDesk();
+  const todayKey = dayStamp(0);
+
+  const seatShiftMap = useMemo(() => {
+    const byShift: Record<Shift, { active: Map<number, Member>; heldMap: Map<number, Member> }> = {
+      Morning: { active: new Map(), heldMap: new Map() },
+      Afternoon: { active: new Map(), heldMap: new Map() },
+      Evening: { active: new Map(), heldMap: new Map() },
+      Night: { active: new Map(), heldMap: new Map() },
+    };
+    for (const member of members) {
+      for (const hold of places(member)) {
+        const bucket = byShift[hold.shift];
+        if (!bucket) continue;
+        if (stillIn(member.expiry)) bucket.active.set(hold.seat, member);
+        else if (held(member.expiry) && !bucket.active.has(hold.seat)) bucket.heldMap.set(hold.seat, member);
+      }
+    }
+    return byShift;
+  }, [members]);
+
+  const seatRows = useMemo(() => {
+    return Array.from({ length: SEATS }, (_, index) => {
+      const seat = index + 1;
+      const slots = SHIFTS.map((s) => {
+        const activeMember = seatShiftMap[s.id].active.get(seat);
+        const heldMember = activeMember ? undefined : seatShiftMap[s.id].heldMap.get(seat);
+        return {
+          shift: s.id,
+          short: s.id[0],
+          member: activeMember ?? heldMember,
+          isHeld: Boolean(heldMember),
+        };
+      });
+      const occupiedSlots = slots.filter((slot) => Boolean(slot.member));
+      const allVacant = occupiedSlots.length === 0;
+      const heldOnly = occupiedSlots.length > 0 && occupiedSlots.every((slot) => slot.isHeld);
+      const anyActive = occupiedSlots.some((slot) => !slot.isHeld);
+      return { seat, slots, occupiedSlots, allVacant, heldOnly, anyActive };
+    });
+  }, [seatShiftMap]);
+
+  const allFreeCount = useMemo(() => seatRows.filter((row) => row.allVacant).length, [seatRows]);
+  const todayAdmissionsCount = useMemo(
+    () => members.filter((member) => (member.joined || "") === todayKey).length,
+    [members, todayKey],
+  );
+
+  const activeShiftBucket = shift === "All" ? null : seatShiftMap[shift];
+  const sitting = activeShiftBucket ? activeShiftBucket.active : new Map<number, Member>();
+  const waiting = activeShiftBucket ? activeShiftBucket.heldMap : new Map<number, Member>();
+
+  const full =
+    shift === "All"
+      ? seatRows.filter((row) => row.anyActive).length
+      : sitting.size;
+  const parked =
+    shift === "All"
+      ? seatRows.filter((row) => row.heldOnly).length
+      : [...waiting.keys()].filter((seat) => !sitting.has(seat)).length;
+  const empty = SEATS - full - parked;
+
+  const shiftStats = useMemo(() => {
+    return SHIFTS.map((item) => {
+      const configShift = desk.shifts.find((s) => s.id === item.id);
+      const occupiedCount = seatShiftMap[item.id].active.size;
+      const heldCount = [...seatShiftMap[item.id].heldMap.keys()].filter((seat) => !seatShiftMap[item.id].active.has(seat)).length;
+      const usedCount = occupiedCount + heldCount;
+      const freeCount = SEATS - usedCount;
+      const pct = Math.min(100, Math.round((usedCount / SEATS) * 100));
+      return {
+        ...item,
+        time: configShift?.time ?? item.time,
+        occupiedCount,
+        heldCount,
+        usedCount,
+        freeCount,
+        pct,
+      };
+    });
+  }, [desk.shifts, seatShiftMap]);
+
+  const activeInspectShift: Shift | null = shift === "All" ? inspectShift : shift;
+  const pickedRow = picked ? seatRows[picked - 1] : undefined;
+  const chosenSlot =
+    pickedRow && activeInspectShift
+      ? pickedRow.slots.find((slot) => slot.shift === activeInspectShift)
+      : undefined;
+  const chosen = chosenSlot?.member;
+  const people = members.filter((member) => stillIn(member.expiry));
+
+  function primeDraftForMember(member: Member, seat: number) {
     const holds = places(member);
     const joined = member.joined || monthBefore(member.expiry);
     const paid = payments
@@ -3199,6 +3423,7 @@ function Seats({
       expiry: member.expiry,
       months: String(monthSpan(joined, member.expiry)),
       fee: String(paid),
+      renewals: String(renewalCountOf(member, payments)),
       address: member.address || "Jamui, Bihar",
       picks: {
         Morning: holds.some((item) => item.shift === "Morning"),
@@ -3215,6 +3440,35 @@ function Seats({
     });
   }
 
+  function openSeat(seat: number, targetShift?: Shift) {
+    const row = seatRows[seat - 1];
+    setPicked(seat);
+    setError("");
+    setEditing(false);
+    setRenewing(false);
+
+    if (shift === "All" && !targetShift) {
+      if (row.allVacant) {
+        setInspectShift("Morning");
+        setNextSeat(String(seat));
+        setNextShift("Morning");
+        setWho("");
+      } else {
+        setInspectShift(null);
+      }
+      return;
+    }
+
+    const useShift = targetShift ?? (shift === "All" ? "Morning" : shift);
+    setInspectShift(useShift);
+    const slot = row.slots.find((item) => item.shift === useShift);
+    const member = slot?.member;
+    setNextSeat(String(seat));
+    setNextShift(useShift);
+    setWho(member ? String(member.id) : "");
+    if (member) primeDraftForMember(member, seat);
+  }
+
   function saveStudent(event: FormEvent) {
     event.preventDefault();
     if (!chosen) return;
@@ -3227,8 +3481,14 @@ function Seats({
       fee: Number(draft.fee) || 0,
       holds,
       address: draft.address,
+      renewed: renewing || draft.expiry > chosen.expiry,
+      renewals: Math.min(999, Math.max(0, Math.round(Number(draft.renewals) || 0))),
     });
     setError(ok ? "" : "Save nahi hua. Upar wala message dekho.");
+    if (ok) {
+      setEditing(false);
+      setRenewing(false);
+    }
   }
 
   function save(event: FormEvent) {
@@ -3239,79 +3499,562 @@ function Seats({
       setError("Pehle member chuno.");
       return;
     }
-    if (!onMove(member, seat, nextShift, chosen ? shift : undefined)) {
+    if (!onMove(member, seat, nextShift, chosen && activeInspectShift ? activeInspectShift : undefined)) {
       setError(`Seat ${seat} ${nextShift} full hai.`);
       return;
     }
     setError("");
     setShift(nextShift);
+    setInspectShift(nextShift);
     setPicked(seat);
   }
 
+  const trimmedQuery = seatQuery.trim().toLowerCase();
+  const visibleRows = useMemo(() => {
+    return seatRows.filter((row) => {
+      if (onlyAllFree && !row.allVacant) return false;
+      if (!trimmedQuery) return true;
+      if (String(row.seat) === trimmedQuery || `seat ${row.seat}`.includes(trimmedQuery)) return true;
+      return row.occupiedSlots.some(
+        (slot) =>
+          slot.member &&
+          (slot.member.name.toLowerCase().includes(trimmedQuery) ||
+            slot.member.phone.toLowerCase().includes(trimmedQuery)),
+      );
+    });
+  }, [onlyAllFree, seatRows, trimmedQuery]);
+
   return (
-    <section className="space-y-6">
-      <div className="overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]">
-        <div className="border-b border-[#ece4d7] p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
-                <Armchair className="size-5" />
-              </span>
-              <div>
-                <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Seat Management</h1>
-                <p className="mt-1 text-[14.5px] text-[#5a5247]">
-                  Select any seat to view student details, edit profiles, or assign a member.
-                </p>
+    <section className="space-y-5">
+      {/* Top Header with Search & Add Member */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+            <Armchair className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]">Seat Management</h1>
+            <p className="mt-0.5 text-[14px] text-[#5a5247]">
+              View, filter and manage all 100 seats across shifts.
+            </p>
+          </div>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3 py-2 text-sm text-[#474037] focus-within:border-[#2a4427] focus-within:bg-[#fffdf8] sm:w-64 sm:flex-initial">
+            <Search className="size-4 shrink-0 text-[#7c7367]" />
+            <input
+              value={seatQuery}
+              onChange={(event) => setSeatQuery(event.target.value)}
+              placeholder="Search Name, Phone or Seat..."
+              className="min-w-0 flex-1 bg-transparent text-[13.5px] text-[#14120e] placeholder:text-[#867c6f] outline-none"
+            />
+            {seatQuery ? (
+              <button
+                type="button"
+                aria-label="Clear seat search"
+                onClick={() => setSeatQuery("")}
+                className="rounded p-0.5 text-[#7c7367] hover:bg-[#ece4d7] hover:text-[#14120e]"
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
+          </label>
+          {onAddMember ? (
+            <button
+              type="button"
+              onClick={onAddMember}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1d321b] px-4 py-2.5 text-[13.5px] font-semibold text-[#fffdf8] shadow-xs transition-colors hover:bg-[#2a4427]"
+            >
+              <Plus className="size-4" />
+              <span>Add Member</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* 4 KPI Summary Cards (Original Namrata Theme Colors) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <button
+          type="button"
+          onClick={showAllShifts}
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
+            shift === "All" && !onlyAllFree
+              ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]"
+              : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"
+          }`}
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]">
+            <Armchair className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6b6257]">Total Seats</p>
+            <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{SEATS}</p>
+          </div>
+        </button>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#f0cdd2] bg-[#fbecee] text-[#b93848]">
+            <Armchair className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Any Shift Occupied" : `${shift} Occupied`}</p>
+            <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{full}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (shift === "All") showOnlyAllFree();
+          }}
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${
+            onlyAllFree
+              ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]"
+              : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"
+          }`}
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#c7ddc5] bg-[#edf5ec] text-[#2a4427]">
+            <Armchair className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6b6257]">{shift === "All" ? "Sab Shift Khali" : "Vacant Seats"}</p>
+            <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#1a361b] tabular-nums">{shift === "All" ? allFreeCount : empty}</p>
+          </div>
+        </button>
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]">
+            <Users className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6b6257]">{parked > 0 ? "Expired (Held)" : "Today's Admissions"}</p>
+            <p className="mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums">{parked > 0 ? parked : todayAdmissionsCount}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter by Shift Bar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)]">
+        <span className="mr-1 text-xs font-semibold tracking-wide text-[#5a5247] uppercase">View Mode:</span>
+        <button
+          type="button"
+          onClick={showAllShifts}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            shift === "All" && !onlyAllFree
+              ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
+              : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"
+          }`}
+        >
+          {shift === "All" && !onlyAllFree ? <Check className="size-3.5" /> : null}
+          <span>All Shifts ({SEATS})</span>
+        </button>
+        <button
+          type="button"
+          onClick={showOnlyAllFree}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            onlyAllFree
+              ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs"
+              : "border-[#c7ddc5] bg-[#fffdf8] text-[#1a361b] hover:bg-[#edf5ec]"
+          }`}
+        >
+          {onlyAllFree ? <Check className="size-3.5" /> : null}
+          <span>Sab Shift Me Khali ({allFreeCount})</span>
+        </button>
+      </div>
+
+      {/* Shift-wise Seat Status (Full-width 4-card bar above the 10-column grid) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {shiftStats.map((item) => {
+          const Icon = shiftIconOf(item.id);
+          const selected = shift === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setShift(item.id);
+                setOnlyAllFree(false);
+                setPicked(null);
+                setInspectShift(null);
+              }}
+              className={`rounded-2xl border p-3.5 text-left transition-all ${
+                selected
+                  ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]"
+                  : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]">
+                    <Icon className="size-3.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[#14120e]">{item.id}</p>
+                    <p className="truncate text-[11px] text-[#6b6257]">{item.time}</p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-lg bg-[#edf5ec] px-2 py-0.5 text-[11px] font-bold text-[#1a361b] tabular-nums">
+                  {item.freeCount} Free
+                </span>
               </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]">
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <span className="size-2.5 rounded-sm bg-[#b93848]" />
-                {shift} Occupied <strong className="font-bold text-[#14120e]">{full}</strong>
+              <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-[#474037] tabular-nums">
+                <span>{item.usedCount} / {SEATS}</span>
+                <span>{item.pct}%</span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#e6dfd3]">
+                <div
+                  className={`h-full rounded-full transition-all ${item.bar}`}
+                  style={{ width: `${item.pct}%` }}
+                />
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Full-Width 10-Column Seat Map Container */}
+      <div ref={seatGridRef} className="overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]">
+        {/* Legend & Grid/List View Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4d7] bg-[#faf7f1]/70 px-4 py-3.5 sm:px-5">
+          {onlyAllFree ? (
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-1 font-bold text-[#1a361b] tabular-nums">
+                <Check className="size-3.5" />
+                <span>Sab Shift Me Khali · {visibleRows.length} Seats</span>
               </span>
-              <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <span className="size-2.5 rounded-sm bg-[#d4ab4e]" />
+              <button
+                type="button"
+                onClick={showAllShifts}
+                className="rounded-lg border border-[#dcd3c4] bg-[#fffdf8] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+              >
+                Show All {SEATS} Seats
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#423c33] tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm bg-[#b93848]" />
+                Occupied <strong className="font-bold text-[#14120e]">{full}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#edf5ec]" />
+                {shift === "All" ? "Sab Shift Khali" : "Available"} <strong className="font-bold text-[#14120e]">{empty}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" />
                 Expired <strong className="font-bold text-[#14120e]">{parked}</strong>
               </span>
-              <span aria-hidden="true" className="hidden text-[#cfc5b5] sm:inline">·</span>
-              <span className="inline-flex items-center gap-1.5 sm:gap-2">
-                <span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" />
-                Available <strong className="font-bold text-[#14120e]">{empty}</strong>
-              </span>
             </div>
-          </div>
+          )}
 
-          <div className="mt-5">
-            <ShiftCardsGrid
-              members={members}
-              selectedShift={shift}
-              nested
-              onSelect={(next) => {
-                setShift(next);
-                setPicked(null);
-              }}
-            />
+          <div className="inline-flex rounded-xl border border-[#dcd3c4] bg-[#fffdf8] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#1d321b] text-[#fffdf8]"
+                  : "text-[#5a5247] hover:text-[#14120e]"
+              }`}
+            >
+              <LayoutGrid className="size-3.5" />
+              <span>Grid View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#1d321b] text-[#fffdf8]"
+                  : "text-[#5a5247] hover:text-[#14120e]"
+              }`}
+            >
+              <List className="size-3.5" />
+              <span>List View</span>
+            </button>
           </div>
         </div>
 
         <div className="p-4 sm:p-6">
-      {picked && chosen && typeof document !== "undefined"
+          {visibleRows.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#dcd3c4] bg-[#faf7f1] px-5 py-10 text-center">
+              <p className="text-sm font-semibold text-[#1c1915]">
+                {onlyAllFree ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : "Search se koi seat match nahi hui."}
+              </p>
+              <p className="mt-1 text-xs text-[#6b6257]">Filter reset karke sabhi 100 seats dekhein.</p>
+            </div>
+          ) : viewMode === "grid" ? (
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10">
+              {visibleRows.map((row) => {
+                const seat = row.seat;
+                const slotForSelected = shift === "All" ? null : row.slots.find((s) => s.shift === shift);
+                const member =
+                  shift === "All"
+                    ? row.occupiedSlots[0]?.member
+                    : slotForSelected?.member;
+                const parkedSeat =
+                  shift === "All"
+                    ? row.heldOnly
+                    : Boolean(member) && Boolean(slotForSelected?.isHeld);
+                const subLabel =
+                  shift === "All"
+                    ? row.allVacant
+                      ? "All Free"
+                      : row.occupiedSlots.map((s) => s.short).join("·")
+                    : member
+                      ? member.name.split(" ")[0]
+                      : "Open";
+
+                return (
+                  <button
+                    key={seat}
+                    type="button"
+                    onClick={() => openSeat(seat)}
+                    title={
+                      shift === "All"
+                        ? row.allVacant
+                          ? `Seat ${seat}: Sab shift me khali`
+                          : row.occupiedSlots.map((s) => `${s.shift}: ${s.member?.name}`).join(" | ")
+                        : member
+                          ? `${member.name} (${member.phone})`
+                          : "Available"
+                    }
+                    className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${
+                      parkedSeat
+                        ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]"
+                        : member
+                          ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]"
+                          : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"
+                    } ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`}
+                  >
+                    <Armchair className={`size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}`} />
+                    <span className="mt-1.5 text-[16px] font-bold tabular-nums">{seat}</span>
+                    <span className="mt-1 line-clamp-1 w-full text-[11.5px] font-semibold capitalize leading-tight opacity-90">
+                      {subLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[#ece4d7]">
+              <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#ece4d7] bg-[#faf7f1] text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase">
+                    <th className="px-3.5 py-2.5">Seat</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    {SHIFTS.map((s) => (
+                      <th key={s.id} className="px-3 py-2.5">{s.id}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#efe9de]">
+                  {visibleRows.map((row) => (
+                    <tr
+                      key={row.seat}
+                      onClick={() => openSeat(row.seat)}
+                      className="cursor-pointer bg-[#fffdf8] transition-colors hover:bg-[#faf7f1]"
+                    >
+                      <td className="px-3.5 py-2.5 font-bold text-[#14120e] tabular-nums">
+                        Seat {String(row.seat).padStart(2, "0")}
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        {row.allVacant ? (
+                          <span className="inline-flex rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#1a361b]">
+                            Sab Shift Khali
+                          </span>
+                        ) : row.heldOnly ? (
+                          <span className="inline-flex rounded-full border border-[#d1ad55] bg-[#f5e7c4] px-2.5 py-0.5 text-[11px] font-semibold text-[#4e3911]">
+                            Expired Held
+                          </span>
+                        ) : (
+                          <span className="inline-flex rounded-full border border-[#f0cdd2] bg-[#fbecee] px-2.5 py-0.5 text-[11px] font-semibold text-[#b93848]">
+                            {row.occupiedSlots.length}/4 Shifts Filled
+                          </span>
+                        )}
+                      </td>
+                      {row.slots.map((slot) => (
+                        <td key={slot.shift} className="px-3 py-2.5">
+                          {slot.member ? (
+                            <span
+                              className={`inline-block max-w-[120px] truncate rounded-md px-2 py-0.5 font-medium capitalize ${
+                                slot.isHeld
+                                  ? "bg-[#f5e7c4] text-[#4e3911]"
+                                  : "bg-[#fbecee] text-[#8e2230]"
+                              }`}
+                            >
+                              {slot.member.name}
+                            </span>
+                          ) : (
+                            <span className="font-medium text-[#2a4427]">Vacant</span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0eae0] pt-3.5 text-xs text-[#665e53]">
+            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" /> Available seat</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#b93848]" /> Occupied seat</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" /> Expired (Held)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Summary Card: Sab Shift Me Khali or Occupied Seats in Selected Shift */}
+      <div className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">
+            {shift === "All" ? "Sab Shift Me Khali Seats (All-Shift Vacant)" : `Occupied seats · ${shift}`}
+          </h3>
+          {shift === "All" ? (
+            <span className="rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-xs font-bold text-[#1a361b] tabular-nums">
+              {allFreeCount} Seats
+            </span>
+          ) : null}
+        </div>
+        {shift === "All" ? (
+          allFreeCount === 0 ? (
+            <p className="mt-2 text-[13.5px] text-[#7c7367]">Abhi koi bhi seat sabhi 4 shift me khali nahi hai.</p>
+          ) : (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {seatRows
+                .filter((row) => row.allVacant)
+                .map((row) => (
+                  <button
+                    key={row.seat}
+                    type="button"
+                    onClick={() => openSeat(row.seat)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#c7ddc5] bg-[#edf5ec] px-3 py-1.5 text-xs font-bold text-[#1a361b] hover:bg-[#e1ede0]"
+                  >
+                    <Armchair className="size-3.5 text-[#325930]" />
+                    <span>Seat {row.seat}</span>
+                  </button>
+                ))}
+            </div>
+          )
+        ) : full === 0 && parked === 0 ? (
+          <p className="mt-2 text-[13.5px] text-[#7c7367]">All seats in this shift are currently available.</p>
+        ) : (
+          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {[...sitting.entries()]
+              .sort((a, b) => a[0] - b[0])
+              .map(([seat, member]) => (
+                <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Armchair className="size-4 shrink-0 text-[#b93848]" />
+                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-medium text-[#70675b] tabular-nums">{places(member).length} shift</span>
+                </li>
+              ))}
+            {[...waiting.entries()]
+              .filter(([seat]) => !sitting.has(seat))
+              .sort((a, b) => a[0] - b[0])
+              .map(([seat, member]) => (
+                <li key={`hold-${member.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Armchair className="size-4 shrink-0 text-[#8a6624]" />
+                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-[#8a6624]">Expire</span>
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
+
+      {/* All-Shift Breakdown Modal when clicking an occupied seat in "All" mode */}
+      {picked && pickedRow && shift === "All" && !activeInspectShift && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+              onClick={() => setPicked(null)}
+            >
+              <div className="flex min-h-full items-center justify-center py-4">
+                <article
+                  onClick={(event) => event.stopPropagation()}
+                  className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
+                >
+                  <header className="flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]">
+                    <div>
+                      <p className="text-lg font-bold tabular-nums">Seat {String(picked).padStart(2, "0")} · All Shifts</p>
+                      <p className="mt-0.5 text-xs text-[#b9cab5]">
+                        {pickedRow.occupiedSlots.length}/4 shifts occupied
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPicked(null)}
+                      className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+                    >
+                      Close
+                    </button>
+                  </header>
+                  <div className="divide-y divide-[#efe9de] p-4">
+                    {pickedRow.slots.map((slot) => {
+                      const timeText = desk.shifts.find((item) => item.id === slot.shift)?.time ?? "";
+                      return (
+                        <div key={slot.shift} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#14120e]">
+                              {slot.shift}{" "}
+                              <span className="text-xs font-normal text-[#7c7367]">{timeText}</span>
+                            </p>
+                            <p className="mt-0.5 truncate text-xs font-medium text-[#474037] capitalize">
+                              {slot.member
+                                ? `${slot.member.name} (${slot.member.phone})${slot.isHeld ? " · Expire" : ""}`
+                                : "Khali (Available)"}
+                            </p>
+                          </div>
+                          {slot.member ? (
+                            <button
+                              type="button"
+                              onClick={() => openSeat(picked, slot.shift)}
+                              className="shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+                            >
+                              View / Edit
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openSeat(picked, slot.shift)}
+                              className="shrink-0 rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+                            >
+                              Assign
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {/* Member View / Edit Modal */}
+      {picked && activeInspectShift && chosen && typeof document !== "undefined"
         ? createPortal(
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
-          onClick={() => { setPicked(null); setEditing(false); }}
+          onClick={() => { setPicked(null); setInspectShift(null); setEditing(false); setRenewing(false); }}
         >
           <div className="flex min-h-full items-center justify-center py-4">
           <div className="w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
             <button
               type="button"
-              onClick={() => { setPicked(null); setEditing(false); }}
+              onClick={() => { setPicked(null); setInspectShift(null); setEditing(false); setRenewing(false); }}
               className="mb-3 rounded-xl border border-[#e0d8cb] bg-[#fffdf8] px-4 py-2 text-xs font-semibold text-[#1c1915] shadow-sm hover:bg-[#f2ece1]"
             >
               Close
             </button>
-            {!editing ? (
+            {!editing ? (() => {
+              const totalRenewals = renewalCountOf(chosen, payments);
+              return (
               <article className="overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl">
                 <header className="flex items-center gap-3.5 bg-[#1b331a] px-5 py-5 text-[#fffdf8]">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#e2c275]/20 text-[#e8ca7f]">
@@ -3321,9 +4064,14 @@ function Seats({
                     <p className="truncate text-xl font-bold capitalize tracking-tight">{chosen.name}</p>
                     <p className="mt-0.5 text-xs text-[#b9cab5] tabular-nums">Seat {String(picked).padStart(2, "0")} · NL{String(picked).padStart(3, "0")}</p>
                   </div>
-                  <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`}>
-                    {stillIn(chosen.expiry) ? "Active" : "Expire"}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`}>
+                      {stillIn(chosen.expiry) ? "Active" : "Expire"}
+                    </span>
+                    <span className="rounded-md bg-[#e5c779]/20 px-2 py-0.5 text-[11px] font-semibold text-[#f3dca0] tabular-nums">
+                      {totalRenewals} {totalRenewals === 1 ? "Renewal" : "Renewals"}
+                    </span>
+                  </div>
                 </header>
                 <div className="grid grid-cols-2 gap-x-5 gap-y-5 p-5">
                   {[
@@ -3334,22 +4082,55 @@ function Seats({
                     ["Admission", pretty(chosen.joined || monthBefore(chosen.expiry))],
                     ["Expiry", pretty(chosen.expiry)],
                     ["Fees", `${rupee(payments.filter((payment) => payment.status === "Confirmed" && payFor(chosen, payment)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0))} · ${payments.some((payment) => payment.status === "Confirmed" && payFor(chosen, payment)) ? "Paid" : "Due"}`],
-                    ["Photo", "Optional"],
                   ].map(([label, value]) => (
                     <div key={label}>
                       <p className="text-xs font-medium text-[#7c7367]">{label}</p>
                       <p className="mt-1 text-[15px] leading-snug font-semibold text-[#1c1915] tabular-nums">{value}</p>
                     </div>
                   ))}
+                  <div>
+                    <p className="text-xs font-medium text-[#7c7367]">Total Renewals</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <p className={`text-[15px] leading-snug font-semibold tabular-nums ${totalRenewals > 0 ? "text-[#1d321b]" : "text-[#1c1915]"}`}>
+                        {totalRenewals === 0 ? "0 (New)" : `${totalRenewals} ${totalRenewals === 1 ? "Time" : "Times"}`}
+                      </p>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={totalRenewals <= 0}
+                          onClick={() => onUpdateRenewals(chosen, totalRenewals - 1)}
+                          aria-label="Decrease total renewals"
+                          className="grid size-6 place-items-center rounded-md border border-[#d8cfc0] bg-[#faf7f1] text-xs font-bold text-[#1c1915] hover:bg-[#efe7d9] disabled:opacity-40"
+                        >
+                          −
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateRenewals(chosen, totalRenewals + 1)}
+                          aria-label="Add one renewal"
+                          className="rounded-md bg-[#1d321b] px-2 py-0.5 text-[11px] font-bold text-[#fffdf8] hover:bg-[#2a4427]"
+                        >
+                          +1 Add
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 {held(chosen.expiry) ? <p className="px-5 text-xs font-medium text-[#8a6624]">Plan expired. This seat stays held in gold until reassigned.</p> : null}
                 <div className="grid grid-cols-2 gap-2.5 border-t border-[#f0eae0] p-5">
-                  <button type="button" onClick={() => setEditing(true)} className="rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]">Edit Profile</button>
+                  <button type="button" onClick={() => { primeDraftForMember(chosen, picked); setRenewing(false); setEditing(true); }} className="rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]">Edit Profile</button>
                   <button
                     type="button"
                     onClick={() => {
                       const today = dayStamp(0);
-                      setDraft({ ...draft, joined: today, months: "1", expiry: addMonth(today) });
+                      setDraft({
+                        ...draft,
+                        joined: today,
+                        months: "1",
+                        expiry: addMonth(today),
+                        renewals: String(Math.min(999, totalRenewals + 1)),
+                      });
+                      setRenewing(true);
                       setEditing(true);
                     }}
                     className="rounded-xl bg-[#1d321b] py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
@@ -3358,86 +4139,121 @@ function Seats({
                   </button>
                 </div>
               </article>
-            ) : (
-        <form onSubmit={saveStudent} className="space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl">
-          <p className="font-semibold text-[#1c1915]">Seat {picked} · {chosen.name} · {held(chosen.expiry) ? "Expired (Held)" : `${places(chosen).length} shift`} · {draft.months} month</p>
-          {held(chosen.expiry) ? <p className="text-xs text-[#8a6624]">Extend the months and save to reactivate this seat for the same student.</p> : null}
-          <label className="block text-slate-600">Full Name
-            <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
-          </label>
-          <label className="block text-slate-600">Mobile
-            <input value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
-          </label>
-          <label className="block text-slate-600">Address
-            <input value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="text-slate-600">Fee Paid
-              <input type="number" min={0} value={draft.fee} onChange={(event) => setDraft({ ...draft, fee: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2" />
-            </label>
-            <label className="text-slate-600">Start Date
-              <input
-                type="date"
-                value={draft.joined}
-                onChange={(event) => setDraft({ ...draft, joined: event.target.value, expiry: addMonths(event.target.value, Number(draft.months) || 1) })}
-                className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-              />
-            </label>
-            <label className="text-slate-600">Duration (Months)
-              <input
-                type="number"
-                min={1}
-                max={12}
-                value={draft.months}
-                onChange={(event) => {
-                  const months = event.target.value;
-                  setDraft({ ...draft, months, expiry: addMonths(draft.joined, Number(months) || 1) });
-                }}
-                className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-              />
-            </label>
-          </div>
-          <p className="text-xs text-slate-500">{pretty(draft.joined)} to {pretty(draft.expiry)}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SHIFTS.map((item) => (
-              <div key={item.id} className="rounded-xl border border-[#e4ddd2] p-2">
-                <label className="flex items-center gap-2 font-medium">
-                  <input
-                    type="checkbox"
-                    checked={draft.picks[item.id]}
-                    onChange={() => setDraft({ ...draft, picks: { ...draft.picks, [item.id]: !draft.picks[item.id] } })}
-                  />
-                  {item.id}
+              );
+            })() : (
+              <form onSubmit={saveStudent} className="space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl">
+                <p className="font-semibold text-[#1c1915]">Seat {picked} · {chosen.name} · {held(chosen.expiry) ? "Expired (Held)" : `${places(chosen).length} shift`} · {draft.months} month</p>
+                {held(chosen.expiry) ? <p className="text-xs text-[#8a6624]">Extend the months and save to reactivate this seat for the same student.</p> : null}
+                <label className="block text-[#5a5247]">Full Name
+                  <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]" />
                 </label>
-                {draft.picks[item.id] ? (
-                  <select
-                    value={draft.seats[item.id]}
-                    onChange={(event) => setDraft({ ...draft, seats: { ...draft.seats, [item.id]: event.target.value } })}
-                    className="mt-2 w-full rounded-xl border border-[#e4ddd2] px-3 py-2"
-                  >
-                    {Array.from({ length: SEATS }, (_, index) => (
-                      <option key={index + 1} value={index + 1}>Seat {index + 1}</option>
-                    ))}
-                  </select>
-                ) : null}
-              </div>
-            ))}
-          </div>
-          {error ? <p className="text-rose-600">{error}</p> : null}
-          <button type="button" onClick={() => setEditing(false)} className="rounded-xl border border-[#e4ddd2] px-4 py-2">Back</button>
-          <button type="submit" className="rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]">Save student</button>
-        </form>
+                <label className="block text-[#5a5247]">Mobile
+                  <input value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]" />
+                </label>
+                <label className="block text-[#5a5247]">Address
+                  <input value={draft.address} onChange={(event) => setDraft({ ...draft, address: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]" />
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-[#5a5247]">Fee Paid
+                    <input type="number" min={0} value={draft.fee} onChange={(event) => setDraft({ ...draft, fee: event.target.value })} className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]" />
+                  </label>
+                  <label className="text-[#5a5247]">Start Date
+                    <input
+                      type="date"
+                      value={draft.joined}
+                      onChange={(event) => setDraft({ ...draft, joined: event.target.value, expiry: addMonths(event.target.value, Number(draft.months) || 1) })}
+                      className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+                    />
+                  </label>
+                  <label className="text-[#5a5247]">Duration (Months)
+                    <input
+                      type="number"
+                      min={1}
+                      max={12}
+                      value={draft.months}
+                      onChange={(event) => {
+                        const months = event.target.value;
+                        setDraft({ ...draft, months, expiry: addMonths(draft.joined, Number(months) || 1) });
+                      }}
+                      className="mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+                    />
+                  </label>
+                  <div className="text-[#5a5247]">
+                    <label htmlFor="seat-edit-renewals" className="block">Total Renewals</label>
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setDraft({ ...draft, renewals: String(Math.max(0, (Number(draft.renewals) || 0) - 1)) })}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-[#e4ddd2] bg-[#faf7f1] text-base font-bold text-[#1c1915] hover:bg-[#efe7d9]"
+                        aria-label="Decrease total renewals"
+                      >
+                        −
+                      </button>
+                      <input
+                        id="seat-edit-renewals"
+                        type="number"
+                        min={0}
+                        max={999}
+                        value={draft.renewals}
+                        onChange={(event) => setDraft({ ...draft, renewals: event.target.value })}
+                        className="w-full min-w-0 rounded-xl border border-[#e4ddd2] px-2 py-2 text-center font-semibold tabular-nums text-[#14120e]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setDraft({ ...draft, renewals: String(Math.min(999, (Number(draft.renewals) || 0) + 1)) })}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#1d321b] text-xs font-bold text-[#fffdf8] hover:bg-[#2a4427]"
+                        aria-label="Add one renewal"
+                      >
+                        +1
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-[#7c7367]">{pretty(draft.joined)} to {pretty(draft.expiry)}</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {SHIFTS.map((item) => (
+                    <div key={item.id} className="rounded-xl border border-[#e4ddd2] p-2">
+                      <label className="flex items-center gap-2 font-medium text-[#1c1915]">
+                        <input
+                          type="checkbox"
+                          checked={draft.picks[item.id]}
+                          onChange={() => setDraft({ ...draft, picks: { ...draft.picks, [item.id]: !draft.picks[item.id] } })}
+                        />
+                        {item.id}
+                      </label>
+                      {draft.picks[item.id] ? (
+                        <select
+                          value={draft.seats[item.id]}
+                          onChange={(event) => setDraft({ ...draft, seats: { ...draft.seats, [item.id]: event.target.value } })}
+                          className="mt-2 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
+                        >
+                          {Array.from({ length: SEATS }, (_, index) => (
+                            <option key={index + 1} value={index + 1}>Seat {index + 1}</option>
+                          ))}
+                        </select>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                {error ? <p className="text-[#b93848]">{error}</p> : null}
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setEditing(false)} className="rounded-xl border border-[#e4ddd2] px-4 py-2">Back</button>
+                  <button type="submit" className="rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]">Save student</button>
+                </div>
+              </form>
             )}
           </div>
           </div>
         </div>,
         document.body,
       ) : null}
-      {picked && !chosen && typeof document !== "undefined"
+
+      {/* Available Seat Assignment Modal */}
+      {picked && activeInspectShift && !chosen && typeof document !== "undefined"
         ? createPortal(
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
-          onClick={() => setPicked(null)}
+          onClick={() => { setPicked(null); setInspectShift(null); }}
         >
           <div className="flex min-h-full items-center justify-center py-4">
             <form
@@ -3449,7 +4265,7 @@ function Seats({
                 <p className="text-[17px] font-bold text-[#1c1915]">Seat {picked} is available</p>
                 <button
                   type="button"
-                  onClick={() => setPicked(null)}
+                  onClick={() => { setPicked(null); setInspectShift(null); }}
                   className="rounded-lg border border-[#e0d8cb] bg-[#faf7f1] px-3 py-1 text-xs font-semibold text-[#1c1915] hover:bg-[#f2ece1]"
                 >
                   Close
@@ -3486,7 +4302,7 @@ function Seats({
                   </select>
                 </label>
               </div>
-              {error ? <p className="mt-2.5 text-rose-600">{error}</p> : null}
+              {error ? <p className="mt-2.5 text-[#b93848]">{error}</p> : null}
               <button type="submit" className="mt-4 w-full rounded-xl bg-[#1d321b] px-4 py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]">
                 Save seat
               </button>
@@ -3495,75 +4311,6 @@ function Seats({
         </div>,
         document.body,
       ) : null}
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10">
-        {Array.from({ length: SEATS }, (_, index) => {
-          const seat = index + 1;
-          const member = sitting.get(seat) ?? waiting.get(seat);
-          const parkedSeat = Boolean(member) && waiting.has(seat) && !sitting.has(seat);
-          const first = member?.name.split(" ")[0] ?? "";
-          return (
-            <button
-              key={seat}
-              type="button"
-              onClick={() => openSeat(seat)}
-              title={member ? member.name : "Available"}
-              className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${
-                parkedSeat
-                  ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]"
-                  : member
-                    ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]"
-                    : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"
-              } ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`}
-            >
-              <Armchair className={`size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}`} />
-              <span className="mt-1.5 text-[16px] font-bold tabular-nums">{seat}</span>
-              <span className="mt-1 line-clamp-1 w-full text-[11.5px] font-semibold capitalize leading-tight opacity-90">
-                {member ? first : "Open"}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0eae0] pt-3.5 text-xs text-[#665e53]">
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" /> Available seat</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#b93848]" /> Occupied seat</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" /> Expired (Held)</span>
-      </div>
-        </div>
-      </div>
-
-      <div className="rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]">
-        <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1814]">Occupied seats · {shift}</h3>
-        {full === 0 && parked === 0 ? (
-          <p className="mt-2 text-[13.5px] text-[#7c7367]">All seats in this shift are currently available.</p>
-        ) : (
-          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            {[...sitting.entries()]
-              .sort((a, b) => a[0] - b[0])
-              .map(([seat, member]) => (
-                <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <Armchair className="size-4 shrink-0 text-[#b93848]" />
-                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
-                  </span>
-                  <span className="shrink-0 text-xs font-medium text-[#70675b] tabular-nums">{places(member).length} shift</span>
-                </li>
-              ))}
-            {[...waiting.entries()]
-              .filter(([seat]) => !sitting.has(seat))
-              .sort((a, b) => a[0] - b[0])
-              .map(([seat, member]) => (
-                <li key={`hold-${member.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <Armchair className="size-4 shrink-0 text-[#8a6624]" />
-                    <span className="truncate font-medium capitalize text-[#1c1915] tabular-nums">Seat {seat} · {member.name}</span>
-                  </span>
-                  <span className="shrink-0 text-xs font-semibold text-[#8a6624]">Expire</span>
-                </li>
-              ))}
-          </ul>
-        )}
-      </div>
     </section>
   );
 }
@@ -3704,12 +4451,14 @@ function Renewals({
   expiring,
   expired,
   former,
+  payments,
   onRemind,
   onRenew,
 }: {
   expiring: Member[];
   expired: Member[];
   former: Member[];
+  payments: Payment[];
   onRemind: (member: Member) => void;
   onRenew: (member: Member) => void;
 }) {
@@ -3721,7 +4470,7 @@ function Renewals({
           {expiring.length === 0 ? <li className="text-slate-500">No memberships expiring in the next 3 days.</li> : null}
           {expiring.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
-              <span>{member.name} · {placeText(member)} · {daysLeft(member.expiry)} days</span>
+              <span>{member.name} · {placeText(member)} · {daysLeft(member.expiry)} days · {renewalCountOf(member, payments)} renewals</span>
               <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white">Remind</button>
             </li>
           ))}
@@ -3732,13 +4481,13 @@ function Renewals({
           {expired.length === 0 ? <li className="text-slate-500">No expired members right now.</li> : null}
           {expired.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
-              <span>{member.name} · {placeText(member)}</span>
+              <span>{member.name} · {placeText(member)} · {renewalCountOf(member, payments)} renewals</span>
               <button type="button" onClick={() => onRenew(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-[#f6f3ec]">Edit</button>
             </li>
           ))}
           {gone.map((member) => (
             <li key={member.id} className="border-b border-slate-100 py-2">
-              <span className="block">{member.name} · {placeText(member)} · {pretty(member.expiry)}</span>
+              <span className="block">{member.name} · {placeText(member)} · {pretty(member.expiry)} · {renewalCountOf(member, payments)} renewals</span>
               <span className="text-xs text-slate-500">Removed from active list. Seat is now open for reassignment.</span>
             </li>
           ))}

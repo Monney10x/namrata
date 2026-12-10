@@ -41,6 +41,7 @@ export type Member = {
   address?: string;
   idProof?: string;
   idNumber?: string;
+  renewals?: number;
 };
 
 export type Payment = {
@@ -187,6 +188,7 @@ function cleanMemberPayload(member: Member) {
   if (member.address !== undefined) base.address = String(member.address).trim().slice(0, 240);
   if (member.idProof !== undefined) base.idProof = String(member.idProof).trim().slice(0, 60);
   if (member.idNumber !== undefined) base.idNumber = String(member.idNumber).trim().slice(0, 60);
+  if (member.renewals !== undefined) base.renewals = Math.min(999, Math.max(0, Math.round(Number(member.renewals) || 0)));
   return base;
 }
 
@@ -239,6 +241,7 @@ function cleanTrashPayload(item: Trash) {
       address,
       idProof,
       idNumber,
+      renewals,
     } = cleanMemberPayload(item.member) as Member;
     payload.member = {
       id,
@@ -252,6 +255,7 @@ function cleanTrashPayload(item: Trash) {
       ...(address !== undefined ? { address } : {}),
       ...(idProof !== undefined ? { idProof } : {}),
       ...(idNumber !== undefined ? { idNumber } : {}),
+      ...(renewals !== undefined ? { renewals } : {}),
     };
   }
   if (item.payment) {
