@@ -4,7 +4,7 @@ import { A as LayoutGrid, C as MessageCircle, D as LogOut, F as CreditCard, H as
 import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
 import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BGdOI_Sa.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-Bmkpx45N.js
+// node_modules/.nitro/vite/services/ssr/assets/admin-DZa7BMg0.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_react_dom = require_react_dom();
 var import_jsx_runtime = require_jsx_runtime();
@@ -53,6 +53,7 @@ var FirebaseErrorBoundary = class extends import_react.Component {
 		return this.props.children;
 	}
 };
+var DEFAULT_WA_TEMPLATE = "Dear Library Member,\n\nYour membership plan is set to expire on [Expiry Date]. Kindly renew your plan on time to avoid your seat being allotted to another member.\n\nRegards,\nOwner | Namrata Library";
 var SEATS = 100;
 var SHIFTS = [
 	{
@@ -475,7 +476,7 @@ function AdminDesk() {
 	const [data, setData] = (0, import_react.useState)(empty);
 	const [menu, setMenu] = (0, import_react.useState)(false);
 	const [toast, setToast] = (0, import_react.useState)("");
-	const [waText, setWaText] = (0, import_react.useState)("Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.");
+	const [waText, setWaText] = (0, import_react.useState)(DEFAULT_WA_TEMPLATE);
 	const [slip, setSlip] = (0, import_react.useState)(null);
 	const [renewId, setRenewId] = (0, import_react.useState)(null);
 	const [seatShift, setSeatShift] = (0, import_react.useState)("All");
@@ -646,7 +647,7 @@ function AdminDesk() {
 			note(`${member.name} ka phone number sahi nahi hai`);
 			return;
 		}
-		const body = (custom?.trim() || "Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.").replaceAll("{name}", member.name).replaceAll("{seat}", placeText(member)).replaceAll("{date}", pretty(member.expiry));
+		const body = (custom?.trim() || waText.trim() || DEFAULT_WA_TEMPLATE).replaceAll("{name}", member.name).replaceAll("{seat}", placeText(member)).replaceAll("{date}", pretty(member.expiry)).replace(/\[Expiry Date\]/gi, pretty(member.expiry));
 		note(`WhatsApp khul gaya · ${member.name}`);
 		const url = `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
 		if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.href = url;
@@ -5177,8 +5178,27 @@ function WhatsApp({ members, text, onText, onSend }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 				value: text,
 				onChange: (event) => onText(event.target.value),
-				className: "mt-3 w-full rounded-xl border px-3 py-2",
-				rows: 3
+				className: "mt-3 w-full rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-2.5 text-sm leading-relaxed text-[#14120e] focus:border-[#2a4427] focus:bg-white focus:outline-none",
+				rows: 6
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6257]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+					"Tip: ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "[Expiry Date]" }),
+					" (ya ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{date}" }),
+					"), ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{name}" }),
+					", aur ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{seat}" }),
+					" send karne par student ke hisab se apne-aap bhar jayenge."
+				] }), text !== DEFAULT_WA_TEMPLATE ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => onText(DEFAULT_WA_TEMPLATE),
+					className: "rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+					children: "Reset Template"
+				}) : null]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
 				className: "mt-3 space-y-2 text-sm",

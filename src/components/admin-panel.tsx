@@ -59,6 +59,9 @@ import { OrbitLoader } from "@/components/orbit-loader";
 
 type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 
+const DEFAULT_WA_TEMPLATE =
+  "Dear Library Member,\n\nYour membership plan is set to expire on [Expiry Date]. Kindly renew your plan on time to avoid your seat being allotted to another member.\n\nRegards,\nOwner | Namrata Library";
+
 const SEATS = 100;
 
 const SHIFTS: { id: Shift; time: string; bar: string }[] = [
@@ -535,7 +538,7 @@ function AdminDesk() {
   const [data, setData] = useState<Data>(empty);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
-  const [waText, setWaText] = useState("Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.");
+  const [waText, setWaText] = useState(DEFAULT_WA_TEMPLATE);
   const [slip, setSlip] = useState<Slip | null>(null);
   const [renewId, setRenewId] = useState<number | null>(null);
   const [seatShift, setSeatShift] = useState<"All" | Shift>("All");
@@ -716,11 +719,12 @@ function AdminDesk() {
       note(`${member.name} ka phone number sahi nahi hai`);
       return;
     }
-    const template = custom?.trim() || "Namrata Library: {name}, aapka membership {date} ko khatam ho raha hai. Seat {seat}. Renew kar lijiye.";
+    const template = custom?.trim() || waText.trim() || DEFAULT_WA_TEMPLATE;
     const body = template
       .replaceAll("{name}", member.name)
       .replaceAll("{seat}", placeText(member))
-      .replaceAll("{date}", pretty(member.expiry));
+      .replaceAll("{date}", pretty(member.expiry))
+      .replace(/\[Expiry Date\]/gi, pretty(member.expiry));
     note(`WhatsApp khul gaya · ${member.name}`);
     const url = `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
     const opened = window.open(url, "_blank", "noopener,noreferrer");
@@ -4790,7 +4794,24 @@ function WhatsApp({
       <p className="mt-1 text-sm text-slate-500">
         Reminders are prepared for library number <b>93413 77075</b>. Edit the template below, click WhatsApp, then tap Send.
       </p>
-      <textarea value={text} onChange={(event) => onText(event.target.value)} className="mt-3 w-full rounded-xl border px-3 py-2" rows={3} />
+      <textarea
+        value={text}
+        onChange={(event) => onText(event.target.value)}
+        className="mt-3 w-full rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-2.5 text-sm leading-relaxed text-[#14120e] focus:border-[#2a4427] focus:bg-white focus:outline-none"
+        rows={6}
+      />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6257]">
+        <span>Tip: <b>[Expiry Date]</b> (ya <b>{"{date}"}</b>), <b>{"{name}"}</b>, aur <b>{"{seat}"}</b> send karne par student ke hisab se apne-aap bhar jayenge.</span>
+        {text !== DEFAULT_WA_TEMPLATE ? (
+          <button
+            type="button"
+            onClick={() => onText(DEFAULT_WA_TEMPLATE)}
+            className="rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+          >
+            Reset Template
+          </button>
+        ) : null}
+      </div>
       <ul className="mt-3 space-y-2 text-sm">
         {members.length === 0 ? <li className="text-slate-500">Add members first to send WhatsApp reminders.</li> : null}
         {members.map((member) => {
