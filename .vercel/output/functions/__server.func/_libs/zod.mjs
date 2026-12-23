@@ -561,13 +561,12 @@ function newError(Definition) {
 }
 /* @__NO_SIDE_EFFECTS__ */
 function $constructor(name, initializer, proto, params) {
-	const zodProto = {};
 	function Internals(def) {
 		this.def = def;
 		this.constr = _;
 		this.traits = /* @__PURE__ */ new Set();
 	}
-	Internals.prototype = zodProto;
+	Internals.prototype = {};
 	const protoMembers = proto;
 	const initialized = protoMembers && /* @__PURE__ */ new WeakSet();
 	function init(inst, def) {
@@ -3848,7 +3847,7 @@ function finalize(ctx, schema) {
 	if (ctx.target === "draft-2020-12") result.$schema = "https://json-schema.org/draft/2020-12/schema";
 	else if (ctx.target === "draft-07") result.$schema = "http://json-schema.org/draft-07/schema#";
 	else if (ctx.target === "draft-04") result.$schema = "http://json-schema.org/draft-04/schema#";
-	else if (ctx.target === "openapi-3.0") {}
+	else ctx.target;
 	if (ctx.external?.uri) {
 		const id = ctx.external.registry.get(schema)?.id;
 		if (!id) throw new Error("Schema is missing an `id` property");

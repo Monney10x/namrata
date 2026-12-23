@@ -1,10 +1,10 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { Gt as require_react_dom, Kt as require_react, b as require_jsx_runtime, v as Link } from "../_libs/@tanstack/react-router+[...].mjs";
+import { Jt as require_react_dom, Yt as require_react, x as require_jsx_runtime, y as Link } from "../_libs/@tanstack/react-router+[...].mjs";
 import { A as LayoutGrid, C as MessageCircle, D as LogOut, F as CreditCard, H as BookOpen, I as CloudSun, L as Clock, O as List, R as CircleHelp, T as Megaphone, U as Bell, V as Calendar, _ as Plus, h as Search, j as LayoutDashboard, l as Trash2, o as Users, p as Settings, q as Armchair, r as Wallet, s as UserRound, t as X, u as Sun, y as Moon, z as Check } from "../_libs/lucide-react.mjs";
-import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
+import { a as onAuthStateChanged, c as signInWithEmailAndPassword, d as signOut, f as updatePassword, i as getRedirectResult, l as signInWithPopup, o as sendEmailVerification, s as sendPasswordResetEmail, u as signInWithRedirect } from "../_libs/firebase__auth.mjs";
 import { _ as saveDeskToFirestore, a as createOrAuthorizeAdminId, g as resolveAdminLoginEmail, h as removeAdminUser, i as checkIsAdmin, l as listAdminUsers, n as OrbitLoader, o as formatAdminIdLabel, p as readDeskFromFirestore, r as auth, s as googleAuthProvider, t as ADMIN_ID_DOMAIN, y as subscribeDeskFromFirestore } from "./orbit-loader-BGdOI_Sa.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/admin-DZa7BMg0.js
+// node_modules/.nitro/vite/services/ssr/assets/admin-CxieTAhu.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_react_dom = require_react_dom();
 var import_jsx_runtime = require_jsx_runtime();
@@ -23,24 +23,24 @@ var FirebaseErrorBoundary = class extends import_react.Component {
 				const parsed = JSON.parse(friendly);
 				if (parsed?.error) friendly = `${parsed.error}${parsed.path ? ` (${parsed.operationType ?? "op"} on ${parsed.path})` : ""}`;
 			} catch {}
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "desk-bg grid min-h-svh place-items-center p-6 text-[#1a1814]",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-6 shadow-sm",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] font-medium tracking-[0.26em] text-[#7a5a24]",
 							children: "NAMRATA STUDY LIBRARY"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 							className: "mt-2 text-2xl font-semibold",
 							children: "Firestore Error"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-2 break-words text-sm text-slate-600",
 							children: friendly
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => window.location.reload(),
 							className: "mt-4 rounded-xl bg-[#12110e] px-4 py-2.5 text-sm text-[#f6f3ec]",
@@ -54,6 +54,7 @@ var FirebaseErrorBoundary = class extends import_react.Component {
 	}
 };
 var DEFAULT_WA_TEMPLATE = "Dear Library Member,\n\nYour membership plan is set to expire on [Expiry Date]. Kindly renew your plan on time to avoid your seat being allotted to another member.\n\nRegards,\nOwner | Namrata Library";
+var DEFAULT_WA_EXPIRED_TEMPLATE = "Dear Student,\n\nYour library membership plan has expired. Please renew your plan to retain your reserved seat and continue your studies without interruption.\n\nNamrata Library";
 var SEATS = 100;
 var SHIFTS = [
 	{
@@ -192,9 +193,9 @@ function configOf(raw) {
 		})
 	};
 }
-var DeskContext = (0, import_react.createContext)(defaultConfig());
+var DeskContext = import_react.createContext(defaultConfig());
 function useDesk() {
-	return (0, import_react.useContext)(DeskContext);
+	return import_react.useContext(DeskContext);
 }
 var NAV = [
 	{
@@ -448,55 +449,56 @@ function normalize(raw) {
 }
 var SPLASH_MS = 350;
 function DeskSplash() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OrbitLoader, {
+	return /* @__PURE__ */ import_jsx_runtime.jsx(OrbitLoader, {
 		caption: "Admin Desk Portal",
 		label: "Loading"
 	});
 }
 function AdminPanel() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FirebaseErrorBoundary, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminDesk, {}) });
+	return /* @__PURE__ */ import_jsx_runtime.jsx(FirebaseErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(AdminDesk, {}) });
 }
 function AdminDesk() {
-	const [authReady, setAuthReady] = (0, import_react.useState)(false);
-	const [user, setUser] = (0, import_react.useState)(null);
-	const [isAdmin, setIsAdmin] = (0, import_react.useState)(false);
-	const [signingIn, setSigningIn] = (0, import_react.useState)(false);
-	const [authError, setAuthError] = (0, import_react.useState)("");
-	const [authInfo, setAuthInfo] = (0, import_react.useState)("");
-	const [loginEmail, setLoginEmail] = (0, import_react.useState)("");
-	const [loginPassword, setLoginPassword] = (0, import_react.useState)("");
-	const [showPassword, setShowPassword] = (0, import_react.useState)(false);
-	const [adminUsers, setAdminUsers] = (0, import_react.useState)([]);
-	const [adminUsersLoaded, setAdminUsersLoaded] = (0, import_react.useState)(false);
-	const [asyncError, setAsyncError] = (0, import_react.useState)(null);
-	const [ready, setReady] = (0, import_react.useState)(false);
-	const [shown, setShown] = (0, import_react.useState)(false);
-	const [view, setView] = (0, import_react.useState)("dashboard");
-	const [query, setQuery] = (0, import_react.useState)("");
-	const [data, setData] = (0, import_react.useState)(empty);
-	const [menu, setMenu] = (0, import_react.useState)(false);
-	const [toast, setToast] = (0, import_react.useState)("");
-	const [waText, setWaText] = (0, import_react.useState)(DEFAULT_WA_TEMPLATE);
-	const [slip, setSlip] = (0, import_react.useState)(null);
-	const [renewId, setRenewId] = (0, import_react.useState)(null);
-	const [seatShift, setSeatShift] = (0, import_react.useState)("All");
-	const skipSave = (0, import_react.useRef)(true);
-	const dirty = (0, import_react.useRef)(false);
-	const fromServer = (0, import_react.useRef)(false);
-	const deskExistsRef = (0, import_react.useRef)(false);
-	const lastSavedRef = (0, import_react.useRef)(null);
+	const [authReady, setAuthReady] = import_react.useState(false);
+	const [user, setUser] = import_react.useState(null);
+	const [isAdmin, setIsAdmin] = import_react.useState(false);
+	const [signingIn, setSigningIn] = import_react.useState(false);
+	const [authError, setAuthError] = import_react.useState("");
+	const [authInfo, setAuthInfo] = import_react.useState("");
+	const [loginEmail, setLoginEmail] = import_react.useState("");
+	const [loginPassword, setLoginPassword] = import_react.useState("");
+	const [showPassword, setShowPassword] = import_react.useState(false);
+	const [adminUsers, setAdminUsers] = import_react.useState([]);
+	const [adminUsersLoaded, setAdminUsersLoaded] = import_react.useState(false);
+	const [asyncError, setAsyncError] = import_react.useState(null);
+	const [ready, setReady] = import_react.useState(false);
+	const [shown, setShown] = import_react.useState(false);
+	const [view, setView] = import_react.useState("dashboard");
+	const [query, setQuery] = import_react.useState("");
+	const [data, setData] = import_react.useState(empty);
+	const [menu, setMenu] = import_react.useState(false);
+	const [toast, setToast] = import_react.useState("");
+	const [waText, setWaText] = import_react.useState(DEFAULT_WA_TEMPLATE);
+	const [waExpiredText, setWaExpiredText] = import_react.useState(DEFAULT_WA_EXPIRED_TEMPLATE);
+	const [slip, setSlip] = import_react.useState(null);
+	const [renewId, setRenewId] = import_react.useState(null);
+	const [seatShift, setSeatShift] = import_react.useState("All");
+	const skipSave = import_react.useRef(true);
+	const dirty = import_react.useRef(false);
+	const fromServer = import_react.useRef(false);
+	const deskExistsRef = import_react.useRef(false);
+	const lastSavedRef = import_react.useRef(null);
 	if (asyncError) throw asyncError;
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const timer = window.setTimeout(() => setShown(true), SPLASH_MS);
 		return () => window.clearTimeout(timer);
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		window.scrollTo({
 			top: 0,
 			behavior: "smooth"
 		});
 	}, [view]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		getRedirectResult(auth).catch((err) => {
 			if (err instanceof Error && !err.message.includes("no-auth-event")) setAuthError(err.message);
 		});
@@ -521,7 +523,7 @@ function AdminDesk() {
 		});
 		return () => unsub();
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (!authReady || !isAdmin || !user) return;
 		let stop = false;
 		let unsubSnapshot = null;
@@ -571,7 +573,7 @@ function AdminDesk() {
 		isAdmin,
 		user
 	]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (!authReady || !isAdmin || !user) {
 			setAdminUsers([]);
 			setAdminUsersLoaded(false);
@@ -594,7 +596,7 @@ function AdminDesk() {
 		isAdmin,
 		user
 	]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (!ready || !isAdmin || !user) return;
 		if (skipSave.current) {
 			skipSave.current = false;
@@ -624,7 +626,7 @@ function AdminDesk() {
 		isAdmin,
 		user
 	]);
-	const dataRef = (0, import_react.useRef)(data);
+	const dataRef = import_react.useRef(data);
 	dataRef.current = data;
 	function commit(recipe, message) {
 		const next = recipe(dataRef.current);
@@ -647,7 +649,8 @@ function AdminDesk() {
 			note(`${member.name} ka phone number sahi nahi hai`);
 			return;
 		}
-		const body = (custom?.trim() || waText.trim() || DEFAULT_WA_TEMPLATE).replaceAll("{name}", member.name).replaceAll("{seat}", placeText(member)).replaceAll("{date}", pretty(member.expiry)).replace(/\[Expiry Date\]/gi, pretty(member.expiry));
+		const isExpired = daysLeft(member.expiry) <= 0;
+		const body = (custom?.trim() || (isExpired ? waExpiredText.trim() || DEFAULT_WA_EXPIRED_TEMPLATE : waText.trim() || DEFAULT_WA_TEMPLATE)).replaceAll("{name}", member.name).replaceAll("{seat}", placeText(member)).replaceAll("{date}", pretty(member.expiry)).replace(/\[Expiry Date\]/gi, pretty(member.expiry));
 		note(`WhatsApp khul gaya · ${member.name}`);
 		const url = `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
 		if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.href = url;
@@ -668,6 +671,7 @@ function AdminDesk() {
 				...item,
 				joined: plan.joined,
 				expiry: plan.expiry,
+				...plan.address !== void 0 ? { address: plan.address.trim() } : {},
 				renewals: typeof plan.renewals === "number" && Number.isFinite(plan.renewals) ? Math.min(999, Math.max(0, Math.round(plan.renewals))) : Math.min(999, renewalCountOf(item, current.payments) + 1)
 			}, plan.holds) : item)
 		}), `${member.name} ab ${pretty(plan.joined)} se ${pretty(plan.expiry)} tak`);
@@ -825,7 +829,7 @@ function AdminDesk() {
 		}), `${payment.name} payment confirmed`);
 	}
 	const q = query.trim().toLowerCase();
-	(0, import_react.useMemo)(() => {
+	import_react.useMemo(() => {
 		if (!q) return data.members;
 		return data.members.filter((member) => `${member.name} ${member.phone} ${member.seat}`.toLowerCase().includes(q));
 	}, [data.members, q]);
@@ -836,8 +840,8 @@ function AdminDesk() {
 	const expired = data.members.filter((member) => !stillIn(member.expiry));
 	const active = data.members.filter((member) => daysLeft(member.expiry) > 3).length;
 	const pending = data.payments.filter((payment) => payment.status === "Pending");
-	const books = (0, import_react.useMemo)(() => booksOf(data.payments), [data.payments]);
-	const filled = (0, import_react.useMemo)(() => {
+	const books = import_react.useMemo(() => booksOf(data.payments), [data.payments]);
+	const filled = import_react.useMemo(() => {
 		const seats = {
 			Morning: 0,
 			Afternoon: 0,
@@ -958,46 +962,46 @@ function AdminDesk() {
 			setSigningIn(false);
 		}
 	}
-	if (!authReady || !shown) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskSplash, {});
-	if (!user) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	if (!authReady || !shown) return /* @__PURE__ */ import_jsx_runtime.jsx(DeskSplash, {});
+	if (!user) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-[#1a1814] sm:px-6",
 		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(20,51,42,0.08),transparent_60%)]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 					src: "/namrata-logo.png",
 					alt: "Namrata Library",
 					className: "mx-auto size-24 rounded-2xl bg-[#12110e] object-cover shadow-[0_10px_28px_rgba(18,17,14,0.18)] ring-1 ring-[#c4a35a]/45"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-5 text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "NAMRATA STUDY LIBRARY"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
 					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
 					children: "Admin Desk Portal"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-1.5 text-sm text-[#575046]",
 					children: "Enter your Admin ID and password to continue."
 				}),
-				authError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				authError ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700",
 					children: authError
 				}) : null,
-				authInfo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				authInfo ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800",
 					children: authInfo
 				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 					onSubmit: handlePasswordSignIn,
 					className: "mt-5 space-y-3 text-left",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "block text-xs font-medium text-[#575046]",
-							children: ["Admin ID or Email", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: ["Admin ID or Email", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "text",
 								value: loginEmail,
 								onChange: (event) => setLoginEmail(event.target.value),
@@ -1006,18 +1010,18 @@ function AdminDesk() {
 								className: "mt-1 w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "block text-xs font-medium text-[#575046]",
-							children: ["Password", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: ["Password", /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "relative mt-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									type: showPassword ? "text" : "password",
 									value: loginPassword,
 									onChange: (event) => setLoginPassword(event.target.value),
 									placeholder: "••••••••",
 									autoComplete: "current-password",
 									className: "w-full rounded-xl border border-[#d8cebe] bg-[#f8f5ee] px-3 py-2.5 pr-14 text-sm text-[#1a1814] placeholder:text-[#8c8376] outline-none focus:border-[#14332a]"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setShowPassword((value) => !value),
 									className: "absolute inset-y-0 right-2 px-2 text-xs font-medium text-[#14332a]",
@@ -1025,13 +1029,13 @@ function AdminDesk() {
 								})]
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "submit",
 							disabled: signingIn,
 							className: "w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60",
 							children: signingIn ? "Signing in..." : "Sign In"
 						}),
-						loginEmail.includes("@") ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						loginEmail.includes("@") ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleResetPassword,
@@ -1040,22 +1044,22 @@ function AdminDesk() {
 						}) : null
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "my-4 flex items-center gap-3 text-xs text-[#8c8376]",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#d8cebe]" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "or" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-px flex-1 bg-[#d8cebe]" })
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "h-px flex-1 bg-[#d8cebe]" }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "or" }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "h-px flex-1 bg-[#d8cebe]" })
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					disabled: signingIn,
 					onClick: handleGoogleSignIn,
 					className: "w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60",
 					children: "Sign in with Google"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Link, {
 					to: "/",
 					className: "mt-4 inline-block text-xs font-medium text-[#575046] underline",
 					children: "Back to Library Homepage"
@@ -1064,58 +1068,58 @@ function AdminDesk() {
 		})]
 	});
 	const isCustomAdminId = Boolean(user.email?.toLowerCase().endsWith(`@${ADMIN_ID_DOMAIN}`));
-	if (!isAdmin && !user.emailVerified && !isCustomAdminId) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	if (!isAdmin && !user.emailVerified && !isCustomAdminId) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]",
 		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "EMAIL VERIFICATION"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
 					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
 					children: "Verify Your Email"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 					className: "mt-2 text-sm text-[#575046]",
 					children: [
 						"For security, please verify ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-medium text-[#1a1814]",
 							children: user.email ?? user.uid
 						}),
 						" to continue."
 					]
 				}),
-				authError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				authError ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700",
 					children: authError
 				}) : null,
-				authInfo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				authInfo ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800",
 					children: authInfo
 				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-5 space-y-2.5",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleCheckVerified,
 							className: "w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8] disabled:opacity-60",
 							children: "I Have Verified — Continue"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: signingIn,
 							onClick: handleResendVerification,
 							className: "w-full rounded-xl border border-[#d8cebe] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1814] disabled:opacity-60",
 							children: "Resend Verification Email"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => signOut(auth),
 							className: "w-full rounded-xl border border-[#d8cebe] px-4 py-2.5 text-xs text-[#575046]",
@@ -1126,39 +1130,39 @@ function AdminDesk() {
 			]
 		})
 	});
-	if (!isAdmin) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	if (!isAdmin) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "relative grid min-h-svh place-items-center overflow-hidden bg-[#f6f3ec] px-6 text-[#1a1814]",
 		style: { fontFamily: "\"DM Sans\", \"Noto Sans Devanagari\", sans-serif" },
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "relative w-full max-w-sm rounded-3xl border border-[#d8cebe] bg-[#fffdf8] p-7 text-center shadow-[0_20px_50px_rgba(26,24,20,0.08)]",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-[11px] font-semibold tracking-[0.26em] text-[#14332a]",
 					children: "ACCESS RESTRICTED"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "mt-2 text-3xl font-semibold text-[#1a1814]",
 					style: { fontFamily: "\"Cormorant Garamond\", Georgia, serif" },
 					children: "Admin Access Required"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 					className: "mt-2 text-sm text-[#575046]",
 					children: [
 						"Signed in as ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-medium text-[#1a1814]",
 							children: formatAdminIdLabel(user.email) || user.uid
 						}),
 						". This account is not authorized as an admin."
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => signOut(auth),
 					className: "mt-6 w-full rounded-xl bg-[#14332a] px-4 py-3 text-sm font-semibold text-[#fffdf8]",
 					children: "Sign In with Another Account"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Link, {
 					to: "/",
 					className: "mt-4 inline-block text-xs font-medium text-[#575046] underline",
 					children: "Back to Library Homepage"
@@ -1166,43 +1170,43 @@ function AdminDesk() {
 			]
 		})
 	});
-	if (!ready) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskSplash, {});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DeskContext.Provider, {
+	if (!ready) return /* @__PURE__ */ import_jsx_runtime.jsx(DeskSplash, {});
+	return /* @__PURE__ */ import_jsx_runtime.jsx(DeskContext.Provider, {
 		value: configOf(data.config),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "admin-shell desk-bg min-h-svh overflow-x-hidden pb-[env(safe-area-inset-bottom)] text-[#1c1915]",
 			children: [
-				menu ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				menu ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					"aria-label": "Close navigation menu",
 					onClick: () => setMenu(false),
 					className: "fixed inset-0 z-20 bg-black/40 backdrop-blur-[1px] lg:hidden"
 				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
 					className: `fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r !border-[#2a4427]/60 bg-[#152615] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-[#e3ded3] shadow-xl lg:shadow-none ${menu ? "" : "hidden lg:flex"}`,
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-3 border-b !border-white/10 px-4 py-4 text-[#fffdf8]",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 ring-1 ring-[#e5c779]/45",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 										src: "/namrata-logo-mark.png",
 										alt: "Namrata Library",
 										className: "size-full object-contain"
 									})
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "min-w-0 flex-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "block truncate text-[16px] leading-tight font-bold tracking-tight text-[#fffdf8]",
 										children: "Namrata Library"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "block text-[12px] font-medium text-[#b2c4ae]",
 										children: "Admin Workspace"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setMenu(false),
 									"aria-label": "Close menu",
@@ -1211,11 +1215,11 @@ function AdminDesk() {
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 							className: "admin-sidebar-nav flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2.5",
 							children: NAV.map((item) => {
 								const activeNav = view === item.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => {
 										setView(item.id);
@@ -1223,12 +1227,12 @@ function AdminDesk() {
 									},
 									className: `flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-left text-[14.5px] leading-snug tracking-[0.002em] transition-colors ${activeNav ? "bg-[#e5c779] font-semibold text-[#132213] shadow-sm" : "font-medium text-[#e0e5dc] hover:bg-white/10 hover:text-[#fffdf8]"}`,
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, { className: `size-[18px] shrink-0 ${activeNav ? "text-[#132213]" : "text-[#a9bca5]"}` }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsx(item.icon, { className: `size-[18px] shrink-0 ${activeNav ? "text-[#132213]" : "text-[#a9bca5]"}` }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "truncate",
 											children: item.label
 										}),
-										item.id === "notifications" && expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										item.id === "notifications" && expiring.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "ml-auto grid size-5 place-items-center rounded-full bg-rose-500 text-[11px] font-semibold text-white tabular-nums",
 											children: expiring.length
 										}) : null
@@ -1236,34 +1240,34 @@ function AdminDesk() {
 								}, item.id);
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "m-2.5 flex items-center gap-3 rounded-xl border !border-white/12 bg-white/[0.07] p-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "grid size-9 shrink-0 place-items-center rounded-full bg-[#e5c779] text-[12px] font-bold tracking-wide text-[#132213]",
 								children: (user.displayName || formatAdminIdLabel(user.email) || "AD").slice(0, 2).toUpperCase()
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "min-w-0 flex-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block truncate text-[13.5px] leading-tight font-semibold text-[#fffdf8]",
 									children: user.displayName || formatAdminIdLabel(user.email) || "Admin"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mt-0.5 flex items-center gap-2 text-[12px] text-[#b8c8b4]",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link, {
+										/* @__PURE__ */ import_jsx_runtime.jsx(Link, {
 											to: "/",
 											className: "transition-colors hover:text-[#fffdf8]",
 											children: "Library"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											"aria-hidden": "true",
 											className: "opacity-45",
 											children: "·"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											onClick: () => signOut(auth),
 											className: "flex items-center gap-1 transition-colors hover:text-[#fffdf8]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "size-3.5" }), " Sign out"]
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(LogOut, { className: "size-3.5" }), " Sign out"]
 										})
 									]
 								})]
@@ -1271,56 +1275,56 @@ function AdminDesk() {
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "lg:pl-64",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 							className: "sticky top-0 z-20 flex items-center gap-2 border-b border-[#e2dacd] bg-[#f8f5ef]/92 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									className: "shrink-0 rounded-xl border border-[#dcd3c4] bg-[#fffdf8] px-3 py-2 text-[13px] font-semibold text-[#161410] hover:bg-[#f2ece1] lg:hidden",
 									onClick: () => setMenu((open) => !open),
 									children: "Menu"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "flex min-w-0 flex-1 max-w-xl items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-3 py-2 text-[#5a5247] shadow-[0_1px_3px_rgba(26,24,20,0.04)] transition-all focus-within:border-[#2a4427]/60 focus-within:ring-2 focus-within:ring-[#2a4427]/12 sm:gap-2.5 sm:px-4 sm:py-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4 shrink-0 text-[#72685c] sm:size-4.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "size-4 shrink-0 text-[#72685c] sm:size-4.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: query,
 										onChange: (event) => setQuery(event.target.value),
 										placeholder: "Search name, phone, seat...",
 										className: "min-w-0 w-full bg-transparent text-[14px] text-[#161410] placeholder:text-[#867c6f] outline-none sm:text-[15px]"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "hidden items-center gap-2 px-2.5 text-[14px] font-medium text-[#4a4339] tabular-nums lg:inline-flex",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { className: "size-4 text-[#8a6624]" }), today]
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "size-4 text-[#8a6624]" }), today]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											"aria-label": "Notifications",
 											className: "relative grid size-9.5 shrink-0 place-items-center rounded-xl border border-[#ddd4c6] bg-[#fffdf8] text-[#2b2620] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:size-10",
 											onClick: () => setView("notifications"),
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "size-4 sm:size-4.5" }), expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "size-4 sm:size-4.5" }), expiring.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-500 text-[10px] font-semibold text-white tabular-nums",
 												children: Math.min(expiring.length, 9)
 											}) : null]
 										}),
-										view === "trash" ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										view === "trash" ? null : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											"aria-label": "Recycle Bin",
 											onClick: () => setView("trash"),
 											className: "relative inline-flex h-9.5 shrink-0 items-center gap-2 rounded-xl border border-[#ddd4c6] bg-[#fffdf8] px-2.5 text-[13.5px] font-semibold text-[#231f1a] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#c9bfae] hover:bg-[#f3ede2] sm:h-10 sm:px-3.5",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-4 text-[#5a5247]" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "size-4 text-[#5a5247]" }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "hidden sm:inline",
 													children: "Bin"
 												}),
-												(data.trash ?? []).length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												(data.trash ?? []).length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-rose-600 text-[10px] font-semibold text-white tabular-nums",
 													children: data.trash.length
 												}) : null
@@ -1330,41 +1334,41 @@ function AdminDesk() {
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex gap-1.5 overflow-x-auto border-b border-[#e4ddd2] bg-[#fffdf8] px-3 py-2 lg:hidden",
-							children: NAV.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							children: NAV.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setView(item.id),
 								className: `inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${view === item.id ? "bg-[#1b331a] text-[#fffdf8]" : "border border-[#e4ddd2] bg-[#faf7f1] text-[#3c362e]"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(item.icon, { className: "size-3.5" }), item.label]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(item.icon, { className: "size-3.5" }), item.label]
 							}, item.id))
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("main", {
 							className: "mx-auto max-w-[1380px] p-4 sm:p-6 lg:p-8",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "admin-view-enter space-y-6",
 								children: [
-									adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									adminUsersLoaded && adminUsers.length === 0 && view !== "settings" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd5c4] bg-[#fffdf8] px-5 py-3.5 text-sm shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 											className: "text-[#1c1915]",
 											children: [
 												"Open Settings to activate your custom ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 													className: "font-semibold",
 													children: "Admin ID and Password"
 												}),
 												"."
 											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => setView("settings"),
 											className: "rounded-xl bg-[#1d321b] px-3.5 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 											children: "Open Settings"
 										})]
 									}) : null,
-									view === "guide" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Guide, { onOpen: setView }) : null,
-									view === "dashboard" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dashboard, {
+									view === "guide" ? /* @__PURE__ */ import_jsx_runtime.jsx(Guide, { onOpen: setView }) : null,
+									view === "dashboard" ? /* @__PURE__ */ import_jsx_runtime.jsx(Dashboard, {
 										active,
 										expiring,
 										expired,
@@ -1385,7 +1389,7 @@ function AdminDesk() {
 										},
 										members: data.members
 									}) : null,
-									view === "members" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Members, {
+									view === "members" ? /* @__PURE__ */ import_jsx_runtime.jsx(Members, {
 										members: data.members,
 										query: q,
 										payments: data.payments,
@@ -1406,7 +1410,7 @@ function AdminDesk() {
 										onRemoveFormer: removeFormer,
 										onClearFormer: clearFormer
 									}) : null,
-									view === "seats" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Seats, {
+									view === "seats" ? /* @__PURE__ */ import_jsx_runtime.jsx(Seats, {
 										members: data.members,
 										payments: data.payments,
 										shift: seatShift,
@@ -1416,14 +1420,14 @@ function AdminDesk() {
 										onUpdateRenewals: setMemberRenewals,
 										onAddMember: () => setView("members")
 									}) : null,
-									view === "shifts" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shifts, {
+									view === "shifts" ? /* @__PURE__ */ import_jsx_runtime.jsx(Shifts, {
 										members: data.members,
 										onOpenShift: (next) => {
 											setSeatShift(next);
 											setView("seats");
 										}
 									}) : null,
-									view === "payments" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Payments, {
+									view === "payments" ? /* @__PURE__ */ import_jsx_runtime.jsx(Payments, {
 										payments: data.payments,
 										books,
 										onVerify: verify,
@@ -1437,7 +1441,7 @@ function AdminDesk() {
 											if (payment.status === "Confirmed" && member) setSlip(slipOf(member, payment));
 										}
 									}) : null,
-									view === "renewals" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Renewals, {
+									view === "renewals" ? /* @__PURE__ */ import_jsx_runtime.jsx(Renewals, {
 										expiring,
 										expired,
 										former: data.former ?? [],
@@ -1448,7 +1452,7 @@ function AdminDesk() {
 											setView("members");
 										}
 									}) : null,
-									view === "notifications" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, {
+									view === "notifications" ? /* @__PURE__ */ import_jsx_runtime.jsx(Notifications, {
 										expiring,
 										expired,
 										pending,
@@ -1466,18 +1470,20 @@ function AdminDesk() {
 											}), noticeActive ? "Website Notice live ho gaya!" : "Website Notice hide ho gaya.");
 										}
 									}) : null,
-									view === "whatsapp" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WhatsApp, {
+									view === "whatsapp" ? /* @__PURE__ */ import_jsx_runtime.jsx(WhatsApp, {
 										members: [...data.members].sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry)),
 										text: waText,
+										expiredText: waExpiredText,
 										onText: setWaText,
-										onSend: (member) => remind(member, waText)
+										onExpiredText: setWaExpiredText,
+										onSend: (member) => remind(member)
 									}) : null,
-									view === "reports" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Reports, {
+									view === "reports" ? /* @__PURE__ */ import_jsx_runtime.jsx(Reports, {
 										books,
 										members: data.members,
 										seats: filled
 									}) : null,
-									view === "settings" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SettingsView, {
+									view === "settings" ? /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
 										currentUser: user,
 										adminUsers,
 										onRefreshAdmins: async () => {
@@ -1496,7 +1502,7 @@ function AdminDesk() {
 											}), "Settings save ho gayi. Dono phone par yeh lagegi.");
 										}
 									}) : null,
-									view === "trash" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecycleBin, {
+									view === "trash" ? /* @__PURE__ */ import_jsx_runtime.jsx(RecycleBin, {
 										items: data.trash ?? [],
 										onRestore: restoreTrash,
 										onPurge: purgeTrash
@@ -1506,11 +1512,11 @@ function AdminDesk() {
 						})
 					]
 				}),
-				toast ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				toast ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-[#162816] px-4 py-2.5 text-sm font-medium text-[#fffdf8] shadow-lg ring-1 ring-white/15",
 					children: toast
 				}) : null,
-				slip ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Receipt, {
+				slip ? /* @__PURE__ */ import_jsx_runtime.jsx(Receipt, {
 					slip,
 					onClose: () => setSlip(null)
 				}) : null
@@ -1519,7 +1525,7 @@ function AdminDesk() {
 	});
 }
 function Guide({ onOpen }) {
-	const [lang, setLang] = (0, import_react.useState)("en");
+	const [lang, setLang] = import_react.useState("en");
 	const isHi = lang === "hi";
 	const quickRules = isHi ? [
 		"1 महीना (या प्लान) पूरा होते ही छात्र अपने-आप Expired हो जाता है और उसकी सीट गोल्ड (Held) रंग में दिखती है।",
@@ -1731,39 +1737,39 @@ function Guide({ onOpen }) {
 			]
 		}
 	];
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "space-y-5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 				className: "relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-6 text-[#f6f3ec] shadow-[0_10px_28px_rgba(20,38,20,0.14)] sm:p-7",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-[#e5c779]/10 blur-3xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-[#e5c779]/10 blur-3xl" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "relative flex flex-wrap items-start justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "max-w-2xl",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-[12px] font-semibold tracking-[0.18em] text-[#e5c779]",
 								children: "NAMRATA STUDY LIBRARY"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 								className: "mt-1.5 text-[26px] leading-tight font-bold tracking-tight text-[#fffdf8] sm:text-[30px]",
 								children: isHi ? "एडमिन गाइड और पूरे नियम" : "Admin Guide & Complete Rules"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-2 text-[14.5px] leading-relaxed text-[#d7e3d4]",
 								children: isHi ? "यह एडमिन पैनल सभी अधिकृत डिवाइस पर रियल-टाइम सिंक होता है। छात्र, सीट या पेमेंट का हर बदलाव तुरंत सुरक्षित सेव होता है।" : "This workspace stays synced across all authorized admin devices in real time. Every student, seat, and payment update is saved automatically."
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						role: "group",
 						"aria-label": "Guide language",
 						className: "inline-flex shrink-0 items-center rounded-xl border !border-white/15 bg-black/25 p-1 backdrop-blur-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setLang("en"),
 							className: `rounded-lg px-3.5 py-1.5 text-[13px] font-bold transition-colors ${lang === "en" ? "bg-[#e5c779] text-[#142414] shadow-xs" : "text-[#dde7da] hover:text-white"}`,
 							children: "English"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setLang("hi"),
 							className: `rounded-lg px-3.5 py-1.5 text-[13px] font-bold transition-colors ${lang === "hi" ? "bg-[#e5c779] text-[#142414] shadow-xs" : "text-[#dde7da] hover:text-white"}`,
@@ -1772,42 +1778,42 @@ function Guide({ onOpen }) {
 					})]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 				className: "rounded-2xl border border-[#dfd4be] bg-[#fbf6ea] p-5 shadow-[0_1px_4px_rgba(26,24,20,0.03)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 					className: "text-[15.5px] font-bold tracking-tight text-[#3d2d0d]",
 					children: isHi ? "ज़रूरी नियम (संक्षेप में)" : "Key Rules at a Glance"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 					className: "mt-2.5 grid gap-2 text-[14px] leading-relaxed text-[#4f3e19] md:grid-cols-2 md:gap-x-6",
-					children: quickRules.map((rule) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					children: quickRules.map((rule) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-start gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "mt-2 size-1.5 shrink-0 rounded-full bg-[#9a7224]"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: rule })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: rule })]
 					}, rule))
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid gap-4 md:grid-cols-2",
-				children: steps.map((step) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				children: steps.map((step) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 					className: "flex flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_8px_rgba(26,24,20,0.035)]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
 						className: "flex items-center gap-2.5 text-[16.5px] font-bold tracking-tight text-[#14120e]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "grid size-8 shrink-0 place-items-center rounded-lg border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(step.icon, { className: "size-4" })
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(step.icon, { className: "size-4" })
 						}), step.title]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 						className: "mt-3 space-y-2 text-[14px] leading-relaxed text-[#4f473d]",
-						children: step.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						children: step.lines.map((line) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 							className: "flex items-start gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								"aria-hidden": "true",
 								className: "mt-2 size-1.5 shrink-0 rounded-full bg-[#2a4427]/50"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: line })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: line })]
 						}, line))
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => onOpen(step.view),
 						className: "mt-4 self-start rounded-lg bg-[#1d321b] px-4 py-2 text-[13px] font-semibold text-[#fffdf8] transition-colors hover:bg-[#2a4427]",
@@ -1819,24 +1825,24 @@ function Guide({ onOpen }) {
 	});
 }
 function Stat({ label, value, hint, tone: _tone }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 		className: "flex min-w-0 flex-col justify-between rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] transition-all hover:border-[#cfc4b2] hover:shadow-[0_4px_14px_rgba(26,24,20,0.05)] sm:p-6",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-start justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-[13px] leading-snug font-semibold text-[#4c453c] sm:text-[14.5px]",
 					children: label
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "grid size-7 shrink-0 place-items-center rounded-lg bg-[#f3ede2] text-[#2a4427] sm:size-8 sm:rounded-xl",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatIcon, { label })
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(StatIcon, { label })
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-3 truncate text-[25px] leading-none font-bold tracking-tight text-[#14120e] tabular-nums sm:mt-3.5 sm:text-[34px]",
 				children: value
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-2 text-[12px] font-medium text-[#665e53] sm:mt-2.5 sm:text-[13px]",
 				children: hint
 			})
@@ -1846,11 +1852,11 @@ function Stat({ label, value, hint, tone: _tone }) {
 function StatIcon({ label }) {
 	const name = label.toLowerCase();
 	const Icon = name.includes("member") ? Users : name.includes("seat") || name.includes("fill") ? Armchair : name.includes("expir") || name.includes("month") ? Calendar : name.includes("cash") || name.includes("upi") || name.includes("collected") || name.includes("pending") ? Wallet : BookOpen;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "size-3.5 text-[#7a5a24]" });
+	return /* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "size-3.5 text-[#7a5a24]" });
 }
 function ShiftCardsGrid({ members, selectedShift, nested = false, onSelect }) {
 	const desk = useDesk();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4",
 		children: SHIFTS.map((item) => {
 			const takenNow = new Set(members.filter((member) => stillIn(member.expiry)).flatMap((member) => places(member).filter((hold) => hold.shift === item.id).map((hold) => hold.seat)));
@@ -1858,61 +1864,61 @@ function ShiftCardsGrid({ members, selectedShift, nested = false, onSelect }) {
 			const count = takenNow.size;
 			const freeCount = SEATS - count - paused;
 			const isSelected = selectedShift === item.id;
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
 				onClick: () => onSelect(item.id),
 				className: `flex w-full flex-col items-start rounded-xl border p-4 text-left transition-all ${isSelected ? "border-[#2a4427] bg-[#edf4ec] ring-1 ring-[#2a4427]/15 shadow-[0_2px_8px_rgba(29,50,27,0.06)]" : nested ? "border-[#e5ded3] bg-[#faf7f1] hover:border-[#cfc5b5] hover:bg-[#f4efe5]" : "border-[#e3dbce] bg-[#fffdf8] shadow-[0_1px_3px_rgba(26,24,20,0.04)] hover:border-[#2a4427]/45 hover:bg-[#faf7f1]"}`,
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "flex w-full items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "flex items-center gap-2 text-[15.5px] font-bold tracking-tight text-[#14120e]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: `size-4 ${isSelected ? "text-[#2a4427]" : "text-[#8a6624]"}` }), desk.shifts.find((row) => row.id === item.id)?.label ?? item.id]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: `size-4 ${isSelected ? "text-[#2a4427]" : "text-[#8a6624]"}` }), desk.shifts.find((row) => row.id === item.id)?.label ?? item.id]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "text-[13.5px] font-bold text-[#223c20] tabular-nums",
 							children: [Math.round(count / SEATS * 100), "%"]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "mt-1 text-[13px] font-medium text-[#5a5247]",
 						children: desk.shifts.find((row) => row.id === item.id)?.time ?? item.time
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#e6dfd2]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: `h-full rounded-full transition-all ${isSelected ? "bg-[#2a4427]" : "bg-[#c4a35a]"}`,
 							style: { width: `${count / SEATS * 100}%` }
 						})
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: `mt-3.5 grid w-full grid-cols-3 divide-x border-t pt-3 tabular-nums ${isSelected ? "divide-[#cfe0cd] border-[#cfe0cd]" : "divide-[#e6dfd2] border-[#e6dfd2]"}`,
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "pr-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block text-[11px] font-medium text-[#6b6256]",
 									children: "Occupied"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "mt-0.5 block text-[15px] leading-tight font-bold text-[#9f2c3a]",
 									children: count
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "px-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block text-[11px] font-medium text-[#6b6256]",
 									children: "Expired"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "mt-0.5 block text-[15px] leading-tight font-bold text-[#85611f]",
 									children: paused
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "pl-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block text-[11px] font-medium text-[#6b6256]",
 									children: "Available"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "mt-0.5 block text-[15px] leading-tight font-bold text-[#223c20]",
 									children: freeCount
 								})]
@@ -1956,107 +1962,107 @@ function Dashboard(props) {
 		return `${item.color} ${start}% ${cursor / total * 100}%`;
 	}).join(", ");
 	const totalMembersCount = props.active + props.expiring.length + props.expired.length;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-6",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-end justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-[28px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[32px]",
 					children: "Dashboard"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-1 text-[15px] text-[#5a5247]",
 					children: "Library seats, active students, and fee collection overview"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => props.onView("members"),
 					className: "inline-flex items-center gap-2 rounded-xl bg-[#1a3019] px-5 py-2.5 text-[14px] font-semibold text-[#fffdf8] shadow-sm hover:bg-[#264224]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4.5" }), "New Admission"]
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "size-4.5" }), "New Admission"]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 				className: "relative overflow-hidden rounded-2xl border !border-[#2d4c2a]/50 bg-gradient-to-br from-[#193018] via-[#213d20] to-[#122212] p-4 text-[#f6f3ec] shadow-[0_12px_32px_rgba(20,38,20,0.16)] sm:p-8",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#e5c779]/10 blur-3xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#e5c779]/10 blur-3xl" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "relative grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[13.5px] font-medium tracking-[0.01em] text-[#c7d7c3] sm:text-[14.5px]",
 							children: "Total Collection"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-2 text-[36px] leading-none font-bold tracking-tight text-[#fffdf8] tabular-nums sm:text-[52px]",
 							children: rupee(props.books.total)
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "mt-3 text-[13.5px] leading-relaxed text-[#dde7da] sm:mt-3.5 sm:text-[15px]",
 							children: [
 								"This month ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-semibold text-[#fffdf8] tabular-nums",
 									children: rupee(props.books.monthTotal)
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									"aria-hidden": "true",
 									className: "mx-2 opacity-50 sm:mx-2.5",
 									children: "·"
 								}),
 								"Pending ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-semibold text-[#f5d484] tabular-nums",
 									children: rupee(props.books.pendingAmount)
 								}),
 								" excluded from total"
 							]
 						})
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "grid grid-cols-3 divide-x divide-white/14 rounded-xl border !border-white/14 bg-white/[0.07] py-3 text-left backdrop-blur-xs sm:rounded-2xl sm:py-4",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "Cash"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.cash)
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
 										children: [props.books.cashCount, " confirmed"]
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "UPI"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#fffdf8] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.upi)
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
 										children: [props.books.upiCount, " confirmed"]
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0 px-2.5 sm:px-5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[11.5px] font-medium text-[#c7d7c3] sm:text-[13px]",
 										children: "Pending"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "mt-1 truncate text-[16px] font-bold tracking-tight text-[#f5d484] tabular-nums sm:mt-1.5 sm:text-[24px]",
 										children: rupee(props.books.pendingAmount)
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 										className: "mt-0.5 truncate text-[10.5px] text-[#b1c4ad] tabular-nums sm:mt-1 sm:text-[12px]",
 										children: [props.books.pendingCount, " pending"]
 									})
@@ -2066,33 +2072,33 @@ function Dashboard(props) {
 					})]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-5",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "space-y-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "text-[15px] font-semibold text-[#474037]",
 							children: "Library Overview"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Total Members",
 									value: String(totalMembersCount),
 									hint: "Active students"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Total Seats",
 									value: String(SEATS),
 									hint: "In each of the 4 shifts"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Expiring in 3 Days",
 									value: String(props.expiring.length),
 									hint: "Need renewal soon"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Expired Members",
 									value: String(props.expired.length),
 									hint: "Membership expired"
@@ -2100,52 +2106,52 @@ function Dashboard(props) {
 							]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "space-y-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-wrap items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 								className: "text-[15px] font-semibold text-[#474037]",
 								children: "Shift Overview"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => props.onView("seats"),
 								className: "rounded-lg border border-[#dfd7c9] bg-[#fffdf8] px-3 py-1.5 text-[12.5px] font-semibold text-[#1d321b] hover:bg-[#f2ece1]",
 								children: "Open Seat Map"
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-4 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-5",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShiftCardsGrid, {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ShiftCardsGrid, {
 								members: props.members,
 								nested: true,
 								onSelect: props.onOpenShift
 							})
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "space-y-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "text-[15px] font-semibold text-[#474037]",
 							children: "Collection Breakdown"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Cash Collected",
 									value: rupee(props.books.cash),
 									hint: `${props.books.cashCount} confirmed`
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "UPI Collected",
 									value: rupee(props.books.upi),
 									hint: `${props.books.upiCount} confirmed`
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Overall Collected",
 									value: rupee(props.books.total),
 									hint: "Cash + UPI, real records"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 									label: "Pending Payments",
 									value: rupee(props.books.pendingAmount),
 									hint: `${props.books.pendingCount} not confirmed yet`
@@ -2155,25 +2161,25 @@ function Dashboard(props) {
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "grid gap-4 xl:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
 					title: "Membership Expiring Soon (Next 3 Days)",
 					action: "View All",
 					onAction: () => props.onView("renewals"),
-					children: props.expiring.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					children: props.expiring.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "py-4 text-[13.5px] text-[#7c7367]",
 						children: "No memberships expiring in the next 3 days."
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 						className: "divide-y divide-[#efe9de] text-sm",
-						children: props.expiring.slice(0, 5).map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						children: props.expiring.slice(0, 5).map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 							className: "flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block truncate font-semibold text-[#1c1915]",
 									children: member.name
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "mt-0.5 block text-xs text-[#736a5e] tabular-nums",
 									children: [
 										placeText(member),
@@ -2184,7 +2190,7 @@ function Dashboard(props) {
 										" days left"
 									]
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => props.onRemind(member),
 								className: "shrink-0 rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
@@ -2192,23 +2198,23 @@ function Dashboard(props) {
 							})]
 						}, member.id))
 					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
 					title: "Expired Members",
 					action: "View All",
 					onAction: () => props.onView("renewals"),
-					children: props.expired.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					children: props.expired.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "py-4 text-[13.5px] text-[#7c7367]",
 						children: "No expired memberships right now."
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 						className: "divide-y divide-[#efe9de] text-sm",
-						children: props.expired.slice(0, 5).map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						children: props.expired.slice(0, 5).map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 							className: "flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "block truncate font-semibold text-[#1c1915]",
 									children: member.name
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "mt-0.5 block text-xs text-[#736a5e] tabular-nums",
 									children: [
 										placeText(member),
@@ -2216,72 +2222,80 @@ function Dashboard(props) {
 										pretty(member.expiry)
 									]
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => props.onRenew(member),
-								className: "shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
-								children: "Edit"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "flex shrink-0 items-center gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => props.onRemind(member),
+									className: "rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
+									children: "Remind"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => props.onRenew(member),
+									className: "rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
+									children: "Edit"
+								})]
 							})]
 						}, member.id))
 					})
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "grid gap-4 xl:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
 					title: "Recent Payments (Last 10)",
 					action: "View All",
 					onAction: () => props.onView("payments"),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PayTable, {
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(PayTable, {
 						payments: props.payments.slice(0, 5),
 						onVerify: props.onVerify
 					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
 					title: "Pending Confirmations",
 					action: "View All",
 					onAction: () => props.onView("payments"),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PayTable, {
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(PayTable, {
 						payments: props.pending.slice(0, 5),
 						onVerify: props.onVerify,
 						emptyLabel: "No pending payments to confirm."
 					})
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "grid gap-4 lg:grid-cols-3",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 						className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
 							children: "Seat Occupancy (Shift Wise)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "mt-4 space-y-4",
 							children: SHIFTS.map((shift) => {
 								const used = props.seats[shift.id];
 								const pct = Math.round(used / SEATS * 100);
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-baseline justify-between gap-2 text-[13.5px]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "min-w-0 font-medium text-[#1c1915]",
-											children: [shift.id, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [shift.id, /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "ml-1.5 text-xs font-normal text-[#857b6e]",
 												children: shift.time
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "shrink-0 font-semibold text-[#1c1915] tabular-nums",
 											children: [pct, "%"]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "mt-1.5 h-2 overflow-hidden rounded-full bg-[#efe9de]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: `h-full rounded-full transition-all ${shift.bar}`,
 											style: { width: `${used / SEATS * 100}%` }
 										})
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 										className: "mt-1 text-xs text-[#7c7367] tabular-nums",
 										children: [
 											used,
@@ -2294,40 +2308,40 @@ function Dashboard(props) {
 							})
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 						className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
 							children: "Membership Status"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-5 flex items-center gap-5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "relative grid size-28 shrink-0 place-items-center rounded-full",
 								style: { background: rawTotal > 0 ? `conic-gradient(${gradient})` : "#efe9de" },
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid size-18 place-items-center rounded-full bg-[#fffdf8] text-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-lg leading-none font-bold text-[#1a1814] tabular-nums",
 										children: rawTotal
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "mt-0.5 text-[10px] font-medium text-[#7c7367]",
 										children: "Total"
 									})]
 								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 								className: "min-w-0 flex-1 space-y-2 text-[13px]",
-								children: pie.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+								children: pie.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "flex min-w-0 items-center gap-2 text-[#4c453c]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "size-2.5 shrink-0 rounded-sm",
 											style: { background: item.color }
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "truncate",
 											children: item.label
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "font-semibold text-[#1a1814] tabular-nums",
 										children: item.value
 									})]
@@ -2335,45 +2349,45 @@ function Dashboard(props) {
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 						className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
 							children: "Quick Actions"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-4 grid gap-2",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => props.onView("members"),
 									className: "rounded-xl bg-[#1d321b] px-3.5 py-2.5 text-left text-[13px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 									children: "New Admission"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => props.onView("payments"),
 									className: "rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]",
 									children: "Record Cash Payment"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => props.onView("whatsapp"),
 									className: "rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]",
 									children: "Send WhatsApp Reminder"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => props.onView("seats"),
 									className: "rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]",
 									children: "Manage Seats"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => downloadAdmissions(props.members, dayStamp(0).slice(0, 7)),
 									className: "rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]",
 									children: "Download This Month’s Admissions (PDF)"
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => downloadAdmissionsExcel(props.members, dayStamp(0).slice(0, 7)),
 									className: "rounded-xl border border-[#e2dad0] bg-[#faf7f1] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#1c1915] hover:border-[#cfc5b5] hover:bg-[#f2ece1]",
@@ -2388,14 +2402,14 @@ function Dashboard(props) {
 	});
 }
 function Panel({ title, children, tone: _tone, action, onAction }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 text-[#161410] shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "mb-3.5 flex items-center justify-between gap-3 border-b border-[#efe9de] pb-3.5",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 				className: "text-[17px] font-bold tracking-tight text-[#14120e]",
 				children: title
-			}), action ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			}), action ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 				type: "button",
 				onClick: onAction,
 				className: "shrink-0 rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-1.5 text-[13px] font-semibold text-[#2d2822] hover:border-[#c8beac] hover:bg-[#f0e9dc]",
@@ -2405,57 +2419,57 @@ function Panel({ title, children, tone: _tone, action, onAction }) {
 	});
 }
 function PayTable({ payments, onVerify, onRemove, emptyLabel = "No payments recorded yet." }) {
-	if (payments.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+	if (payments.length === 0) return /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 		className: "py-4 text-[14.5px] text-[#665e53]",
 		children: emptyLabel
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 		className: "divide-y divide-[#efe9de] text-[15px]",
-		children: payments.map((payment) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+		children: payments.map((payment) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 			className: "flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-0",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 				className: "min-w-0",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "block truncate font-semibold capitalize text-[#161410]",
 					children: payment.name
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 					className: "mt-0.5 block text-[13.5px] text-[#5c5449] tabular-nums",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-semibold text-[#223c20]",
 							children: rupee(payment.amount)
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "mx-1.5",
 							children: "·"
 						}),
 						payment.mode,
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "mx-1.5",
 							children: "·"
 						}),
 						pretty(payment.date),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							"aria-hidden": "true",
 							className: "mx-1.5",
 							children: "·"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: payment.status === "Confirmed" ? "font-medium text-[#223c20]" : "font-medium text-[#9a5b08]",
 							children: payment.status
 						})
 					]
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 				className: "flex shrink-0 gap-1.5",
-				children: [payment.status === "Pending" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				children: [payment.status === "Pending" ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => onVerify(payment),
 					className: "rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 					children: "Verify"
-				}) : null, onRemove ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				}) : null, onRemove ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => onRemove(payment),
 					className: "rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700",
@@ -2466,15 +2480,16 @@ function PayTable({ payments, onVerify, onRemove, emptyLabel = "No payments reco
 	});
 }
 function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateRenewals, onReceipt, renewId, former, onRemoveFormer, onClearFormer }) {
-	const [open, setOpen] = (0, import_react.useState)(true);
-	const [confirmClearFormer, setConfirmClearFormer] = (0, import_react.useState)(false);
-	const [error, setError] = (0, import_react.useState)("");
-	const [renewFor, setRenewFor] = (0, import_react.useState)(renewId);
-	const [plan, setPlan] = (0, import_react.useState)({
+	const [open, setOpen] = import_react.useState(true);
+	const [confirmClearFormer, setConfirmClearFormer] = import_react.useState(false);
+	const [error, setError] = import_react.useState("");
+	const [renewFor, setRenewFor] = import_react.useState(renewId);
+	const [plan, setPlan] = import_react.useState({
 		start: dayStamp(0),
 		months: "1",
 		expiry: addMonth(dayStamp(0)),
 		renewals: "1",
+		address: "",
 		picks: {
 			Morning: true,
 			Afternoon: false,
@@ -2488,10 +2503,11 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 			Night: "1"
 		}
 	});
-	const [splitSeats, setSplitSeats] = (0, import_react.useState)(false);
-	const [form, setForm] = (0, import_react.useState)({
+	const [splitSeats, setSplitSeats] = import_react.useState(false);
+	const [form, setForm] = import_react.useState({
 		name: "",
 		phone: "",
+		address: "",
 		picks: {
 			Morning: true,
 			Afternoon: false,
@@ -2520,6 +2536,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 			months: "1",
 			expiry: addMonth(dayStamp(0)),
 			renewals: String(Math.min(999, renewalCountOf(member, payments) + 1)),
+			address: member.address ?? "",
 			picks: {
 				Morning: holds.some((hold) => hold.shift === "Morning"),
 				Afternoon: holds.some((hold) => hold.shift === "Afternoon"),
@@ -2534,7 +2551,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 			}
 		});
 	}
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (renewId == null) return;
 		const member = members.find((item) => item.id === renewId);
 		if (member) beginRenew(member);
@@ -2564,6 +2581,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 			id: Date.now(),
 			name: form.name.trim(),
 			phone,
+			...form.address.trim() ? { address: form.address.trim() } : {},
 			seat: holds[0].seat,
 			shift: holds[0].shift,
 			joined: form.joined,
@@ -2584,6 +2602,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 		setForm({
 			name: "",
 			phone: "",
+			address: "",
 			picks: {
 				Morning: true,
 				Afternoon: false,
@@ -2605,29 +2624,29 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 		});
 	}
 	const desk = useDesk();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-3.5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: `flex flex-wrap items-center justify-between gap-3 ${open ? "hidden sm:flex" : "flex"}`,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-start gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b] sm:size-10",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-4.5 sm:size-5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "size-4.5 sm:size-5" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 						className: "text-[22px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
 						children: "Student Admission"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "mt-0.5 text-[13px] text-[#5a5247] sm:text-[14.5px]",
 						children: "Add new student admissions, manage seats, and track active memberships."
 					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => setOpen((value) => !value),
 					className: "inline-flex items-center gap-2 rounded-xl bg-[#1d321b] px-4 py-2 text-[14px] font-semibold text-[#fffdf8] shadow-xs hover:bg-[#2a4427] sm:px-4.5 sm:py-2.5 sm:text-[14.5px]",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4 sm:size-4.5" }),
+						/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "size-4 sm:size-4.5" }),
 						" ",
 						open ? "Hide Form" : "New Admission"
 					]
@@ -2725,26 +2744,26 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 					Evening: "Eve",
 					Night: "Night"
 				};
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				return /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 					onSubmit: submit,
 					className: "rounded-2xl border border-[#e5ded3] bg-[#faf7f1] p-3 sm:mt-5 sm:p-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mb-2.5 flex items-center justify-between gap-2 border-b border-[#e8e1d5] pb-2 sm:mb-4 sm:pb-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "text-[16px] font-bold tracking-tight text-[#14120e] sm:text-[19px]",
 							children: "New Student Admission"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setOpen(false),
 							className: "rounded-lg border border-[#dfd7ca] bg-white px-2.5 py-1 text-xs font-semibold text-[#5a5247] sm:hidden",
 							children: "Close"
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "grid grid-cols-2 gap-2.5 sm:gap-4",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Full Name", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									required: true,
 									placeholder: "Student name",
 									value: form.name,
@@ -2755,9 +2774,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									className: cField
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Phone Number", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Phone Number", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									required: true,
 									inputMode: "numeric",
 									placeholder: "10-digit mobile",
@@ -2769,16 +2788,36 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									className: `tabular-nums ${cField}`
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: `col-span-2 ${cLabel}`,
+								children: [
+									"Address ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-normal text-[#7c7367]",
+										children: "(Optional)"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										maxLength: 240,
+										placeholder: "Village / Mohalla, City (e.g. Jamui, Bihar)",
+										value: form.address,
+										onChange: (event) => setForm({
+											...form,
+											address: event.target.value
+										}),
+										className: cField
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Plan / Shift", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								children: ["Plan / Shift", /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 									value: matchedPreset?.id ?? "Custom",
 									onChange: (event) => pickQuickPlan(event.target.value),
 									className: cField,
-									children: [quickPlans.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									children: [quickPlans.map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 										value: item.id,
 										children: item.label
-									}, item.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+									}, item.id)), /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 										value: "Custom",
 										children: [
 											"Custom (",
@@ -2788,9 +2827,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									})]
 								})]
 							}),
-							!useSplit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							!useSplit ? /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Seat (1–100)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								children: ["Seat (1–100)", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 									value: sharedSeat,
 									onChange: (event) => {
 										const s = event.target.value;
@@ -2809,7 +2848,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 										const seat = index + 1;
 										const takenIn = chosenShifts.filter((shift) => seatTaken(members, shift, seat));
 										const note = takenIn.length === 0 ? "" : chosenShifts.length === 1 ? " (taken)" : ` (${takenIn.join(",")})`;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 											value: seat,
 											children: [
 												"Seat ",
@@ -2819,16 +2858,16 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 										}, seat);
 									})
 								})]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "flex items-center rounded-xl border border-[#e7dfd1] bg-[#fffdf8] px-2.5 py-2 text-[11.5px] font-medium text-[#5a5247] sm:px-3 sm:text-[13px]",
 								children: "Alag seat niche select karo"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "col-span-2 rounded-xl border border-[#dfd6c7] bg-[#fffdf8] p-2.5 sm:p-3.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "mb-1.5 flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "text-[11.5px] font-semibold text-[#3f382f] sm:text-[13px]",
 											children: [
 												"Shifts (",
@@ -2837,9 +2876,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 												matchedPreset ? ` · ${matchedPreset.time}` : "",
 												")"
 											]
-										}), chosenShifts.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										}), chosenShifts.length > 1 ? /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#dcd2c2] bg-[#faf7f1] px-2 py-0.5 text-[11px] font-semibold text-[#1d321b] sm:text-[12px]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "checkbox",
 												checked: splitSeats,
 												onChange: (event) => {
@@ -2859,26 +2898,26 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											}), "Diff seat"]
 										}) : null]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "grid grid-cols-4 gap-1.5 sm:gap-2.5",
 										children: SHIFTS.map((item) => {
 											const checked = form.picks[item.id];
 											const time = shiftTime(item.id);
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												onClick: () => toggleShift(item.id),
 												"aria-pressed": checked,
 												className: `rounded-lg border px-1.5 py-1.5 text-center transition-colors sm:rounded-xl sm:px-3 sm:py-2 ${checked ? "border-[#2a4427] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#e3dbce] bg-[#faf7f1] text-[#2c261f] hover:border-[#cfc4b2]"}`,
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "block text-[12px] font-bold leading-tight sm:hidden",
 														children: shortShiftName[item.id]
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "hidden text-[13.5px] font-bold leading-tight sm:block",
 														children: item.id
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: `mt-0.5 hidden truncate text-[11px] sm:block ${checked ? "text-[#e5c779]" : "text-[#645b4f]"}`,
 														children: time
 													})
@@ -2886,14 +2925,14 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											}, item.id);
 										})
 									}),
-									useSplit ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									useSplit ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4",
-										children: chosenShifts.map((shiftId) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										children: chosenShifts.map((shiftId) => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "block text-[11px] font-semibold text-[#3f382f]",
 											children: [
 												shiftId,
 												" Seat",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("select", {
 													"aria-label": `${shiftId} seat`,
 													value: form.seats[shiftId],
 													onChange: (event) => setForm({
@@ -2907,7 +2946,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 													children: Array.from({ length: SEATS }, (_, index) => {
 														const seat = index + 1;
 														const taken = seatTaken(members, shiftId, seat);
-														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+														return /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 															value: seat,
 															children: [
 																"Seat ",
@@ -2922,12 +2961,12 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									}) : null
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "col-span-2 grid grid-cols-3 gap-2 sm:gap-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: cLabel,
-										children: ["Duration", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										children: ["Duration", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 											value: form.months,
 											onChange: (event) => setForm({
 												...form,
@@ -2935,15 +2974,15 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 												expiry: addMonths(form.joined, Number(event.target.value) || 1)
 											}),
 											className: cField,
-											children: Array.from({ length: 12 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											children: Array.from({ length: 12 }, (_, index) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 												value: index + 1,
 												children: index + 1 === 12 ? "1 Year" : `${index + 1} Mo`
 											}, index + 1))
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: cLabel,
-										children: ["Fee (₹)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										children: ["Fee (₹)", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 											type: "number",
 											min: 0,
 											placeholder: "500",
@@ -2955,9 +2994,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											className: `tabular-nums ${cField}`
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: cLabel,
-										children: ["Mode", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										children: ["Mode", /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 											value: form.pay,
 											onChange: (event) => setForm({
 												...form,
@@ -2965,17 +3004,17 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											}),
 											className: cField,
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Cash" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "UPI" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Pending" })
+												/* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "Cash" }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "UPI" }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "Pending" })
 											]
 										})]
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Joining Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Joining Date", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									required: true,
 									type: "date",
 									value: form.joined,
@@ -2987,9 +3026,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									className: `tabular-nums ${cField}`
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: cLabel,
-								children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Expiry Date", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									required: true,
 									type: "date",
 									value: form.expiry,
@@ -3000,11 +3039,11 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									className: `tabular-nums ${cField}`
 								})]
 							}),
-							error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							error ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "col-span-2 text-[13px] font-medium text-[#a12f3d] sm:text-[14.5px]",
 								children: error
 							}) : null,
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "submit",
 								className: "col-span-2 mt-0.5 rounded-xl bg-[#1d321b] py-2.5 text-[15px] font-bold tracking-tight text-[#fffdf8] shadow-sm transition-colors hover:bg-[#2a4427] sm:py-3.5 sm:text-[16px]",
 								children: "Save Admission"
@@ -3013,13 +3052,13 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 					})]
 				});
 			})() : null,
-			members.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			members.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-5 text-[15px] text-[#6b6256]",
 				children: "No students admitted yet. Fill out the form above and click Save Admission."
 			}) : null,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 				className: "mt-5 space-y-3",
-				children: members.filter((member) => !query || `${member.name} ${member.phone} ${member.seat}`.toLowerCase().includes(query)).map((member) => {
+				children: members.filter((member) => !query || `${member.name} ${member.phone} ${member.seat} ${member.address ?? ""}`.toLowerCase().includes(query)).map((member) => {
 					const active = stillIn(member.expiry);
 					const start = monthBefore(member.expiry);
 					const mine = payments.filter((payment) => payFor(member, payment));
@@ -3027,42 +3066,46 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 					const waiting = mine.find((payment) => payment.status === "Pending" && payment.date >= start);
 					const paid = confirmed ? `Paid · ${pretty(confirmed.date)}` : waiting ? "Pending" : "Due";
 					const totalRenewals = renewalCountOf(member, payments);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3.5 transition-colors hover:border-[#d5cbb9]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-start justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "flex flex-wrap items-baseline gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "text-[17.5px] font-bold capitalize tracking-tight text-[#14120e]",
 											children: member.name
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "text-[13.5px] font-semibold text-[#85611f]",
 											children: ["· ", planName(member, desk.plans)]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "mt-1 block text-[14.5px] font-medium text-[#3d372e] tabular-nums",
 										children: member.phone
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									member.address?.trim() ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "mt-0.5 block text-[13px] font-medium text-[#6b6256]",
+										children: member.address
+									}) : null,
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "mt-1 block text-[14px] font-medium text-[#524a3f] tabular-nums",
 										children: places(member).map((hold) => `${hold.shift} · Seat ${hold.seat}`).join("  |  ")
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "mt-1 flex flex-wrap items-center gap-2 text-[13.5px] text-[#6b6256] tabular-nums",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 											monthSpan(member.joined || start, member.expiry),
 											" month · ",
 											active ? `Renews ${pretty(member.expiry)}` : `Expired ${pretty(member.expiry)}`
-										] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "inline-flex items-center gap-1 rounded-md border border-[#d6e4d4] bg-[#edf4ec] px-2 py-0.5 text-[12px] font-semibold text-[#1d321b]",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Renewals: ", totalRenewals] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Renewals: ", totalRenewals] }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													"aria-label": `Decrease renewals for ${member.name}`,
 													disabled: totalRenewals <= 0,
@@ -3070,7 +3113,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 													className: "ml-0.5 rounded px-1 font-bold hover:bg-[#d8e9d6] disabled:opacity-35",
 													children: "−"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													"aria-label": `Add renewal for ${member.name}`,
 													onClick: () => onUpdateRenewals(member, totalRenewals + 1),
@@ -3081,31 +3124,31 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 										})]
 									})
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: `shrink-0 text-[13.5px] font-bold ${active ? "text-[#223c20]" : "text-[#a12f3d]"}`,
 								children: active ? "Active" : "Expired"
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece4d7] pt-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: `text-[13.5px] font-semibold ${confirmed ? "text-[#223c20]" : "text-[#85611f]"}`,
 								children: paid
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "flex gap-2",
 								children: [
-									confirmed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									confirmed ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => onReceipt(member, confirmed),
 										className: "rounded-lg border border-[#d8cfc0] bg-[#fffdf8] px-3.5 py-1.5 text-[13px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 										children: "Receipt"
 									}) : null,
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => renewFor === member.id ? setRenewFor(null) : beginRenew(member),
 										className: "rounded-lg bg-[#1d321b] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 										children: "Edit"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => onRemove(member),
 										className: "rounded-lg bg-[#b93848] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]",
@@ -3120,12 +3163,12 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 			(() => {
 				const editingMember = renewFor == null ? null : members.find((item) => item.id === renewFor) ?? null;
 				if (!editingMember || typeof document === "undefined") return null;
-				return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
 					onClick: () => setRenewFor(null),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex min-h-full items-center justify-center py-4",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 							onClick: (event) => event.stopPropagation(),
 							onSubmit: (event) => {
 								event.preventDefault();
@@ -3138,46 +3181,47 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									joined: plan.start,
 									expiry: plan.expiry,
 									holds,
-									renewals
+									renewals,
+									address: plan.address
 								})) setRenewFor(null);
 							},
 							className: "w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 								className: "flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "min-w-0",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-[11px] font-semibold tracking-[0.14em] text-[#e5c779]",
 											children: "EDIT / RENEW PLAN"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-0.5 truncate text-[18px] font-bold capitalize tracking-tight",
 											children: editingMember.name
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs text-[#b9cab5] tabular-nums",
 											children: editingMember.phone
 										})
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setRenewFor(null),
 									className: "shrink-0 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-white/20",
 									children: "Close"
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-4 p-5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[12.5px] text-[#6b6256]",
 										children: "Defaults to today’s date. Adjust the start date, duration, shifts, or assigned seats below."
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "grid grid-cols-2 gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "text-[13px] font-semibold text-[#3f382f]",
-											children: ["Start Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Start Date", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "date",
 												value: plan.start,
 												onChange: (event) => setPlan({
@@ -3187,9 +3231,9 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 												}),
 												className: "mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "text-[13px] font-semibold text-[#3f382f]",
-											children: ["Duration (Months)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Duration (Months)", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "number",
 												min: 1,
 												max: 12,
@@ -3203,11 +3247,11 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											})]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "grid grid-cols-2 gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "block text-[13px] font-semibold text-[#3f382f]",
-											children: ["Expiry Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Expiry Date", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "date",
 												value: plan.expiry,
 												onChange: (event) => setPlan({
@@ -3216,16 +3260,16 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 												}),
 												className: "mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "text-[13px] font-semibold text-[#3f382f]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 												htmlFor: "member-plan-renewals",
 												className: "block",
 												children: "Total Renewals (Auto +1)"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "mt-1.5 flex items-center gap-1.5",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 														type: "button",
 														onClick: () => setPlan({
 															...plan,
@@ -3235,7 +3279,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 														"aria-label": "Decrease total renewals",
 														children: "−"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 														id: "member-plan-renewals",
 														type: "number",
 														min: 0,
@@ -3247,7 +3291,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 														}),
 														className: "w-full min-w-0 rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-2.5 py-2 text-center text-[14.5px] font-bold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 														type: "button",
 														onClick: () => setPlan({
 															...plan,
@@ -3261,19 +3305,32 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											})]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "block text-[13px] font-semibold text-[#3f382f]",
+										children: ["Address", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											maxLength: 240,
+											placeholder: "Village / Mohalla, City (e.g. Jamui, Bihar)",
+											value: plan.address,
+											onChange: (event) => setPlan({
+												...plan,
+												address: event.target.value
+											}),
+											className: "mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium text-[#14120e] placeholder:text-[#92887a] focus:border-[#2a4427] focus:outline-none"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "mb-2 text-[13px] font-semibold text-[#3f382f]",
 										children: "Shifts & Seats"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "grid grid-cols-2 gap-2.5",
 										children: SHIFTS.map((item) => {
 											const checked = plan.picks[item.id];
 											const time = desk.shifts.find((s) => s.id === item.id)?.time ?? item.time;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: `rounded-xl border p-2.5 transition-colors ${checked ? "border-[#2a4427] bg-[#edf4ec]/80" : "border-[#e3dbce] bg-[#faf7f1]"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 													className: "flex cursor-pointer items-start gap-2",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 														type: "checkbox",
 														checked,
 														onChange: () => setPlan({
@@ -3284,17 +3341,17 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 															}
 														}),
 														className: "mt-0.5 size-4 shrink-0 accent-[#1d321b]"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 														className: "min-w-0",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: "block text-[13.5px] font-bold leading-tight text-[#1c1915]",
 															children: item.id
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: "mt-0.5 block text-[11px] font-medium text-[#645b4f]",
 															children: time
 														})]
 													})]
-												}), checked ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+												}), checked ? /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 													"aria-label": `${item.id} seat`,
 													value: plan.seats[item.id],
 													onChange: (event) => setPlan({
@@ -3305,7 +3362,7 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 														}
 													}),
 													className: "mt-2 w-full rounded-lg border border-[#c9d8c7] bg-white px-2 py-1.5 text-[13px] font-semibold tabular-nums text-[#14120e] focus:border-[#2a4427] focus:outline-none",
-													children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+													children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 														value: index + 1,
 														children: ["Seat ", index + 1]
 													}, index + 1))
@@ -3313,14 +3370,14 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 											}, item.id);
 										})
 									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-2.5 pt-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => setRenewFor(null),
 											className: "flex-1 rounded-xl border border-[#d8cfc0] bg-[#faf7f1] py-2.5 text-[14px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 											children: "Cancel"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "submit",
 											className: "flex-1 rounded-xl bg-[#1d321b] py-2.5 text-[14px] font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 											children: "Save Changes"
@@ -3332,19 +3389,19 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 					})
 				}), document.body);
 			})(),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "mt-7 border-t border-[#ece4d7] pt-5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-start justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 						className: "text-[16px] font-bold tracking-tight text-[#14120e]",
 						children: "Past & Former Students"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "mt-0.5 text-[13.5px] text-[#6b6256]",
 						children: "Removed students stay archived here for reference while their seats are freed up."
-					})] }), former.length > 0 ? confirmClearFormer ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					})] }), former.length > 0 ? confirmClearFormer ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => {
 								onClearFormer();
@@ -3356,43 +3413,43 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 								former.length,
 								")"
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setConfirmClearFormer(false),
 							className: "rounded-lg border border-[#d8cfc0] bg-[#fffdf8] px-3 py-1.5 text-[12.5px] font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 							children: "Cancel"
 						})]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => setConfirmClearFormer(true),
 						className: "inline-flex items-center gap-1.5 rounded-lg border border-[#e3c5c9] bg-[#fdf5f6] px-3 py-1.5 text-[12.5px] font-semibold text-[#9f2c3a] hover:bg-[#fae8ea]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-3.5" }), " Clear All"]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "size-3.5" }), " Clear All"]
 					}) : null]
-				}), former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}), former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 text-[14px] text-[#6b6256]",
 					children: "No archived student records yet."
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 					className: "mt-3 space-y-2.5",
-					children: former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					children: former.filter((member) => !query || `${member.name} ${member.phone}`.toLowerCase().includes(query)).map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5ded3] bg-[#faf7f1]/70 px-4 py-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "flex flex-wrap items-baseline gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-[16px] font-bold capitalize text-[#14120e]",
 										children: member.name
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-[12.5px] font-semibold text-[#a12f3d]",
 										children: "· Archived"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "mt-0.5 block text-[14px] font-medium text-[#474037] tabular-nums",
 									children: member.phone
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "mt-0.5 block text-[13px] text-[#6b6256] tabular-nums",
 									children: [
 										placeText(member),
@@ -3401,11 +3458,11 @@ function Members({ members, query, payments, onAdd, onRemove, onRenew, onUpdateR
 									]
 								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => onRemoveFormer(member),
 							className: "inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#b93848] px-3.5 py-1.5 text-[13px] font-semibold text-[#fffdf8] hover:bg-[#9f2c3a]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "size-3.5" }), " Delete"]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "size-3.5" }), " Delete"]
 						})]
 					}, member.id))
 				})]
@@ -3421,19 +3478,19 @@ function shiftIconOf(shift) {
 }
 function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpdateRenewals, onAddMember }) {
 	const setShift = onShiftChange;
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("all");
-	const [viewMode, setViewMode] = (0, import_react.useState)("grid");
-	const [seatQuery, setSeatQuery] = (0, import_react.useState)("");
-	const [picked, setPicked] = (0, import_react.useState)(null);
-	const [inspectShift, setInspectShift] = (0, import_react.useState)(null);
-	const [who, setWho] = (0, import_react.useState)("");
-	const [nextSeat, setNextSeat] = (0, import_react.useState)("1");
-	const [nextShift, setNextShift] = (0, import_react.useState)("Morning");
-	const [error, setError] = (0, import_react.useState)("");
-	const [editing, setEditing] = (0, import_react.useState)(false);
-	const [renewing, setRenewing] = (0, import_react.useState)(false);
-	const seatGridRef = (0, import_react.useRef)(null);
-	const [draft, setDraft] = (0, import_react.useState)({
+	const [statusFilter, setStatusFilter] = import_react.useState("all");
+	const [viewMode, setViewMode] = import_react.useState("grid");
+	const [seatQuery, setSeatQuery] = import_react.useState("");
+	const [picked, setPicked] = import_react.useState(null);
+	const [inspectShift, setInspectShift] = import_react.useState(null);
+	const [who, setWho] = import_react.useState("");
+	const [nextSeat, setNextSeat] = import_react.useState("1");
+	const [nextShift, setNextShift] = import_react.useState("Morning");
+	const [error, setError] = import_react.useState("");
+	const [editing, setEditing] = import_react.useState(false);
+	const [renewing, setRenewing] = import_react.useState(false);
+	const seatGridRef = import_react.useRef(null);
+	const [draft, setDraft] = import_react.useState({
 		name: "",
 		phone: "",
 		joined: dayStamp(0),
@@ -3472,7 +3529,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 	}
 	const desk = useDesk();
 	const todayKey = dayStamp(0);
-	const seatShiftMap = (0, import_react.useMemo)(() => {
+	const seatShiftMap = import_react.useMemo(() => {
 		const byShift = {
 			Morning: {
 				active: /* @__PURE__ */ new Map(),
@@ -3499,7 +3556,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 		}
 		return byShift;
 	}, [members]);
-	const seatRows = (0, import_react.useMemo)(() => {
+	const seatRows = import_react.useMemo(() => {
 		return Array.from({ length: SEATS }, (_, index) => {
 			const seat = index + 1;
 			const slots = SHIFTS.map((s) => {
@@ -3523,15 +3580,15 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 			};
 		});
 	}, [seatShiftMap]);
-	const allFreeCount = (0, import_react.useMemo)(() => seatRows.filter((row) => row.allVacant).length, [seatRows]);
-	const todayAdmissionsCount = (0, import_react.useMemo)(() => members.filter((member) => (member.joined || "") === todayKey).length, [members, todayKey]);
+	const allFreeCount = import_react.useMemo(() => seatRows.filter((row) => row.allVacant).length, [seatRows]);
+	const todayAdmissionsCount = import_react.useMemo(() => members.filter((member) => (member.joined || "") === todayKey).length, [members, todayKey]);
 	const activeShiftBucket = shift === "All" ? null : seatShiftMap[shift];
 	const sitting = activeShiftBucket ? activeShiftBucket.active : /* @__PURE__ */ new Map();
 	const waiting = activeShiftBucket ? activeShiftBucket.heldMap : /* @__PURE__ */ new Map();
 	const full = shift === "All" ? seatRows.filter((row) => row.anyActive).length : sitting.size;
 	const parked = shift === "All" ? seatRows.filter((row) => row.heldOnly).length : [...waiting.keys()].filter((seat) => !sitting.has(seat)).length;
 	const empty = SEATS - full - parked;
-	const shiftStats = (0, import_react.useMemo)(() => {
+	const shiftStats = import_react.useMemo(() => {
 		return SHIFTS.map((item) => {
 			const configShift = desk.shifts.find((s) => s.id === item.id);
 			const occupiedCount = seatShiftMap[item.id].active.size;
@@ -3646,7 +3703,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 		setPicked(seat);
 	}
 	const trimmedQuery = seatQuery.trim().toLowerCase();
-	const visibleRows = (0, import_react.useMemo)(() => {
+	const visibleRows = import_react.useMemo(() => {
 		return seatRows.filter((row) => {
 			if (statusFilter !== "all") {
 				if (shift === "All") {
@@ -3673,123 +3730,123 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 		statusFilter,
 		trimmedQuery
 	]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "space-y-5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-start gap-3.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-5" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 						className: "text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
 						children: "Seat Management"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "mt-0.5 text-[14px] text-[#5a5247]",
 						children: "View, filter and manage all 100 seats across shifts."
 					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex w-full flex-wrap items-center gap-2.5 sm:w-auto",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						className: "flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3 py-2 text-sm text-[#474037] focus-within:border-[#2a4427] focus-within:bg-[#fffdf8] sm:w-64 sm:flex-initial",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "size-4 shrink-0 text-[#7c7367]" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "size-4 shrink-0 text-[#7c7367]" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								value: seatQuery,
 								onChange: (event) => setSeatQuery(event.target.value),
 								placeholder: "Search Name, Phone or Seat...",
 								className: "min-w-0 flex-1 bg-transparent text-[13.5px] text-[#14120e] placeholder:text-[#867c6f] outline-none"
 							}),
-							seatQuery ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							seatQuery ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								"aria-label": "Clear seat search",
 								onClick: () => setSeatQuery(""),
 								className: "rounded p-0.5 text-[#7c7367] hover:bg-[#ece4d7] hover:text-[#14120e]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-3.5" })
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "size-3.5" })
 							}) : null
 						]
-					}), onAddMember ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					}), onAddMember ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddMember,
 						className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1d321b] px-4 py-2.5 text-[13.5px] font-semibold text-[#fffdf8] shadow-xs transition-colors hover:bg-[#2a4427]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "size-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Member" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "size-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Add Member" })]
 					}) : null]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => applyStatusFilter("all"),
 						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "all" ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-[#6b6257]",
 								children: "Total Seats"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
 								children: SEATS
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => applyStatusFilter("occupied"),
 						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "occupied" ? "border-[#b93848] bg-[#fdf5f6] ring-1 ring-[#b93848]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#e6bcc2]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#f0cdd2] bg-[#fbecee] text-[#b93848]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-[#6b6257]",
 								children: shift === "All" ? "Full (Any Shift)" : `${shift} Full`
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
 								children: full
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => applyStatusFilter("available"),
 						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "available" ? "border-[#1d321b] bg-[#edf5ec] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#c7ddc5]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#c7ddc5] bg-[#edf5ec] text-[#2a4427]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-[#6b6257]",
 								children: shift === "All" ? "Sab Shift Khali" : "Khali Seats"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#1a361b] tabular-nums",
 								children: shift === "All" ? allFreeCount : empty
 							})]
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => {
 							if (parked > 0 || statusFilter === "expired") applyStatusFilter("expired");
 						},
 						className: `flex items-center gap-3.5 rounded-2xl border p-4 text-left shadow-[0_1px_4px_rgba(26,24,20,0.03)] transition-all ${statusFilter === "expired" ? "border-[#8a6624] bg-[#fbf4e4] ring-1 ring-[#8a6624]" : parked > 0 ? "border-[#e3dbce] bg-[#fffdf8] hover:border-[#d9be83]" : "border-[#e3dbce] bg-[#fffdf8]"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "grid size-11 shrink-0 place-items-center rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "size-5" })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "size-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs font-medium text-[#6b6257]",
 								children: parked > 0 ? "Expired (Held)" : "Today's Admissions"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-2xl font-bold tracking-tight text-[#14120e] tabular-nums",
 								children: parked > 0 ? parked : todayAdmissionsCount
 							})]
@@ -3797,75 +3854,75 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col gap-2.5 rounded-2xl border border-[#e3dbce] bg-[#fffdf8] px-4 py-3 shadow-[0_1px_4px_rgba(26,24,20,0.03)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "mr-0.5 text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase",
 							children: "Filter:"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => applyStatusFilter("all"),
 							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "all" ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
-							children: [statusFilter === "all" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							children: [statusFilter === "all" ? /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"All (",
 								SEATS,
 								")"
 							] })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => applyStatusFilter("available"),
 							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "available" ? "border-[#1d321b] bg-[#1d321b] text-[#fffdf8] shadow-xs" : "border-[#c7ddc5] bg-[#edf5ec]/70 text-[#1a361b] hover:bg-[#e1ede0]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "available" ? "bg-[#a7dca3]" : "bg-[#2a4427]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `size-2 rounded-full ${statusFilter === "available" ? "bg-[#a7dca3]" : "bg-[#2a4427]"}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"Khali (",
 								empty,
 								")"
 							] })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => applyStatusFilter("occupied"),
 							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "occupied" ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs" : "border-[#f0cdd2] bg-[#fbecee]/70 text-[#8e2230] hover:bg-[#f7dfe3]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "occupied" ? "bg-[#ffd8dc]" : "bg-[#b93848]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `size-2 rounded-full ${statusFilter === "occupied" ? "bg-[#ffd8dc]" : "bg-[#b93848]"}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"Full (",
 								full,
 								")"
 							] })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => applyStatusFilter("expired"),
 							className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${statusFilter === "expired" ? "border-[#8a6624] bg-[#8a6624] text-[#fffdf8] shadow-xs" : "border-[#ebdcb8] bg-[#fbf4e4]/80 text-[#6e5018] hover:bg-[#f5e7c4]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `size-2 rounded-full ${statusFilter === "expired" ? "bg-[#f8e1a6]" : "bg-[#b5872f]"}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `size-2 rounded-full ${statusFilter === "expired" ? "bg-[#f8e1a6]" : "bg-[#b5872f]"}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"Expired (",
 								parked,
 								")"
 							] })]
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2 border-t border-[#efe9de] pt-2 sm:border-t-0 sm:pt-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: showAllShifts,
 						className: `inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${shift === "All" ? "border-[#1d321b] bg-[#f4f7f3] text-[#1d321b] ring-1 ring-[#1d321b]/40" : "border-[#dcd3c4] bg-[#faf7f1] text-[#1c1915] hover:bg-[#f0e9dc]"}`,
-						children: [shift === "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "All Shifts" })]
-					}), shift !== "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [shift === "All" ? /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "size-3.5" }) : null, /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "All Shifts" })]
+					}), shift !== "All" ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "rounded-lg bg-[#f2ece1] px-2.5 py-1 text-[11px] font-semibold text-[#474037]",
 						children: ["Shift: ", shift]
 					}) : null]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-2 gap-3 lg:grid-cols-4",
 				children: shiftStats.map((item) => {
 					const Icon = shiftIconOf(item.id);
 					const selected = shift === item.id;
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => {
 							setShift(item.id);
@@ -3874,39 +3931,39 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 						},
 						className: `rounded-2xl border p-3.5 text-left transition-all ${selected ? "border-[#1d321b] bg-[#f4f7f3] ring-1 ring-[#1d321b]" : "border-[#e3dbce] bg-[#fffdf8] hover:border-[#cfc5b5]"}`,
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-start justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex min-w-0 items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "grid size-7 shrink-0 place-items-center rounded-lg border border-[#ebdcb8] bg-[#fbf4e4] text-[#8a6624]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "size-3.5" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "size-3.5" })
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "truncate text-sm font-bold text-[#14120e]",
 											children: item.id
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "truncate text-[11px] text-[#6b6257]",
 											children: item.time
 										})]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "shrink-0 rounded-lg bg-[#edf5ec] px-2 py-0.5 text-[11px] font-bold text-[#1a361b] tabular-nums",
 									children: [item.freeCount, " Free"]
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mt-2.5 flex items-center justify-between text-xs font-semibold text-[#474037] tabular-nums",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 									item.usedCount,
 									" / ",
 									SEATS
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [item.pct, "%"] })]
+								] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [item.pct, "%"] })]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#e6dfd3]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: `h-full rounded-full transition-all ${item.bar}`,
 									style: { width: `${item.pct}%` }
 								})
@@ -3915,22 +3972,22 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					}, item.id);
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				ref: seatGridRef,
 				className: "overflow-hidden rounded-2xl border border-[#e3dbce] bg-[#fffdf8] shadow-[0_2px_10px_rgba(26,24,20,0.035)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center justify-between gap-3 border-b border-[#ece4d7] bg-[#faf7f1]/70 px-4 py-3.5 sm:px-5",
-					children: [statusFilter !== "all" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [statusFilter !== "all" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center gap-2.5 text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: `inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-bold tabular-nums ${statusFilter === "available" ? "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b]" : statusFilter === "occupied" ? "border-[#f0cdd2] bg-[#fbecee] text-[#8e2230]" : "border-[#ebdcb8] bg-[#fbf4e4] text-[#6e5018]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "size-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								statusFilter === "available" ? shift === "All" ? "Sab Shift Me Khali" : `${shift} · Khali Seats` : statusFilter === "occupied" ? shift === "All" ? "Full / Occupied Seats" : `${shift} · Full Seats` : shift === "All" ? "Expired (Held) Seats" : `${shift} · Expired Seats`,
 								" · ",
 								visibleRows.length,
 								" Seats"
 							] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => setStatusFilter("all"),
 							className: "rounded-lg border border-[#dcd3c4] bg-[#fffdf8] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
@@ -3940,66 +3997,66 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 								" Seats"
 							]
 						})]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#423c33] tabular-nums",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
 									"Occupied ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-bold text-[#14120e]",
 										children: full
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#edf5ec]" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#edf5ec]" }),
 									shift === "All" ? "Sab Shift Khali" : "Available",
 									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-bold text-[#14120e]",
 										children: empty
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }),
 									"Expired ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-bold text-[#14120e]",
 										children: parked
 									})
 								]
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "inline-flex rounded-xl border border-[#dcd3c4] bg-[#fffdf8] p-0.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => setViewMode("grid"),
 							className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "grid" ? "bg-[#1d321b] text-[#fffdf8]" : "text-[#5a5247] hover:text-[#14120e]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayoutGrid, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Grid View" })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutGrid, { className: "size-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Grid View" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => setViewMode("list"),
 							className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${viewMode === "list" ? "bg-[#1d321b] text-[#fffdf8]" : "text-[#5a5247] hover:text-[#14120e]"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, { className: "size-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "List View" })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(List, { className: "size-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "List View" })]
 						})]
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "p-4 sm:p-6",
-					children: [visibleRows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [visibleRows.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl border border-dashed border-[#dcd3c4] bg-[#faf7f1] px-5 py-10 text-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-sm font-semibold text-[#1c1915]",
 							children: trimmedQuery ? "Search se koi seat match nahi hui." : statusFilter === "available" ? shift === "All" ? "Abhi koi seat sabhi 4 shift me khali nahi hai." : `${shift} shift me abhi koi seat khali nahi hai.` : statusFilter === "occupied" ? `${shift === "All" ? "Abhi" : `${shift} shift me`} koi seat full (occupied) nahi hai.` : `${shift === "All" ? "Abhi" : `${shift} shift me`} koi expired (held) seat nahi hai.`
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => {
 								setStatusFilter("all");
@@ -4012,7 +4069,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 								" Seats"
 							]
 						})]
-					}) : viewMode === "grid" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					}) : viewMode === "grid" ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "grid grid-cols-4 gap-2 sm:grid-cols-8 lg:grid-cols-10",
 						children: visibleRows.map((row) => {
 							const seat = row.seat;
@@ -4020,73 +4077,73 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 							const member = shift === "All" ? row.occupiedSlots[0]?.member : slotForSelected?.member;
 							const parkedSeat = shift === "All" ? row.heldOnly : Boolean(member) && Boolean(slotForSelected?.isHeld);
 							const subLabel = shift === "All" ? row.allVacant ? "All Free" : row.occupiedSlots.map((s) => s.short).join("·") : member ? member.name.split(" ")[0] : "Open";
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => openSeat(seat),
 								title: shift === "All" ? row.allVacant ? `Seat ${seat}: Sab shift me khali` : row.occupiedSlots.map((s) => `${s.shift}: ${s.member?.name}`).join(" | ") : member ? `${member.name} (${member.phone})` : "Available",
 								className: `flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${parkedSeat ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]" : member ? "border-[#a6303f] bg-[#b93848] text-[#fffdf8] shadow-xs hover:bg-[#a12f3d]" : "border-[#c7ddc5] bg-[#edf5ec] text-[#1a361b] hover:border-[#2a4427]/65 hover:bg-[#e1ede0]"} ${picked === seat ? "ring-2 ring-[#1d321b] ring-offset-1" : ""}`,
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: `size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}` }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: `size-4 ${member && !parkedSeat ? "text-[#ffd8dc]" : parkedSeat ? "text-[#8a6624]" : "text-[#325930]"}` }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "mt-1.5 text-[16px] font-bold tabular-nums",
 										children: seat
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "mt-1 line-clamp-1 w-full text-[11.5px] font-semibold capitalize leading-tight opacity-90",
 										children: subLabel
 									})
 								]
 							}, seat);
 						})
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "overflow-x-auto rounded-xl border border-[#ece4d7]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
 							className: "w-full min-w-[600px] border-collapse text-left text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
 								className: "border-b border-[#ece4d7] bg-[#faf7f1] text-[11px] font-semibold tracking-wide text-[#5a5247] uppercase",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 										className: "px-3.5 py-2.5",
 										children: "Seat"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 										className: "px-3.5 py-2.5",
 										children: "Status"
 									}),
-									SHIFTS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+									SHIFTS.map((s) => /* @__PURE__ */ import_jsx_runtime.jsx("th", {
 										className: "px-3 py-2.5",
 										children: s.id
 									}, s.id))
 								]
-							}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
+							}) }), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
 								className: "divide-y divide-[#efe9de]",
-								children: visibleRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+								children: visibleRows.map((row) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
 									onClick: () => openSeat(row.seat),
 									className: "cursor-pointer bg-[#fffdf8] transition-colors hover:bg-[#faf7f1]",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
 											className: "px-3.5 py-2.5 font-bold text-[#14120e] tabular-nums",
 											children: ["Seat ", String(row.seat).padStart(2, "0")]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
 											className: "px-3.5 py-2.5",
-											children: row.allVacant ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: row.allVacant ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "inline-flex rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-[11px] font-semibold text-[#1a361b]",
 												children: "Sab Shift Khali"
-											}) : row.heldOnly ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											}) : row.heldOnly ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "inline-flex rounded-full border border-[#d1ad55] bg-[#f5e7c4] px-2.5 py-0.5 text-[11px] font-semibold text-[#4e3911]",
 												children: "Expired Held"
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 												className: "inline-flex rounded-full border border-[#f0cdd2] bg-[#fbecee] px-2.5 py-0.5 text-[11px] font-semibold text-[#b93848]",
 												children: [row.occupiedSlots.length, "/4 Shifts Filled"]
 											})
 										}),
-										row.slots.map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+										row.slots.map((slot) => /* @__PURE__ */ import_jsx_runtime.jsx("td", {
 											className: "px-3 py-2.5",
-											children: slot.member ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: slot.member ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: `inline-block max-w-[120px] truncate rounded-md px-2 py-0.5 font-medium capitalize ${slot.isHeld ? "bg-[#f5e7c4] text-[#4e3911]" : "bg-[#fbecee] text-[#8e2230]"}`,
 												children: slot.member.name
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-medium text-[#2a4427]",
 												children: "Vacant"
 											})
@@ -4095,57 +4152,57 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 								}, row.seat))
 							})]
 						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0eae0] pt-3.5 text-xs text-[#665e53]",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }), " Available seat"]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }), " Available seat"]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }), " Occupied seat"]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }), " Occupied seat"]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }), " Expired (Held)"]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm border border-[#d1ad55] bg-[#f5e7c4]" }), " Expired (Held)"]
 							})
 						]
 					})]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 						className: "text-[15px] font-semibold tracking-tight text-[#1a1814]",
 						children: shift === "All" ? "Sab Shift Me Khali Seats (All-Shift Vacant)" : `Occupied seats · ${shift}`
-					}), shift === "All" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					}), shift === "All" ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "rounded-full border border-[#c7ddc5] bg-[#edf5ec] px-2.5 py-0.5 text-xs font-bold text-[#1a361b] tabular-nums",
 						children: [allFreeCount, " Seats"]
 					}) : null]
-				}), shift === "All" ? allFreeCount === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}), shift === "All" ? allFreeCount === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-2 text-[13.5px] text-[#7c7367]",
 					children: "Abhi koi bhi seat sabhi 4 shift me khali nahi hai."
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "mt-3 flex flex-wrap gap-2",
-					children: seatRows.filter((row) => row.allVacant).map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					children: seatRows.filter((row) => row.allVacant).map((row) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => openSeat(row.seat),
 						className: "inline-flex items-center gap-1.5 rounded-xl border border-[#c7ddc5] bg-[#edf5ec] px-3 py-1.5 text-xs font-bold text-[#1a361b] hover:bg-[#e1ede0]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-3.5 text-[#325930]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Seat ", row.seat] })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-3.5 text-[#325930]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Seat ", row.seat] })]
 					}, row.seat))
-				}) : full === 0 && parked === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}) : full === 0 && parked === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-2 text-[13.5px] text-[#7c7367]",
 					children: "All seats in this shift are currently available."
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 					className: "mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3",
-					children: [[...sitting.entries()].sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					children: [[...sitting.entries()].sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-[#eee8dd] bg-[#faf7f1] px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "flex min-w-0 items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#b93848]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-4 shrink-0 text-[#b93848]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
 								children: [
 									"Seat ",
@@ -4154,15 +4211,15 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 									member.name
 								]
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "shrink-0 text-xs font-medium text-[#70675b] tabular-nums",
 							children: [places(member).length, " shift"]
 						})]
-					}, member.id)), [...waiting.entries()].filter(([seat]) => !sitting.has(seat)).sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					}, member.id)), [...waiting.entries()].filter(([seat]) => !sitting.has(seat)).sort((a, b) => a[0] - b[0]).map(([seat, member]) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-[#ebdcb8] bg-[#fbf4e4] px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "flex min-w-0 items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, { className: "size-4 shrink-0 text-[#8a6624]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Armchair, { className: "size-4 shrink-0 text-[#8a6624]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "truncate font-medium capitalize text-[#1c1915] tabular-nums",
 								children: [
 									"Seat ",
@@ -4171,67 +4228,67 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 									member.name
 								]
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "shrink-0 text-xs font-semibold text-[#8a6624]",
 							children: "Expire"
 						})]
 					}, `hold-${member.id}`))]
 				})]
 			}),
-			picked && pickedRow && shift === "All" && !activeInspectShift && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			picked && pickedRow && shift === "All" && !activeInspectShift && typeof document !== "undefined" ? import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
 				onClick: () => setPicked(null),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex min-h-full items-center justify-center py-4",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 						onClick: (event) => event.stopPropagation(),
 						className: "w-full max-w-md overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 							className: "flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "text-lg font-bold tabular-nums",
 								children: [
 									"Seat ",
 									String(picked).padStart(2, "0"),
 									" · All Shifts"
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "mt-0.5 text-xs text-[#b9cab5]",
 								children: [pickedRow.occupiedSlots.length, "/4 shifts occupied"]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setPicked(null),
 								className: "rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25",
 								children: "Close"
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "divide-y divide-[#efe9de] p-4",
 							children: pickedRow.slots.map((slot) => {
 								const timeText = desk.shifts.find((item) => item.id === slot.shift)?.time ?? "";
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 											className: "text-sm font-bold text-[#14120e]",
 											children: [
 												slot.shift,
 												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "text-xs font-normal text-[#7c7367]",
 													children: timeText
 												})
 											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-0.5 truncate text-xs font-medium text-[#474037] capitalize",
 											children: slot.member ? `${slot.member.name} (${slot.member.phone})${slot.isHeld ? " · Expire" : ""}` : "Khali (Available)"
 										})]
-									}), slot.member ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}), slot.member ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => openSeat(picked, slot.shift),
 										className: "shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 										children: "View / Edit"
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => openSeat(picked, slot.shift),
 										className: "shrink-0 rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
@@ -4243,7 +4300,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					})
 				})
 			}), document.body) : null,
-			picked && activeInspectShift && chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			picked && activeInspectShift && chosen && typeof document !== "undefined" ? import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
 				onClick: () => {
 					setPicked(null);
@@ -4251,12 +4308,12 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					setEditing(false);
 					setRenewing(false);
 				},
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex min-h-full items-center justify-center py-4",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "w-full max-w-lg",
 						onClick: (event) => event.stopPropagation(),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
 								setPicked(null);
@@ -4268,22 +4325,22 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 							children: "Close"
 						}), !editing ? (() => {
 							const totalRenewals = renewalCountOf(chosen, payments);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 								className: "overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
 										className: "flex items-center gap-3.5 bg-[#1b331a] px-5 py-5 text-[#fffdf8]",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-12 shrink-0 place-items-center rounded-full bg-[#e2c275]/20 text-[#e8ca7f]",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserRound, { className: "size-6" })
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(UserRound, { className: "size-6" })
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "min-w-0 flex-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "truncate text-xl font-bold capitalize tracking-tight",
 													children: chosen.name
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 													className: "mt-0.5 text-xs text-[#b9cab5] tabular-nums",
 													children: [
 														"Seat ",
@@ -4293,12 +4350,12 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 													]
 												})]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex shrink-0 flex-col items-end gap-1.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: `rounded-lg px-2.5 py-1 text-xs font-semibold ${stillIn(chosen.expiry) ? "bg-white/15 text-[#fffdf8]" : "bg-[#e2c275] text-[#162816]"}`,
 													children: stillIn(chosen.expiry) ? "Active" : "Expire"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 													className: "rounded-md bg-[#e5c779]/20 px-2 py-0.5 text-[11px] font-semibold text-[#f3dca0] tabular-nums",
 													children: [
 														totalRenewals,
@@ -4309,7 +4366,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 											})
 										]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "grid grid-cols-2 gap-x-5 gap-y-5 p-5",
 										children: [[
 											["Phone", chosen.phone],
@@ -4319,30 +4376,30 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 											["Admission", pretty(chosen.joined || monthBefore(chosen.expiry))],
 											["Expiry", pretty(chosen.expiry)],
 											["Fees", `${rupee(payments.filter((payment) => payment.status === "Confirmed" && payFor(chosen, payment)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0))} · ${payments.some((payment) => payment.status === "Confirmed" && payFor(chosen, payment)) ? "Paid" : "Due"}`]
-										].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										].map(([label, value]) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-medium text-[#7c7367]",
 											children: label
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-1 text-[15px] leading-snug font-semibold text-[#1c1915] tabular-nums",
 											children: value
-										})] }, label)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										})] }, label)), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-medium text-[#7c7367]",
 											children: "Total Renewals"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "mt-1 flex flex-wrap items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: `text-[15px] leading-snug font-semibold tabular-nums ${totalRenewals > 0 ? "text-[#1d321b]" : "text-[#1c1915]"}`,
 												children: totalRenewals === 0 ? "0 (New)" : `${totalRenewals} ${totalRenewals === 1 ? "Time" : "Times"}`
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "inline-flex items-center gap-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													disabled: totalRenewals <= 0,
 													onClick: () => onUpdateRenewals(chosen, totalRenewals - 1),
 													"aria-label": "Decrease total renewals",
 													className: "grid size-6 place-items-center rounded-md border border-[#d8cfc0] bg-[#faf7f1] text-xs font-bold text-[#1c1915] hover:bg-[#efe7d9] disabled:opacity-40",
 													children: "−"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => onUpdateRenewals(chosen, totalRenewals + 1),
 													"aria-label": "Add one renewal",
@@ -4352,13 +4409,13 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 											})]
 										})] })]
 									}),
-									held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									held(chosen.expiry) ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "px-5 text-xs font-medium text-[#8a6624]",
 										children: "Plan expired. This seat stays held in gold until reassigned."
 									}) : null,
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "grid grid-cols-2 gap-2.5 border-t border-[#f0eae0] p-5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => {
 												primeDraftForMember(chosen, picked);
@@ -4367,7 +4424,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 											},
 											className: "rounded-xl border border-[#dcd3c4] bg-[#faf7f1] py-2.5 text-sm font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 											children: "Edit Profile"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => {
 												const today = dayStamp(0);
@@ -4387,11 +4444,11 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 									})
 								]
 							});
-						})() : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						})() : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 							onSubmit: saveStudent,
 							className: "space-y-3 rounded-2xl border border-[#e5ded3] bg-[#fffdf8] p-5 text-sm shadow-xl",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "font-semibold text-[#1c1915]",
 									children: [
 										"Seat ",
@@ -4405,13 +4462,13 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										" month"
 									]
 								}),
-								held(chosen.expiry) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								held(chosen.expiry) ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-xs text-[#8a6624]",
 									children: "Extend the months and save to reactivate this seat for the same student."
 								}) : null,
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "block text-[#5a5247]",
-									children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: ["Full Name", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: draft.name,
 										onChange: (event) => setDraft({
 											...draft,
@@ -4420,9 +4477,9 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "block text-[#5a5247]",
-									children: ["Mobile", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: ["Mobile", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: draft.phone,
 										onChange: (event) => setDraft({
 											...draft,
@@ -4431,9 +4488,9 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "block text-[#5a5247]",
-									children: ["Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: ["Address", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: draft.address,
 										onChange: (event) => setDraft({
 											...draft,
@@ -4442,12 +4499,12 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "grid grid-cols-2 gap-2",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "text-[#5a5247]",
-											children: ["Fee Paid", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Fee Paid", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "number",
 												min: 0,
 												value: draft.fee,
@@ -4458,9 +4515,9 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "text-[#5a5247]",
-											children: ["Start Date", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Start Date", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "date",
 												value: draft.joined,
 												onChange: (event) => setDraft({
@@ -4471,9 +4528,9 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "text-[#5a5247]",
-											children: ["Duration (Months)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: ["Duration (Months)", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "number",
 												min: 1,
 												max: 12,
@@ -4489,16 +4546,16 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 												className: "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]"
 											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "text-[#5a5247]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 												htmlFor: "seat-edit-renewals",
 												className: "block",
 												children: "Total Renewals"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "mt-1 flex items-center gap-1.5",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 														type: "button",
 														onClick: () => setDraft({
 															...draft,
@@ -4508,7 +4565,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 														"aria-label": "Decrease total renewals",
 														children: "−"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 														id: "seat-edit-renewals",
 														type: "number",
 														min: 0,
@@ -4520,7 +4577,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 														}),
 														className: "w-full min-w-0 rounded-xl border border-[#e4ddd2] px-2 py-2 text-center font-semibold tabular-nums text-[#14120e]"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 														type: "button",
 														onClick: () => setDraft({
 															...draft,
@@ -4535,7 +4592,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										})
 									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-xs text-[#7c7367]",
 									children: [
 										pretty(draft.joined),
@@ -4543,13 +4600,13 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 										pretty(draft.expiry)
 									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "grid gap-2 sm:grid-cols-2",
-									children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: SHIFTS.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "rounded-xl border border-[#e4ddd2] p-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "flex items-center gap-2 font-medium text-[#1c1915]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 												type: "checkbox",
 												checked: draft.picks[item.id],
 												onChange: () => setDraft({
@@ -4560,7 +4617,7 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 													}
 												})
 											}), item.id]
-										}), draft.picks[item.id] ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										}), draft.picks[item.id] ? /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 											value: draft.seats[item.id],
 											onChange: (event) => setDraft({
 												...draft,
@@ -4570,25 +4627,25 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 												}
 											}),
 											className: "mt-2 w-full rounded-xl border border-[#e4ddd2] px-3 py-2 text-[#14120e]",
-											children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 												value: index + 1,
 												children: ["Seat ", index + 1]
 											}, index + 1))
 										}) : null]
 									}, item.id))
 								}),
-								error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								error ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-[#b93848]",
 									children: error
 								}) : null,
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => setEditing(false),
 										className: "rounded-xl border border-[#e4ddd2] px-4 py-2",
 										children: "Back"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "submit",
 										className: "rounded-xl bg-[#1d321b] px-4 py-2 text-[#f6f3ec]",
 										children: "Save student"
@@ -4599,29 +4656,29 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 					})
 				})
 			}), document.body) : null,
-			picked && activeInspectShift && !chosen && typeof document !== "undefined" ? (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			picked && activeInspectShift && !chosen && typeof document !== "undefined" ? import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]",
 				onClick: () => {
 					setPicked(null);
 					setInspectShift(null);
 				},
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex min-h-full items-center justify-center py-4",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 						onSubmit: save,
 						onClick: (event) => event.stopPropagation(),
 						className: "w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-[17px] font-bold text-[#1c1915]",
 									children: [
 										"Seat ",
 										picked,
 										" is available"
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => {
 										setPicked(null);
@@ -4631,16 +4688,16 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 									children: "Close"
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: "mt-3.5 block font-medium text-[#474037]",
-								children: ["Assign Member", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								children: ["Assign Member", /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 									value: who,
 									onChange: (event) => setWho(event.target.value),
 									className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 										value: "",
 										children: "Select member"
-									}), people.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+									}), people.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 										value: member.id,
 										children: [
 											member.name,
@@ -4650,37 +4707,37 @@ function Seats({ members, payments, shift, onShiftChange, onMove, onSave, onUpda
 									}, member.id))]
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mt-3 grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "font-medium text-[#474037]",
-									children: ["Seat", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+									children: ["Seat", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 										value: nextSeat,
 										onChange: (event) => setNextSeat(event.target.value),
 										className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px] tabular-nums",
-										children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										children: Array.from({ length: SEATS }, (_, index) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 											value: index + 1,
 											children: ["Seat ", index + 1]
 										}, index + 1))
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "font-medium text-[#474037]",
-									children: ["Shift", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+									children: ["Shift", /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 										value: nextShift,
 										onChange: (event) => setNextShift(event.target.value),
 										className: "mt-1.5 w-full rounded-xl border border-[#e4ddd2] bg-[#faf7f1] px-3 py-2.5 text-[15px]",
-										children: SHIFTS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										children: SHIFTS.map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: item.id,
 											children: item.id
 										}, item.id))
 									})]
 								})]
 							}),
-							error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							error ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-2.5 text-[#b93848]",
 								children: error
 							}) : null,
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "submit",
 								className: "mt-4 w-full rounded-xl bg-[#1d321b] px-4 py-2.5 text-sm font-semibold text-[#fffdf8] hover:bg-[#2a4427]",
 								children: "Save seat"
@@ -4706,63 +4763,63 @@ function Shifts({ members, onOpenShift }) {
 		expired: 0,
 		available: 0
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e3dbce] bg-[#fffdf8] p-5 shadow-[0_2px_10px_rgba(26,24,20,0.035)] sm:p-6",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex flex-wrap items-start justify-between gap-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-start gap-3.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-[#d6e4d4] bg-[#edf4ec] text-[#1d321b]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "size-5" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "size-5" })
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-[26px] leading-tight font-bold tracking-tight text-[#14120e] sm:text-[30px]",
 					children: "Shift Management"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-1 text-[14.5px] text-[#5a5247]",
 					children: "Live seat occupancy across all 4 daily shifts. Click any shift to open its seat map."
 				})] })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-[#ece4d7] bg-[#faf7f1] px-3 py-2 text-[12.5px] font-medium text-[#423c33] tabular-nums sm:gap-x-5 sm:px-3.5 sm:text-[13.5px]",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm bg-[#b93848]" }),
 							"Total Occupied ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 								className: "font-bold text-[#14120e]",
 								children: totals.occupied
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						"aria-hidden": "true",
 						className: "hidden text-[#cfc5b5] sm:inline",
 						children: "·"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm bg-[#d4ab4e]" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm bg-[#d4ab4e]" }),
 							"Expired ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 								className: "font-bold text-[#14120e]",
 								children: totals.expired
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						"aria-hidden": "true",
 						className: "hidden text-[#cfc5b5] sm:inline",
 						children: "·"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "inline-flex items-center gap-1.5 sm:gap-2",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "size-2.5 rounded-sm border border-[#9ec29c] bg-[#e6f1e4]" }),
 							"Available ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 								className: "font-bold text-[#14120e]",
 								children: totals.available
 							})
@@ -4770,9 +4827,9 @@ function Shifts({ members, onOpenShift }) {
 					})
 				]
 			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			className: "mt-5",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShiftCardsGrid, {
+			children: /* @__PURE__ */ import_jsx_runtime.jsx(ShiftCardsGrid, {
 				members,
 				nested: true,
 				onSelect: onOpenShift
@@ -4781,14 +4838,14 @@ function Shifts({ members, onOpenShift }) {
 	});
 }
 function Payments({ payments, books, onVerify, onCash, onRemove }) {
-	const [form, setForm] = (0, import_react.useState)({
+	const [form, setForm] = import_react.useState({
 		name: "",
 		phone: "",
 		amount: "1000",
 		mode: "Cash",
 		status: "Confirmed"
 	});
-	const [error, setError] = (0, import_react.useState)("");
+	const [error, setError] = import_react.useState("");
 	function submit(event) {
 		event.preventDefault();
 		const amount = Number(form.amount);
@@ -4814,14 +4871,14 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 			status: "Confirmed"
 		});
 	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 				className: "text-lg font-semibold",
 				children: "Payments"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 				className: "mt-1 text-sm text-slate-500",
 				children: [
 					"Overall ",
@@ -4832,11 +4889,11 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 					rupee(books.upi)
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 				onSubmit: submit,
 				className: "mt-3 grid gap-2 sm:grid-cols-3",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						required: true,
 						placeholder: "Name",
 						value: form.name,
@@ -4846,7 +4903,7 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 						}),
 						className: "rounded-xl border px-3 py-2"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						placeholder: "Phone",
 						value: form.phone,
 						onChange: (event) => setForm({
@@ -4855,7 +4912,7 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 						}),
 						className: "rounded-xl border px-3 py-2"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						type: "number",
 						min: 1,
 						value: form.amount,
@@ -4865,38 +4922,38 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 						}),
 						className: "rounded-xl border px-3 py-2"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 						value: form.mode,
 						onChange: (event) => setForm({
 							...form,
 							mode: event.target.value
 						}),
 						className: "rounded-xl border px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Cash" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "UPI" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "Cash" }), /* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "UPI" })]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 						value: form.status,
 						onChange: (event) => setForm({
 							...form,
 							status: event.target.value
 						}),
 						className: "rounded-xl border px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Confirmed" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Pending" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "Confirmed" }), /* @__PURE__ */ import_jsx_runtime.jsx("option", { children: "Pending" })]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "submit",
 						className: "rounded-xl bg-[#1d321b] text-white",
 						children: "Save payment"
 					})
 				]
 			}),
-			error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			error ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-2 text-sm text-rose-600",
 				children: error
 			}) : null,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "mt-4 overflow-x-auto",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PayTable, {
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(PayTable, {
 					payments,
 					onVerify,
 					onRemove
@@ -4907,62 +4964,78 @@ function Payments({ payments, books, onVerify, onCash, onRemove }) {
 }
 function Renewals({ expiring, expired, former, payments, onRemind, onRenew }) {
 	const gone = former.filter((member) => !expired.some((item) => item.id === member.id));
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "grid gap-3 xl:grid-cols-2",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
 			title: "Expiring soon",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+			children: /* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 				className: "space-y-2 text-sm",
-				children: [expiring.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+				children: [expiring.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("li", {
 					className: "text-slate-500",
 					children: "No memberships expiring in the next 3 days."
-				}) : null, expiring.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+				}) : null, expiring.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 					className: "flex items-center justify-between gap-2 border-b border-slate-100 py-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						member.name,
-						" · ",
-						placeText(member),
-						" · ",
-						daysLeft(member.expiry),
-						" days · ",
-						renewalCountOf(member, payments),
-						" renewals"
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => onRemind(member),
-						className: "rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white",
-						children: "Remind"
-					})]
-				}, member.id))]
-			})
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Panel, {
-			title: "Expired",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
-				className: "space-y-2 text-sm",
-				children: [
-					expired.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-						className: "text-slate-500",
-						children: "No expired members right now."
-					}) : null,
-					expired.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "flex items-center justify-between gap-2 border-b border-slate-100 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "min-w-0",
+						children: [
 							member.name,
 							" · ",
 							placeText(member),
 							" · ",
+							daysLeft(member.expiry),
+							" ",
+							daysLeft(member.expiry) === 1 ? "day" : "days",
+							" · ",
 							renewalCountOf(member, payments),
 							" renewals"
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onRenew(member),
-							className: "rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-[#f6f3ec]",
-							children: "Edit"
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onRemind(member),
+						className: "shrink-0 rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#2a4427]",
+						children: "Remind"
+					})]
+				}, member.id))]
+			})
+		}), /* @__PURE__ */ import_jsx_runtime.jsx(Panel, {
+			title: "Expired",
+			children: /* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
+				className: "space-y-2 text-sm",
+				children: [
+					expired.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("li", {
+						className: "text-slate-500",
+						children: "No expired members right now."
+					}) : null,
+					expired.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: "flex items-center justify-between gap-2 border-b border-slate-100 py-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "min-w-0",
+							children: [
+								member.name,
+								" · ",
+								placeText(member),
+								" · ",
+								renewalCountOf(member, payments),
+								" renewals"
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "flex shrink-0 items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onRemind(member),
+								className: "rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#2a4427]",
+								children: "Remind"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onRenew(member),
+								className: "rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#1c1915] hover:bg-[#f0e9dc]",
+								children: "Edit"
+							})]
 						})]
 					}, member.id)),
-					gone.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					gone.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "border-b border-slate-100 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "block",
 							children: [
 								member.name,
@@ -4974,7 +5047,7 @@ function Renewals({ expiring, expired, former, payments, onRemind, onRenew }) {
 								renewalCountOf(member, payments),
 								" renewals"
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "text-xs text-slate-500",
 							children: "Removed from active list. Seat is now open for reassignment."
 						})]
@@ -5000,9 +5073,9 @@ var NOTICE_PRESETS = [
 ];
 function PublicNoticeCard({ onSaveNotice }) {
 	const desk = useDesk();
-	const [text, setText] = (0, import_react.useState)(desk.noticeText ?? "");
-	const [active, setActive] = (0, import_react.useState)(Boolean(desk.noticeActive));
-	(0, import_react.useEffect)(() => {
+	const [text, setText] = import_react.useState(desk.noticeText ?? "");
+	const [active, setActive] = import_react.useState(Boolean(desk.noticeActive));
+	import_react.useEffect(() => {
 		setText(desk.noticeText ?? "");
 		setActive(Boolean(desk.noticeActive));
 	}, [desk.noticeText, desk.noticeActive]);
@@ -5010,27 +5083,27 @@ function PublicNoticeCard({ onSaveNotice }) {
 		event.preventDefault();
 		onSaveNotice(text, active);
 	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 		onSubmit: handleSave,
 		className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 shadow-[0_1px_2px_rgba(26,24,20,0.03)]",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-wrap items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "grid size-9 shrink-0 place-items-center rounded-xl bg-[#edf4ec] text-[#1d321b]",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, { className: "size-4.5" })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Megaphone, { className: "size-4.5" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 						className: "text-[15.5px] font-bold text-[#14120e]",
 						children: "Live Website Notice Board"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs text-[#645b4f]",
 						children: "Public homepage par upar yeh notice patti dikhegi."
 					})] })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 					className: "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#dfd7c9] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#14120e]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						type: "checkbox",
 						checked: active,
 						onChange: (event) => {
@@ -5042,9 +5115,9 @@ function PublicNoticeCard({ onSaveNotice }) {
 					}), active ? "Live on Website (ON)" : "Hidden (OFF)"]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "mt-3 flex flex-wrap gap-1.5",
-				children: NOTICE_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				children: NOTICE_PRESETS.map((preset) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => {
 						setText(preset.text);
@@ -5054,21 +5127,21 @@ function PublicNoticeCard({ onSaveNotice }) {
 					children: ["+ ", preset.label]
 				}, preset.label))
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "mt-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
 					rows: 2,
 					maxLength: 220,
 					value: text,
 					onChange: (event) => setText(event.target.value),
 					placeholder: "Holiday notice, new AC batch offer, ya exam update likhein...",
 					className: "w-full rounded-xl border border-[#d8cfc0] bg-white px-3.5 py-2.5 text-[16px] text-[#14120e] placeholder:text-[#92887a] focus:border-[#2a4427] focus:outline-none focus:ring-2 focus:ring-[#2a4427]/15 sm:text-sm"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-2 flex flex-wrap items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "text-xs text-[#6b6256] tabular-nums",
 						children: [text.trim().length, "/220 characters"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "submit",
 						className: "rounded-xl bg-[#1d321b] px-4 py-2 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427] sm:text-sm",
 						children: "Publish Notice"
@@ -5080,35 +5153,35 @@ function PublicNoticeCard({ onSaveNotice }) {
 }
 function Notifications({ expiring, expired, pending, onRemind, onVerify, onSaveNotice }) {
 	const empty = expiring.length + expired.length + pending.length === 0;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "space-y-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 				className: "text-lg font-semibold",
 				children: "Notifications & Live Website Notice"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PublicNoticeCard, { onSaveNotice }),
-			empty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsx(PublicNoticeCard, { onSaveNotice }),
+			empty ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4 text-sm text-slate-500",
 				children: "No alerts right now. Upcoming renewals (within 3 days), expired memberships, and pending payments will appear here."
 			}) : null,
-			expiring.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			expiring.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-amber-200 bg-white p-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 					className: "font-semibold",
 					children: "Expiring within 3 days"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 					className: "mt-3 space-y-2 text-sm",
-					children: expiring.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					children: expiring.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 							member.name,
 							" · ",
 							pretty(member.expiry),
 							" · ",
 							daysLeft(member.expiry),
 							" days left"
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => onRemind(member),
 							className: "rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white",
@@ -5117,37 +5190,45 @@ function Notifications({ expiring, expired, pending, onRemind, onVerify, onSaveN
 					}, member.id))
 				})]
 			}) : null,
-			expired.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			expired.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-rose-200 bg-white p-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 					className: "font-semibold",
 					children: "Expired"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 					className: "mt-3 space-y-2 text-sm",
-					children: expired.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2",
-						children: [
-							member.name,
-							" · expired on ",
-							pretty(member.expiry)
-						]
+					children: expired.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+						className: "flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "min-w-0",
+							children: [
+								member.name,
+								" · expired on ",
+								pretty(member.expiry)
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => onRemind(member),
+							className: "shrink-0 rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white hover:bg-[#2a4427]",
+							children: "WhatsApp"
+						})]
 					}, member.id))
 				})]
 			}) : null,
-			pending.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			pending.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-violet-200 bg-white p-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 					className: "font-semibold",
 					children: "Pending Payments"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 					className: "mt-3 space-y-2 text-sm",
-					children: pending.map((payment) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					children: pending.map((payment) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 							payment.name,
 							" · ",
 							rupee(payment.amount)
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => onVerify(payment),
 							className: "rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white",
@@ -5159,73 +5240,106 @@ function Notifications({ expiring, expired, pending, onRemind, onVerify, onSaveN
 		]
 	});
 }
-function WhatsApp({ members, text, onText, onSend }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+function WhatsApp({ members, text, expiredText, onText, onExpiredText, onSend }) {
+	const [templateTab, setTemplateTab] = import_react.useState("expiring");
+	const isExpiredTab = templateTab === "expired";
+	const currentValue = isExpiredTab ? expiredText : text;
+	const defaultValue = isExpiredTab ? DEFAULT_WA_EXPIRED_TEMPLATE : DEFAULT_WA_TEMPLATE;
+	const setCurrentValue = isExpiredTab ? onExpiredText : onText;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 				className: "text-lg font-semibold",
 				children: "WhatsApp Reminders"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 				className: "mt-1 text-sm text-slate-500",
 				children: [
 					"Reminders are prepared for library number ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "93413 77075" }),
-					". Edit the template below, click WhatsApp, then tap Send."
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "93413 77075" }),
+					". Expired students automatically receive the ",
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Expired" }),
+					" message, and active/expiring students receive the ",
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "Expiring Soon" }),
+					" message."
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-				value: text,
-				onChange: (event) => onText(event.target.value),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "group",
+				"aria-label": "WhatsApp template type",
+				className: "mt-3 inline-flex rounded-xl border border-[#dcd3c4] bg-[#faf7f1] p-1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setTemplateTab("expiring"),
+					className: `rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${!isExpiredTab ? "bg-[#1d321b] text-[#fffdf8] shadow-xs" : "text-[#474037] hover:text-[#14120e]"}`,
+					children: "Expiring Soon"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setTemplateTab("expired"),
+					className: `rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${isExpiredTab ? "bg-[#b93848] text-[#fffdf8] shadow-xs" : "text-[#474037] hover:text-[#14120e]"}`,
+					children: "Expired"
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+				value: currentValue,
+				onChange: (event) => setCurrentValue(event.target.value),
 				className: "mt-3 w-full rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-2.5 text-sm leading-relaxed text-[#14120e] focus:border-[#2a4427] focus:bg-white focus:outline-none",
 				rows: 6
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6257]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 					"Tip: ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "[Expiry Date]" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "[Expiry Date]" }),
 					" (ya ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{date}" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "{date}" }),
 					"), ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{name}" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "{name}" }),
 					", aur ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "{seat}" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("b", { children: "{seat}" }),
 					" send karne par student ke hisab se apne-aap bhar jayenge."
-				] }), text !== DEFAULT_WA_TEMPLATE ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				] }), currentValue !== defaultValue ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
-					onClick: () => onText(DEFAULT_WA_TEMPLATE),
+					onClick: () => setCurrentValue(defaultValue),
 					className: "rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]",
 					children: "Reset Template"
 				}) : null]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 				className: "mt-3 space-y-2 text-sm",
-				children: [members.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+				children: [members.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("li", {
 					className: "text-slate-500",
 					children: "Add members first to send WhatsApp reminders."
 				}) : null, members.map((member) => {
 					const left = daysLeft(member.expiry);
-					const tag = left <= 0 ? "Expired" : left <= 3 ? `${left} days left` : "Active";
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					const expired = left <= 0;
+					const tag = expired ? "Expired" : left <= 3 ? `${left} ${left === 1 ? "day" : "days"} left` : "Active";
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block font-medium",
-							children: member.name
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "text-slate-500",
-							children: [
-								member.phone,
-								" · ",
-								pretty(member.expiry),
-								" · ",
-								tag
-							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "block font-medium",
+								children: member.name
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-slate-500",
+								children: [
+									member.phone,
+									" · ",
+									pretty(member.expiry),
+									" ·",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: expired ? "font-semibold text-[#a12f3d]" : left <= 3 ? "font-semibold text-[#85611f]" : "",
+										children: tag
+									})
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => onSend(member),
-							className: "shrink-0 rounded-lg bg-[#1d321b] px-3 py-2 text-xs text-white",
+							className: `shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-white ${expired ? "bg-[#b93848] hover:bg-[#9f2c3a]" : "bg-[#1d321b] hover:bg-[#2a4427]"}`,
 							children: "WhatsApp"
 						})]
 					}, member.id);
@@ -5338,41 +5452,41 @@ function downloadAdmissions(members, month) {
 	URL.revokeObjectURL(url);
 }
 function Reports({ members, books, seats }) {
-	const [month, setMonth] = (0, import_react.useState)(() => dayStamp(0).slice(0, 7));
+	const [month, setMonth] = import_react.useState(() => dayStamp(0).slice(0, 7));
 	const joined = admissionsIn(members, month);
 	const label = (/* @__PURE__ */ new Date(`${month}-01T12:00:00`)).toLocaleDateString("en-GB", {
 		month: "long",
 		year: "numeric"
 	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "space-y-4",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 			className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 					className: "text-lg font-semibold",
 					children: "Monthly Admissions"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-1 text-sm text-slate-500",
 					children: "All students who joined in the selected month are automatically included in the PDF and Excel exports."
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-3 flex flex-wrap items-center gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							type: "month",
 							value: month,
 							onChange: (event) => setMonth(event.target.value),
 							className: "rounded-xl border border-[#e4ddd2] px-3 py-2"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => downloadAdmissions(members, month),
 							className: "rounded-xl bg-[#1d321b] px-4 py-2 text-sm font-semibold text-[#f6f3ec] hover:bg-[#2a4427]",
 							children: "Download PDF"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => downloadAdmissionsExcel(members, month),
 							className: "rounded-xl border border-[#dfd7ca] bg-[#faf7f1] px-4 py-2 text-sm font-medium text-[#1c1915] hover:bg-[#f0e9dc]",
@@ -5380,22 +5494,22 @@ function Reports({ members, books, seats }) {
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-4 text-3xl font-bold tabular-nums",
 					children: joined.length
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-sm text-slate-500",
 					children: label
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 					className: "mt-3 space-y-2 text-sm",
-					children: [joined.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+					children: [joined.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("li", {
 						className: "text-slate-500",
 						children: "No new admissions in this month."
-					}) : null, joined.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					}) : null, joined.map((member) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex justify-between gap-2 border-t border-[#e4ddd2] py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: member.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: member.name }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "text-slate-500",
 							children: [
 								pretty(joinDate(member)),
@@ -5406,52 +5520,52 @@ function Reports({ members, books, seats }) {
 					}, member.id))]
 				})
 			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "grid gap-3 sm:grid-cols-2",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Overall collected",
 					value: rupee(books.total),
 					hint: "Cash + UPI from real payments",
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "This month",
 					value: rupee(books.monthTotal),
 					hint: "Confirmed this month",
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Cash",
 					value: rupee(books.cash),
 					hint: `${books.cashCount} payments`,
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "UPI",
 					value: rupee(books.upi),
 					hint: `${books.upiCount} payments`,
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Still pending",
 					value: rupee(books.pendingAmount),
 					hint: `${books.pendingCount} not in the total`,
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Members on roll",
 					value: String(members.length),
 					hint: "Saved on this desk",
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Morning fill",
 					value: `${seats.Morning}/${SEATS}`,
 					hint: "6:00 am – 11:00 am",
 					tone: "bg-white"
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, {
+				/* @__PURE__ */ import_jsx_runtime.jsx(Stat, {
 					label: "Night fill",
 					value: `${seats.Night}/${SEATS}`,
 					hint: "9:00 pm – 6:00 am",
@@ -5462,32 +5576,32 @@ function Reports({ members, books, seats }) {
 	});
 }
 function RecycleBin({ items, onRestore, onPurge }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 		className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 				className: "text-lg font-semibold",
 				children: "Recycle Bin"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-1 text-sm text-slate-500",
 				children: "Deleted items stay here for 30 days before permanent removal. Restore any record before then."
 			}),
-			items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			items.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-4 text-sm text-slate-500",
 				children: "Recycle Bin is empty."
 			}) : null,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 				className: "mt-4 space-y-2 text-sm",
 				children: items.map((item) => {
 					const name = item.kind === "member" ? item.member?.name : item.payment?.name;
 					const detail = item.kind === "member" && item.member ? placeText(item.member) : item.kind === "payment" ? rupee(item.payment?.amount ?? 0) : "";
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 						className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "block font-medium",
 							children: name
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "text-slate-500 tabular-nums",
 							children: [
 								item.kind === "member" ? "Member" : "Payment",
@@ -5498,14 +5612,14 @@ function RecycleBin({ items, onRestore, onPurge }) {
 								" · removes ",
 								pretty(addMonth(item.deletedOn))
 							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "flex gap-1.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => onRestore(item),
 								className: "rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2a4427]",
 								children: "Restore"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => onPurge(item),
 								className: "rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700",
@@ -5525,70 +5639,70 @@ function Receipt({ slip, onClose }) {
 		const url = `https://wa.me/91${phone}?text=${encodeURIComponent(text)}`;
 		if (!window.open(url, "_blank", "noopener,noreferrer")) window.location.href = url;
 	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 grid place-items-end bg-[#1d321b]/45 p-3 sm:place-items-center",
 		onClick: onClose,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 			className: "w-full max-w-sm rounded-2xl bg-[#fffdf8] p-5 text-[#1a1814] shadow-xl",
 			onClick: (event) => event.stopPropagation(),
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 						src: "/namrata-icon.png",
 						alt: "Namrata Library",
 						className: "size-11 shrink-0 rounded-xl object-cover ring-1 ring-[#c4a35a]/40"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] font-semibold tracking-[0.2em] text-[#8a6624]",
 							children: "NAMRATA STUDY LIBRARY"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "text-xl leading-tight font-bold",
 							children: "Fee Receipt"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[#6b6256] tabular-nums",
 							children: [slip.no, " · Jamui"]
 						})
 					] })]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("dl", {
 					className: "mt-4 space-y-1.5 text-sm",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Name" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "Name" }), /* @__PURE__ */ import_jsx_runtime.jsx("dd", {
 								className: "font-medium",
 								children: slip.name
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Phone" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: slip.phone })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "Phone" }), /* @__PURE__ */ import_jsx_runtime.jsx("dd", { children: slip.phone })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Shifts" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "Shifts" }), /* @__PURE__ */ import_jsx_runtime.jsx("dd", {
 								className: "text-right",
 								children: slip.shift
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "From" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: pretty(slip.from) })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "From" }), /* @__PURE__ */ import_jsx_runtime.jsx("dd", { children: pretty(slip.from) })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Till" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: pretty(slip.till) })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("dt", { children: "Till" }), /* @__PURE__ */ import_jsx_runtime.jsx("dd", { children: pretty(slip.till) })]
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-4 text-3xl font-semibold",
 					children: rupee(slip.amount)
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 					className: "text-sm text-slate-500",
 					children: [
 						slip.mode,
@@ -5596,22 +5710,22 @@ function Receipt({ slip, onClose }) {
 						pretty(slip.paidOn)
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-4 grid grid-cols-3 gap-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: send,
 							className: "rounded-xl bg-[#1d321b] py-2 text-xs font-semibold text-[#f6f3ec] hover:bg-[#2a4427]",
 							children: "WhatsApp"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => downloadSlip(slip),
 							className: "rounded-xl border border-[#dfd7ca] bg-[#faf7f1] py-2 text-xs font-medium text-[#1c1915] hover:bg-[#f0e9dc]",
 							children: "PDF"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: onClose,
 							className: "rounded-xl border border-[#e4ddd2] py-2 text-xs font-medium text-[#5c5449] hover:bg-[#f6f2ea]",
@@ -5625,16 +5739,16 @@ function Receipt({ slip, onClose }) {
 }
 function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSave }) {
 	const saved = useDesk();
-	const [form, setForm] = (0, import_react.useState)(saved);
-	(0, import_react.useEffect)(() => {
+	const [form, setForm] = import_react.useState(saved);
+	import_react.useEffect(() => {
 		setForm(saved);
 	}, [saved]);
-	const [newAdminId, setNewAdminId] = (0, import_react.useState)("");
-	const [newAdminPass, setNewAdminPass] = (0, import_react.useState)("");
-	const [adminBusy, setAdminBusy] = (0, import_react.useState)(false);
-	const [adminMsg, setAdminMsg] = (0, import_react.useState)("");
-	const [adminErr, setAdminErr] = (0, import_react.useState)("");
-	const [myNewPass, setMyNewPass] = (0, import_react.useState)("");
+	const [newAdminId, setNewAdminId] = import_react.useState("");
+	const [newAdminPass, setNewAdminPass] = import_react.useState("");
+	const [adminBusy, setAdminBusy] = import_react.useState(false);
+	const [adminMsg, setAdminMsg] = import_react.useState("");
+	const [adminErr, setAdminErr] = import_react.useState("");
+	const [myNewPass, setMyNewPass] = import_react.useState("");
 	const field = "mt-1 w-full rounded-xl border border-[#e4ddd2] px-3 py-2";
 	const hasPasswordProvider = currentUser.providerData.some((provider) => provider.providerId === "password");
 	async function handleAddAdminId(event) {
@@ -5701,30 +5815,30 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 			setAdminBusy(false);
 		}
 	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-4",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 			className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 					className: "text-lg font-semibold",
 					children: "Admin Login ID & Password"
 				}),
-				adminErr ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				adminErr ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700",
 					children: adminErr
 				}) : null,
-				adminMsg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				adminMsg ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-700",
 					children: adminMsg
 				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 					onSubmit: handleAddAdminId,
 					className: "mt-3 grid gap-3 sm:grid-cols-3",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "text-sm text-slate-600",
-							children: ["Admin ID", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: ["Admin ID", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "text",
 								value: newAdminId,
 								onChange: (event) => setNewAdminId(event.target.value),
@@ -5732,9 +5846,9 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								className: field
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "text-sm text-slate-600",
-							children: ["Password", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: ["Password", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "password",
 								value: newAdminPass,
 								onChange: (event) => setNewAdminPass(event.target.value),
@@ -5742,9 +5856,9 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								className: field
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex items-end",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "submit",
 								disabled: adminBusy,
 								className: "w-full rounded-xl bg-[#14332a] px-4 py-2.5 text-sm font-medium text-[#fffdf8] disabled:opacity-60",
@@ -5753,20 +5867,20 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 						})
 					]
 				}),
-				adminUsers.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				adminUsers.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-4 space-y-2 border-t border-[#e4ddd2] pt-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs font-medium uppercase tracking-wider text-slate-500",
 						children: "Active Admin IDs"
-					}), adminUsers.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					}), adminUsers.map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] px-3 py-2 text-sm",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-medium text-[#1a1814]",
 							children: formatAdminIdLabel(item.email)
-						}), item.uid === currentUser.uid ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						}), item.uid === currentUser.uid ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-700",
 							children: "Current"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: adminBusy,
 							onClick: () => handleRemoveAdmin(item.uid, item.email),
@@ -5775,15 +5889,15 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 						})]
 					}, item.uid))]
 				}) : null,
-				hasPasswordProvider ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				hasPasswordProvider ? /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 					onSubmit: handleChangeOwnPassword,
 					className: "mt-4 flex flex-wrap items-end gap-3 border-t border-[#e4ddd2] pt-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						className: "min-w-[200px] flex-1 text-sm text-slate-600",
 						children: [
 							"New password for ",
 							formatAdminIdLabel(currentUser.email),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "password",
 								value: myNewPass,
 								onChange: (event) => setMyNewPass(event.target.value),
@@ -5791,7 +5905,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								className: field
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "submit",
 						disabled: adminBusy,
 						className: "rounded-xl border border-[#14332a] px-4 py-2.5 text-sm font-medium text-[#14332a] disabled:opacity-60",
@@ -5799,27 +5913,27 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 					})]
 				}) : null
 			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 			className: "space-y-4",
 			onSubmit: (event) => {
 				event.preventDefault();
 				onSave(form);
 			},
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "text-lg font-semibold",
 							children: "Library"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-1 text-sm text-slate-500",
 							children: "Yahan se badloge to naya build nahi chahiye. Save ke baad site aur admin dono par lagega."
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "mt-3 block text-sm text-slate-600",
-							children: ["Phone", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: ["Phone", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								value: form.phone,
 								onChange: (event) => setForm({
 									...form,
@@ -5828,9 +5942,9 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								className: field
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "mt-3 block text-sm text-slate-600",
-							children: ["Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: ["Address", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								value: form.place,
 								onChange: (event) => setForm({
 									...form,
@@ -5839,16 +5953,16 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 								className: field
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-3 border-t border-[#e8e1d5] pt-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-sm font-medium text-slate-700",
 									children: "Live Website Notice Banner"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1d321b]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "checkbox",
 										checked: Boolean(form.noticeActive),
 										onChange: (event) => setForm({
@@ -5858,7 +5972,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 										className: "size-4 accent-[#1d321b]"
 									}), form.noticeActive ? "Visible on Homepage" : "Hidden"]
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								maxLength: 220,
 								value: form.noticeText ?? "",
 								onChange: (event) => setForm({
@@ -5871,18 +5985,18 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 						})
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-lg font-semibold",
 						children: "Shift time"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "mt-3 space-y-3",
-						children: form.shifts.map((shift) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: form.shifts.map((shift) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "grid gap-2 sm:grid-cols-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: "text-sm text-slate-600",
-								children: ["Naam", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Naam", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									value: shift.label,
 									onChange: (event) => setForm({
 										...form,
@@ -5893,9 +6007,9 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 									}),
 									className: field
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: "text-sm text-slate-600",
-								children: ["Time", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: ["Time", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									value: shift.time,
 									onChange: (event) => setForm({
 										...form,
@@ -5910,20 +6024,20 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 						}, shift.id))
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					className: "rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						className: "text-lg font-semibold",
 						children: "Admission plans"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "mt-3 space-y-3",
-						children: form.plans.map((plan) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: form.plans.map((plan) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "rounded-xl border border-[#e4ddd2] p-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "grid gap-2 sm:grid-cols-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "text-sm text-slate-600",
-									children: ["Plan", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: ["Plan", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: plan.label,
 										onChange: (event) => setForm({
 											...form,
@@ -5934,9 +6048,9 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 										}),
 										className: field
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "text-sm text-slate-600",
-									children: ["Time", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: ["Time", /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										value: plan.time,
 										onChange: (event) => setForm({
 											...form,
@@ -5948,11 +6062,11 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 										className: field
 									})]
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "mt-2 flex flex-wrap gap-3 text-sm",
-								children: form.shifts.map((shift) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								children: form.shifts.map((shift) => /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									className: "flex items-center gap-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "checkbox",
 										checked: plan.shifts.includes(shift.id),
 										onChange: () => {
@@ -5971,7 +6085,7 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 						}, plan.id))
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "submit",
 					className: "rounded-xl bg-[#1d321b] px-4 py-3 text-[#f6f3ec]",
 					children: "Save settings"
@@ -5981,6 +6095,6 @@ function SettingsView({ currentUser, adminUsers, onRefreshAdmins, onNotify, onSa
 	});
 }
 function AdminPage() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPanel, {});
+	return /* @__PURE__ */ import_jsx_runtime.jsx(AdminPanel, {});
 }
 export { AdminPage as component };

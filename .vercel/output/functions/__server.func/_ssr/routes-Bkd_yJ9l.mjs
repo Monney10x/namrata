@@ -1,5 +1,5 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { Kt as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
+import { Yt as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { B as Cctv, E as MapPin, G as ArrowRight, J as AirVent, K as ArrowLeftRight, L as Clock, M as Languages, N as GraduationCap, P as Droplets, S as MicOff, T as Megaphone, W as ArrowUpRight, _ as Plus, a as Volume2, b as Minus, d as Sparkles, f as ShieldCheck, g as Scale, i as VolumeX, k as Lightbulb, m as Send, n as Wifi, q as Armchair, t as X, v as Phone, w as Menu, x as Mic, z as Check } from "../_libs/lucide-react.mjs";
 import { b as unlockSound, c as isSoundEnabled, d as playSuccessChime, f as playTapSound, m as readPublicLibraryInfo, n as OrbitLoader, u as playBubbleSound, v as setSoundEnabled } from "./orbit-loader-BGdOI_Sa.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
@@ -85,36 +85,36 @@ var COPY = {
 	}
 };
 function LiveTranslator({ open, onClose, uiLang }) {
-	const [targetLang, setTargetLang] = (0, import_react.useState)(uiLang === "hi" ? "hi" : "en");
-	const [voice, setVoice] = (0, import_react.useState)("mirror");
-	const [status, setStatus] = (0, import_react.useState)("idle");
-	const [errorMsg, setErrorMsg] = (0, import_react.useState)("");
-	const [micLevel, setMicLevel] = (0, import_react.useState)(0);
-	const [turns, setTurns] = (0, import_react.useState)([]);
-	const [liveSpoken, setLiveSpoken] = (0, import_react.useState)("");
-	const [liveTranslated, setLiveTranslated] = (0, import_react.useState)("");
-	const wsRef = (0, import_react.useRef)(null);
-	const micStreamRef = (0, import_react.useRef)(null);
-	const micCtxRef = (0, import_react.useRef)(null);
-	const playCtxRef = (0, import_react.useRef)(null);
-	const processorRef = (0, import_react.useRef)(null);
-	const nextStartTimeRef = (0, import_react.useRef)(0);
-	const activeSourcesRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
-	const turnCounterRef = (0, import_react.useRef)(1);
-	const liveSpokenRef = (0, import_react.useRef)("");
-	const liveTranslatedRef = (0, import_react.useRef)("");
-	const targetLangRef = (0, import_react.useRef)(targetLang);
-	const scrollRef = (0, import_react.useRef)(null);
+	const [targetLang, setTargetLang] = import_react.useState(uiLang === "hi" ? "hi" : "en");
+	const [voice, setVoice] = import_react.useState("mirror");
+	const [status, setStatus] = import_react.useState("idle");
+	const [errorMsg, setErrorMsg] = import_react.useState("");
+	const [micLevel, setMicLevel] = import_react.useState(0);
+	const [turns, setTurns] = import_react.useState([]);
+	const [liveSpoken, setLiveSpoken] = import_react.useState("");
+	const [liveTranslated, setLiveTranslated] = import_react.useState("");
+	const wsRef = import_react.useRef(null);
+	const micStreamRef = import_react.useRef(null);
+	const micCtxRef = import_react.useRef(null);
+	const playCtxRef = import_react.useRef(null);
+	const processorRef = import_react.useRef(null);
+	const nextStartTimeRef = import_react.useRef(0);
+	const activeSourcesRef = import_react.useRef(/* @__PURE__ */ new Set());
+	const turnCounterRef = import_react.useRef(1);
+	const liveSpokenRef = import_react.useRef("");
+	const liveTranslatedRef = import_react.useRef("");
+	const targetLangRef = import_react.useRef(targetLang);
+	const scrollRef = import_react.useRef(null);
 	targetLangRef.current = targetLang;
 	const t = COPY[uiLang];
-	const stopQueuedAudio = (0, import_react.useCallback)(() => {
+	const stopQueuedAudio = import_react.useCallback(() => {
 		for (const node of activeSourcesRef.current) try {
 			node.stop();
 		} catch {}
 		activeSourcesRef.current.clear();
 		nextStartTimeRef.current = 0;
 	}, []);
-	const stopSession = (0, import_react.useCallback)(() => {
+	const stopSession = import_react.useCallback(() => {
 		stopQueuedAudio();
 		if (processorRef.current) {
 			try {
@@ -160,22 +160,22 @@ function LiveTranslator({ open, onClose, uiLang }) {
 		setMicLevel(0);
 		setStatus((prev) => prev === "error" ? "error" : "idle");
 	}, [stopQueuedAudio]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (!open) stopSession();
 	}, [open, stopSession]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		return () => {
 			stopSession();
 		};
 	}, [stopSession]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
 	}, [
 		turns,
 		liveSpoken,
 		liveTranslated
 	]);
-	const schedulePcmPlayback = (0, import_react.useCallback)((base64Audio) => {
+	const schedulePcmPlayback = import_react.useCallback((base64Audio) => {
 		const playCtx = playCtxRef.current;
 		if (!playCtx) return;
 		if (playCtx.state === "suspended") playCtx.resume().catch(() => void 0);
@@ -194,7 +194,7 @@ function LiveTranslator({ open, onClose, uiLang }) {
 			activeSourcesRef.current.delete(source);
 		};
 	}, []);
-	const startSession = (0, import_react.useCallback)(async (overrideTarget, overrideVoice) => {
+	const startSession = import_react.useCallback(async (overrideTarget, overrideVoice) => {
 		stopSession();
 		setErrorMsg("");
 		setStatus("connecting");
@@ -313,33 +313,33 @@ function LiveTranslator({ open, onClose, uiLang }) {
 	}
 	if (!open) return null;
 	const isRunning = status === "live" || status === "connecting";
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 grid place-items-center bg-forest-deep/80 p-3 backdrop-blur-xs sm:p-6",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": t.badge,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber/40 bg-white text-[#1b241b] shadow-2xl",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-start justify-between gap-4 bg-forest px-5 py-4 text-white sm:px-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "inline-flex items-center gap-1.5 rounded-full bg-amber px-3 py-0.5 text-[11px] font-bold text-forest-deep uppercase",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Languages, {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Languages, {
 								className: "size-3.5",
 								"aria-hidden": true
 							}), t.badge]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "mt-2 text-xl font-extrabold tracking-tight sm:text-2xl",
 							children: t.title
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-0.5 text-xs text-white/80",
 							children: t.subtitle
 						})
-					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => {
 							playTapSound();
@@ -348,59 +348,59 @@ function LiveTranslator({ open, onClose, uiLang }) {
 						},
 						"aria-label": t.closeLabel,
 						className: "grid size-9 shrink-0 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-amber hover:text-forest-deep",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-4.5" })
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "size-4.5" })
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "border-b border-[#e7e4db] bg-soft px-5 py-3.5 sm:px-6",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "inline-flex rounded-full border border-[#dfd9c8] bg-white p-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => handleDirectionChange("hi"),
 								className: `rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${targetLang === "hi" ? "bg-forest text-white shadow-xs" : "text-[#475047] hover:text-forest-deep"}`,
 								children: t.dirEnToHi
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => handleDirectionChange("en"),
 								className: `rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${targetLang === "en" ? "bg-forest text-white shadow-xs" : "text-[#475047] hover:text-forest-deep"}`,
 								children: t.dirHiToEn
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							className: "flex items-center gap-2 text-xs font-bold text-[#3b423b]",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, {
+								/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, {
 									className: "size-3.5 text-forest",
 									"aria-hidden": true
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "hidden sm:inline",
 									children: t.voiceLabel
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 									value: voice,
 									onChange: (e) => handleVoiceChange(e.target.value),
 									className: "rounded-full border border-[#dfd9c8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1b241b]",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: "mirror",
 											children: t.voiceMirror
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: "Kore",
 											children: "Kore"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: "Puck",
 											children: "Puck"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: "Zephyr",
 											children: "Zephyr"
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 											value: "Aoede",
 											children: "Aoede"
 										})
@@ -410,38 +410,38 @@ function LiveTranslator({ open, onClose, uiLang }) {
 						})]
 					})
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					ref: scrollRef,
 					className: "min-h-56 flex-1 space-y-3 overflow-y-auto bg-white p-5 sm:p-6",
 					children: [
-						errorMsg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						errorMsg ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800",
 							children: errorMsg
 						}) : null,
-						turns.length === 0 && !liveSpoken && !liveTranslated && !errorMsg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						turns.length === 0 && !liveSpoken && !liveTranslated && !errorMsg ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "grid min-h-44 place-items-center rounded-2xl border border-dashed border-[#dedad0] bg-soft/60 p-6 text-center",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "mx-auto grid size-12 place-items-center rounded-full bg-amber/20 text-forest",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeftRight, {
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeftRight, {
 									className: "size-5",
 									"aria-hidden": true
 								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-3 max-w-sm text-sm font-medium text-[#475047]",
 								children: t.readyHint
 							})] })
 						}) : null,
-						turns.map((turn) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						turns.map((turn) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-2 rounded-2xl border border-[#e7e4db] bg-soft p-4",
-							children: [turn.spoken ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							children: [turn.spoken ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-[11px] font-bold tracking-wider text-[#5c635b] uppercase",
 								children: t.spokenLabel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-sm font-medium text-[#1b241b]",
 								children: turn.spoken
-							})] }) : null, turn.translated ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							})] }) : null, turn.translated ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "border-t border-[#e2dfd4] pt-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "text-[11px] font-bold tracking-wider text-forest uppercase",
 									children: [
 										t.translatedLabel,
@@ -449,26 +449,26 @@ function LiveTranslator({ open, onClose, uiLang }) {
 										turn.target === "hi" ? "हिंदी" : "English",
 										")"
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "mt-0.5 text-base font-bold text-forest-deep",
 									children: turn.translated
 								})]
 							}) : null]
 						}, turn.id)),
-						liveSpoken || liveTranslated ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						liveSpoken || liveTranslated ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-2 rounded-2xl border-2 border-amber bg-amber/10 p-4",
-							children: [liveSpoken ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							children: [liveSpoken ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-[11px] font-bold tracking-wider text-[#5c635b] uppercase",
 								children: t.spokenLabel
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "mt-0.5 text-sm font-medium text-[#1b241b]",
 								children: liveSpoken
-							})] }) : null, liveTranslated ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							})] }) : null, liveTranslated ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "border-t border-amber/30 pt-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] font-bold tracking-wider text-forest uppercase",
 									children: t.translatedLabel
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "mt-0.5 text-base font-bold text-forest-deep",
 									children: liveTranslated
 								})]
@@ -476,19 +476,19 @@ function LiveTranslator({ open, onClose, uiLang }) {
 						}) : null
 					]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center justify-between gap-3 border-t border-[#e7e4db] bg-soft px-5 py-4 sm:px-6",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex items-center gap-3",
-						children: isRunning ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: isRunning ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2 text-xs font-bold text-forest",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "relative flex size-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "relative inline-flex size-3 rounded-full bg-forest" })]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "relative inline-flex size-3 rounded-full bg-forest" })]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: status === "connecting" ? t.connecting : t.listening }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: status === "connecting" ? t.connecting : t.listening }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "ml-1 flex h-4 items-end gap-0.5",
 									"aria-hidden": true,
 									children: [
@@ -496,13 +496,13 @@ function LiveTranslator({ open, onClose, uiLang }) {
 										.7,
 										1,
 										.6
-									].map((mult, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									].map((mult, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "w-1 rounded-full bg-forest transition-all duration-75",
 										style: { height: `${Math.max(4, Math.round((micLevel * mult + .15) * 14))}px` }
 									}, idx))
 								})
 							]
-						}) : turns.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}) : turns.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
 								playTapSound();
@@ -510,11 +510,11 @@ function LiveTranslator({ open, onClose, uiLang }) {
 							},
 							className: "rounded-full border border-[#d6d3c9] bg-white px-4 py-2 text-xs font-bold text-[#475047] hover:text-forest-deep",
 							children: t.clear
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "text-xs font-semibold text-[#5c635b]",
 							children: "16kHz PCM → 24kHz Audio"
 						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => {
 							playTapSound();
@@ -522,13 +522,13 @@ function LiveTranslator({ open, onClose, uiLang }) {
 							else startSession();
 						},
 						className: `press inline-flex items-center gap-2.5 rounded-full px-6 py-2.5 text-sm font-bold shadow-md transition-colors ${isRunning ? "bg-red-600 text-white hover:bg-red-700" : "bg-forest text-white hover:bg-forest-deep"}`,
-						children: [isRunning ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MicOff, {
+						children: [isRunning ? /* @__PURE__ */ import_jsx_runtime.jsx(MicOff, {
 							className: "size-4",
 							"aria-hidden": true
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Mic, {
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx(Mic, {
 							className: "size-4 text-amber",
 							"aria-hidden": true
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isRunning ? t.stopBtn : t.startBtn })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isRunning ? t.stopBtn : t.startBtn })]
 					})]
 				})
 			]
@@ -583,11 +583,11 @@ function sizeCanvas(canvas, width, height, dpr) {
 	return dpr;
 }
 function useElementSize(ref) {
-	const [size, setSize] = (0, import_react.useState)({
+	const [size, setSize] = import_react.useState({
 		width: 0,
 		height: 0
 	});
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const el = ref.current;
 		if (!el) return;
 		const measure = () => {
@@ -606,9 +606,9 @@ function useElementSize(ref) {
 	return size;
 }
 function useVisibleLoop(ref, frame, { enabled }) {
-	const frameRef = (0, import_react.useRef)(frame);
+	const frameRef = import_react.useRef(frame);
 	frameRef.current = frame;
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const el = ref.current;
 		if (!el || !enabled) return;
 		let visible = true;
@@ -1114,23 +1114,23 @@ function primeFrozen(sim, lay, field, L) {
 var FROZEN_PULL = .32;
 var FROZEN_AT = .3;
 function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity = .55, blobRadius, trailLength = 8, tone = "dark", align = "center", fontSize = 180, fontWeight = 700, fontFamily, autoplay = true, frozen = false, ariaLabel, className }) {
-	const [supported, setSupported] = (0, import_react.useState)(true);
-	const [reducedMotion, setReducedMotion] = (0, import_react.useState)(false);
-	const wrapRef = (0, import_react.useRef)(null);
-	const canvasRef = (0, import_react.useRef)(null);
+	const [supported, setSupported] = import_react.useState(true);
+	const [reducedMotion, setReducedMotion] = import_react.useState(false);
+	const wrapRef = import_react.useRef(null);
+	const canvasRef = import_react.useRef(null);
 	const { width } = useElementSize(wrapRef);
-	const [fontsReady, setFontsReady] = (0, import_react.useState)(false);
-	const [epoch, setEpoch] = (0, import_react.useState)(0);
-	const [layout, setLayout] = (0, import_react.useState)(null);
-	const glRef = (0, import_react.useRef)(null);
-	const fieldRef = (0, import_react.useRef)(null);
-	const layoutRef = (0, import_react.useRef)(null);
-	const dprRef = (0, import_react.useRef)(1);
-	const simRef = (0, import_react.useRef)(createSim());
-	const blobBuf = (0, import_react.useRef)(/* @__PURE__ */ new Float32Array(40));
-	const warpBuf = (0, import_react.useRef)(/* @__PURE__ */ new Float32Array(20));
+	const [fontsReady, setFontsReady] = import_react.useState(false);
+	const [epoch, setEpoch] = import_react.useState(0);
+	const [layout, setLayout] = import_react.useState(null);
+	const glRef = import_react.useRef(null);
+	const fieldRef = import_react.useRef(null);
+	const layoutRef = import_react.useRef(null);
+	const dprRef = import_react.useRef(1);
+	const simRef = import_react.useRef(createSim());
+	const blobBuf = import_react.useRef(/* @__PURE__ */ new Float32Array(40));
+	const warpBuf = import_react.useRef(/* @__PURE__ */ new Float32Array(20));
 	const palette = TONE_PALETTE[tone];
-	const look = (0, import_react.useRef)({
+	const look = import_react.useRef({
 		ink: [
 			.95,
 			.94,
@@ -1156,7 +1156,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		trail: trailLength,
 		autoplay
 	});
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		setSupported(getWebGL2Support());
 		const mql = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 		if (mql) {
@@ -1167,7 +1167,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		}
 	}, []);
 	const still = frozen || reducedMotion;
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		let cancelled = false;
 		const fonts = typeof document !== "undefined" ? document.fonts : void 0;
 		if (!fonts) {
@@ -1181,7 +1181,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 			cancelled = true;
 		};
 	}, []);
-	const draw = (0, import_react.useCallback)(() => {
+	const draw = import_react.useCallback(() => {
 		const g = glRef.current;
 		const lay = layoutRef.current;
 		const canvas = canvasRef.current;
@@ -1236,7 +1236,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const dark = tone === "dark";
 		const ink = parseColor(color ?? palette.text, dark ? [
 			.95,
@@ -1291,7 +1291,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		autoplay,
 		draw
 	]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas || !supported) return;
 		claimCanvas(canvas);
@@ -1360,7 +1360,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 			}
 		};
 	}, [supported, epoch]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const wrap = wrapRef.current;
 		const canvas = canvasRef.current;
 		if (!wrap || !canvas || !fontsReady || width < 8 || !supported) return;
@@ -1413,7 +1413,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		epoch,
 		draw
 	]);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const wrap = wrapRef.current;
 		if (!wrap || still || !supported) return;
 		const toLocal = (e) => {
@@ -1470,7 +1470,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 			wrap.removeEventListener("pointerup", onUp);
 		};
 	}, [still, supported]);
-	useVisibleLoop(wrapRef, (0, import_react.useCallback)((dt) => {
+	useVisibleLoop(wrapRef, import_react.useCallback((dt) => {
 		const lay = layoutRef.current;
 		const field = fieldRef.current;
 		if (!lay || !field || !glRef.current) return;
@@ -1489,7 +1489,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 		minHeight: layout ? void 0 : "1.6em",
 		touchAction: "pan-y"
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		ref: wrapRef,
 		role: "img",
 		"aria-label": label,
@@ -1500,7 +1500,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 			fontFamily: fontFamily ?? "\"Plus Jakarta Sans\", \"DM Sans\", ui-sans-serif, system-ui, sans-serif",
 			fontWeight
 		},
-		children: showFallback ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		children: showFallback ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 			"aria-hidden": "true",
 			className: cn("absolute inset-0 flex items-center whitespace-nowrap leading-none font-bold", align === "left" ? "justify-start" : "justify-center"),
 			style: {
@@ -1509,7 +1509,7 @@ function LiquidText({ text = "Namrata", color, highlight, accentColor, viscosity
 				letterSpacing: "-0.025em"
 			},
 			children: text
-		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+		}) : /* @__PURE__ */ import_jsx_runtime.jsx("canvas", {
 			ref: canvasRef,
 			"aria-hidden": "true",
 			className: "absolute top-0 left-0 block"
@@ -2342,23 +2342,23 @@ var EMPTY_FORM = {
 	note: ""
 };
 function LibrarySite() {
-	const [lang, setLang] = (0, import_react.useState)("en");
-	const [translatorOpen, setTranslatorOpen] = (0, import_react.useState)(false);
-	const [menuOpen, setMenuOpen] = (0, import_react.useState)(false);
-	const [photoIndex, setPhotoIndex] = (0, import_react.useState)(null);
-	const [openFaq, setOpenFaq] = (0, import_react.useState)(1);
-	const [form, setForm] = (0, import_react.useState)(EMPTY_FORM);
-	const [error, setError] = (0, import_react.useState)("");
-	const [sentEnquiry, setSentEnquiry] = (0, import_react.useState)(null);
-	const [loaderVisible, setLoaderVisible] = (0, import_react.useState)(true);
-	const [loaderSliding, setLoaderSliding] = (0, import_react.useState)(false);
-	const [soundOn, setSoundOn] = (0, import_react.useState)(true);
-	const [phone, setPhone] = (0, import_react.useState)(DEFAULT_PHONE);
-	const [phonePretty, setPhonePretty] = (0, import_react.useState)(DEFAULT_PHONE_PRETTY);
-	const [place, setPlace] = (0, import_react.useState)(DEFAULT_PLACE);
-	const [year, setYear] = (0, import_react.useState)(2026);
-	const [noticeInfo, setNoticeInfo] = (0, import_react.useState)(null);
-	const [noticeDismissed, setNoticeDismissed] = (0, import_react.useState)(false);
+	const [lang, setLang] = import_react.useState("en");
+	const [translatorOpen, setTranslatorOpen] = import_react.useState(false);
+	const [menuOpen, setMenuOpen] = import_react.useState(false);
+	const [photoIndex, setPhotoIndex] = import_react.useState(null);
+	const [openFaq, setOpenFaq] = import_react.useState(1);
+	const [form, setForm] = import_react.useState(EMPTY_FORM);
+	const [error, setError] = import_react.useState("");
+	const [sentEnquiry, setSentEnquiry] = import_react.useState(null);
+	const [loaderVisible, setLoaderVisible] = import_react.useState(true);
+	const [loaderSliding, setLoaderSliding] = import_react.useState(false);
+	const [soundOn, setSoundOn] = import_react.useState(true);
+	const [phone, setPhone] = import_react.useState(DEFAULT_PHONE);
+	const [phonePretty, setPhonePretty] = import_react.useState(DEFAULT_PHONE_PRETTY);
+	const [place, setPlace] = import_react.useState(DEFAULT_PLACE);
+	const [year, setYear] = import_react.useState(2026);
+	const [noticeInfo, setNoticeInfo] = import_react.useState(null);
+	const [noticeDismissed, setNoticeDismissed] = import_react.useState(false);
 	const t = SITE_COPY[lang];
 	const liveNoticeText = noticeDismissed ? "" : noticeInfo !== null ? noticeInfo.active ? noticeInfo.text : "" : t.notice.defaultText;
 	const allGalleryPhotos = [...SPACE_IMAGES.map((img, i) => ({
@@ -2368,14 +2368,14 @@ function LibrarySite() {
 		...POSTER_IMAGE,
 		caption: t.spaces.posterCaption
 	}];
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		setYear((/* @__PURE__ */ new Date()).getFullYear());
 		try {
 			const savedLang = localStorage.getItem("namrata-lang");
 			if (savedLang === "hi" || savedLang === "en") setLang(savedLang);
 		} catch {}
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		setSoundOn(isSoundEnabled());
 		const unlock = () => {
 			if (isSoundEnabled()) {
@@ -2392,7 +2392,7 @@ function LibrarySite() {
 			window.removeEventListener("keydown", unlock);
 		};
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 		const seen = (() => {
 			try {
@@ -2415,7 +2415,7 @@ function LibrarySite() {
 			window.clearTimeout(hideTimer);
 		};
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		readPublicLibraryInfo().then((info) => {
 			if (!info) return;
 			const digits = info.phone?.replace(/\D/g, "").slice(-10);
@@ -2430,7 +2430,7 @@ function LibrarySite() {
 			});
 		}).catch(() => void 0);
 	}, []);
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (photoIndex === null) return;
 		const total = SPACE_IMAGES.length + 1;
 		const onKey = (event) => {
@@ -2507,74 +2507,74 @@ function LibrarySite() {
 	}
 	const whatsappDirectUrl = `https://wa.me/91${phone}?text=${encodeURIComponent("Namaste, mujhe Namrata Study Library (Jamui) mein seat ke baare mein jaankari chahiye.")}`;
 	const whatsappSubmittedUrl = sentEnquiry ? `https://wa.me/91${phone}?text=${encodeURIComponent(`Namaste, mera naam ${sentEnquiry.name} (${sentEnquiry.phone}) hai. Main ${sentEnquiry.course} ke liye ${t.plans.items.find((p) => p.id === sentEnquiry.plan)?.name ?? "Monthly"} seat dekhna chahta hoon.${sentEnquiry.note ? ` Note: ${sentEnquiry.note}` : ""}`)}` : whatsappDirectUrl;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "font-site min-h-svh overflow-x-clip bg-white text-[#1b241b]",
 		children: [
-			loaderVisible ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			loaderVisible ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: `fixed inset-0 z-50 border-b-4 border-amber bg-white shadow-[0_24px_60px_-15px_rgba(29,50,27,0.28)] transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${loaderSliding ? "-translate-y-full pointer-events-none" : "translate-y-0"}`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OrbitLoader, { label: t.topbar.loaderLabel })
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(OrbitLoader, { label: t.topbar.loaderLabel })
 			}) : null,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: loaderVisible ? `transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${loaderSliding ? "translate-y-0" : "translate-y-8"}` : void 0,
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("header", {
 						className: "sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: `mx-auto max-w-6xl bg-forest px-4 py-2.5 text-white shadow-lg shadow-forest/15 transition-[border-radius] duration-200 sm:px-6 ${menuOpen ? "rounded-3xl" : "rounded-full"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between gap-3",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 										href: "#home",
 										className: "flex shrink-0 items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "grid size-9 place-items-center overflow-hidden rounded-full bg-[#12110e] p-1 shadow-xs ring-1 ring-[#e5c779]/60",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 												src: "/namrata-logo-mark.png",
 												alt: "Namrata Library logo",
 												className: "size-full object-contain"
 											})
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "text-lg font-extrabold tracking-tight text-white",
 											children: lang === "hi" ? "नम्रता" : "Namrata"
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 										className: "hidden items-center gap-6 lg:flex",
 										"aria-label": "Primary navigation",
-										children: t.nav.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										children: t.nav.map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("a", {
 											href: item.href,
 											className: "text-sm font-medium text-white/85 transition-colors hover:text-amber",
 											children: item.label
 										}, item.href))
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-2",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: toggleSound,
 												"aria-label": soundOn ? "Mute sound effects" : "Unmute sound effects",
 												title: soundOn ? "Sound On" : "Sound Off",
 												className: "grid size-9 place-items-center rounded-full border border-white/20 text-white/90 transition-colors hover:border-amber hover:text-amber",
-												children: soundOn ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, {
+												children: soundOn ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, {
 													className: "size-4 text-amber",
 													"aria-hidden": true
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VolumeX, {
+												}) : /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, {
 													className: "size-4",
 													"aria-hidden": true
 												})
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: `tel:+91${phone}`,
 												onClick: () => playTapSound(),
 												className: "press hidden items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-forest-deep shadow-xs transition-colors hover:bg-amber md:inline-flex",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, {
 													className: "size-3.5",
 													"aria-hidden": true
 												}), phonePretty]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												className: "grid size-9 place-items-center rounded-full bg-white/10 text-white lg:hidden",
 												"aria-expanded": menuOpen,
@@ -2583,24 +2583,24 @@ function LibrarySite() {
 													playTapSound();
 													setMenuOpen((prev) => !prev);
 												},
-												children: menuOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "size-5" })
+												children: menuOpen ? /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "size-5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Menu, { className: "size-5" })
 											})
 										]
 									})
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: `menu-panel lg:hidden ${menuOpen ? "open" : ""}`,
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("nav", {
 									className: "mt-3 space-y-1 border-t border-white/15 pt-3 pb-2",
 									"aria-label": "Mobile navigation",
-									children: [t.nav.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+									children: [t.nav.map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("a", {
 										href: item.href,
 										className: "block rounded-xl px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/10",
 										onClick: () => setMenuOpen(false),
 										children: item.label
-									}, item.href)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}, item.href)), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-2 pt-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("a", {
 											href: whatsappDirectUrl,
 											target: "_blank",
 											rel: "noreferrer",
@@ -2610,7 +2610,7 @@ function LibrarySite() {
 												setMenuOpen(false);
 											},
 											children: t.topbar.whatsapp
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: `tel:+91${phone}`,
 											className: "flex-1 rounded-full bg-amber px-4 py-2.5 text-center text-xs font-bold whitespace-nowrap text-forest-deep",
 											onClick: () => {
@@ -2628,77 +2628,77 @@ function LibrarySite() {
 							})]
 						})
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("main", { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							id: "home",
 							className: "bg-white pt-6 pb-14 sm:pt-10 sm:pb-20",
-							children: [liveNoticeText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: [liveNoticeText ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "mx-auto mb-6 max-w-6xl px-4 sm:mb-8 sm:px-6",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between gap-3 rounded-2xl border border-amber/60 bg-soft px-3.5 py-2.5 sm:px-4 sm:py-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex min-w-0 items-center gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "grid size-8 shrink-0 place-items-center rounded-xl bg-forest text-amber",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Megaphone, {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Megaphone, {
 												className: "size-4",
 												"aria-hidden": true
 											})
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 											className: "min-w-0 text-xs leading-snug font-medium text-[#1b241b] sm:text-sm",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 												className: "font-bold text-forest-deep",
 												children: [t.notice.label, " · "]
 											}), liveNoticeText]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => setNoticeDismissed(true),
 										"aria-label": t.notice.dismissLabel,
 										className: "grid size-8 shrink-0 place-items-center rounded-lg text-[#5c635b] transition-colors hover:bg-white hover:text-[#1b241b]",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(X, {
 											className: "size-4",
 											"aria-hidden": true
 										})
 									})]
 								})
-							}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							}) : null, /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "lg:col-span-6",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "relative inline-flex items-center gap-2 border border-amber/70 bg-amber/10 px-4 py-1.5 text-sm font-semibold text-forest-deep",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "absolute -top-1 -left-1 size-2 bg-forest",
 													"aria-hidden": true
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "absolute -top-1 -right-1 size-2 bg-forest",
 													"aria-hidden": true
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "absolute -bottom-1 -left-1 size-2 bg-forest",
 													"aria-hidden": true
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "absolute -bottom-1 -right-1 size-2 bg-forest",
 													"aria-hidden": true
 												}),
 												t.hero.badge
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("h1", {
 											className: "mt-6 text-4xl leading-[1.1] font-bold tracking-tight text-[#1b241b] sm:text-5xl lg:text-[3.25rem]",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "block",
 													children: t.hero.titleTop
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "-my-2 block w-full max-w-[300px] sm:max-w-[380px]",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LiquidText, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(LiquidText, {
 														text: "Study Hall",
 														tone: "light",
 														align: "left",
@@ -2711,46 +2711,46 @@ function LibrarySite() {
 														className: "cursor-grab active:cursor-grabbing"
 													})
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "block",
 													children: t.hero.titleBottom
 												})
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 											className: "mt-5 max-w-xl text-[16.5px] leading-[1.72] font-normal text-[#475047]",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "font-semibold text-forest-deep",
 													children: t.hero.descPrefix
 												}),
 												t.hero.descMiddle,
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "font-medium text-[#1b241b]",
 													children: t.hero.descHighlight
 												}),
 												t.hero.descSuffix
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "mt-8 flex flex-wrap items-center gap-3",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: "#plans",
 												className: "press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-2 pl-6 text-sm font-semibold text-white shadow-md shadow-forest/20 hover:bg-forest-deep",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.hero.ctaPlans }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.hero.ctaPlans }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "grid size-9 place-items-center rounded-full bg-amber text-forest-deep",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 														className: "size-4",
 														"aria-hidden": true
 													})
 												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: `tel:+91${phone}`,
 												className: "press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] bg-white px-6 py-3 text-sm font-semibold text-[#1b241b] hover:border-forest hover:bg-soft",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Phone, {
 													className: "size-4 text-forest",
 													"aria-hidden": true
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 													t.hero.ctaCall,
 													" ",
 													phonePretty
@@ -2758,18 +2758,18 @@ function LibrarySite() {
 											})]
 										})
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "relative mx-auto aspect-[4/3] w-full max-w-lg px-1 sm:px-0",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 												className: "absolute -top-3 right-0 bottom-3 left-3 rounded-[44%_56%_58%_42%/46%_42%_58%_54%] bg-amber sm:-top-4 sm:-right-3 sm:bottom-4 sm:left-6",
 												"aria-hidden": true
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 												className: "relative z-10 h-full w-full overflow-hidden rounded-[1.75rem] border-4 border-white bg-soft shadow-xl sm:rounded-[2rem]",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 													src: "/library/real-reception-hd.jpg",
 													alt: "Namrata Study Library front reception desk in Jamui",
 													fetchPriority: "high",
@@ -2777,23 +2777,23 @@ function LibrarySite() {
 													className: "h-full w-full object-cover"
 												})
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "absolute -top-3 right-2 z-20 hidden rounded-full border-2 border-white bg-forest px-3.5 py-2 text-center text-[11px] font-bold tracking-wider text-white uppercase shadow-md sm:block",
-												children: [t.hero.hoursBadgeTop, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												children: [t.hero.hoursBadgeTop, /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "block text-[10px] font-medium text-amber",
 													children: t.hero.hoursBadgeBottom
 												})]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-amber px-3 py-1 text-[11px] font-bold text-forest-deep shadow-md sm:right-4 sm:bottom-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, {
 													className: "size-3 sm:size-3.5",
 													"aria-hidden": true
 												}), t.hero.pillPeaceful]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-forest px-3 py-1 text-[11px] font-bold text-white shadow-md sm:top-auto sm:bottom-3 sm:left-2 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AirVent, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(AirVent, {
 													className: "size-3 text-amber sm:size-3.5",
 													"aria-hidden": true
 												}), t.hero.pillZones]
@@ -2803,81 +2803,81 @@ function LibrarySite() {
 								})]
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "overflow-hidden border-y border-amber/40 bg-amber py-3.5 text-forest-deep",
 							"aria-label": "Key amenities",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "ribbon-track items-center gap-8 text-sm font-extrabold tracking-wide uppercase sm:text-base",
 								children: [
 									...t.ribbon,
 									...t.ribbon,
 									...t.ribbon
-								].map((tag, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								].map((tag, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex shrink-0 items-center gap-6",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tag }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: tag }), /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, {
 										className: "size-4 shrink-0 text-forest-deep",
 										"aria-hidden": true
 									})]
 								}, `${tag}-${i}`))
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "facilities",
 							className: "bg-white py-16 sm:py-22",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-end justify-between gap-6",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-widest text-forest uppercase",
 										children: t.facilities.eyebrow
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 										className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-amber",
 												children: t.facilities.titleItalic
 											}),
 											" ",
 											t.facilities.titleRest
 										]
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 										href: "#contact",
 										className: "press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-semibold text-white hover:bg-forest-deep",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.facilities.checkAvail }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.facilities.checkAvail }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "grid size-8 place-items-center rounded-full bg-amber text-forest-deep",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 												className: "size-3.5",
 												"aria-hidden": true
 											})
 										})]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "mt-10 grid gap-5 md:grid-cols-3",
 									children: t.facilities.items.map((item, idx) => {
 										const Icon = FACILITY_ICONS[idx] ?? Wifi;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 											className: "group flex flex-col rounded-2xl border border-[#e7e4db] bg-soft p-6 transition-all duration-200 hover:-translate-y-1 hover:border-amber/60 hover:bg-white hover:shadow-lg",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 													className: "grid size-12 place-items-center rounded-full bg-white text-forest shadow-xs ring-1 ring-[#e6e3da]",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
 														className: "size-5 text-forest",
 														"aria-hidden": true
 													})
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 													className: "mt-5 text-lg font-bold text-[#1b241b]",
 													children: item.title
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "mt-2 flex-1 text-sm leading-relaxed text-[#5c635b]",
 													children: item.detail
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 													href: item.href,
 													className: "mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-forest-deep group-hover:text-amber",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.actionLabel }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.actionLabel }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 														className: "size-3.5",
 														"aria-hidden": true
 													})]
@@ -2888,31 +2888,31 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "director",
 							className: "border-t border-[#e7e4db] bg-soft py-14 sm:py-20",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-xs font-bold tracking-widest text-forest uppercase",
 									children: t.director.eyebrow
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 									className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
 									children: [
 										t.director.titlePrefix,
 										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "font-accent-italic text-amber",
 											children: t.director.titleItalic
 										})
 									]
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mt-8 grid items-center gap-8 rounded-3xl border border-[#e3dfd4] bg-white p-6 shadow-sm sm:grid-cols-12 sm:gap-10 sm:p-8",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "mx-auto w-full max-w-[240px] sm:col-span-5 sm:max-w-[300px] lg:col-span-4",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "aspect-[1067/1474] overflow-hidden rounded-2xl border-2 border-amber/70 bg-[#0b1f3a] shadow-md",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 												src: "/assets/aistudio/image_177da7f7.png",
 												alt: "Niraj Kumar — Director, Namrata Study Library",
 												className: "h-full w-full object-cover",
@@ -2920,26 +2920,26 @@ function LibrarySite() {
 												decoding: "async"
 											})
 										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "sm:col-span-7 lg:col-span-8",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "text-xs font-bold tracking-widest text-amber-deep uppercase",
 												children: t.director.role
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 												className: "mt-2 text-2xl font-extrabold tracking-tight text-[#1b241b] sm:text-3xl",
 												children: t.director.name
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 												className: "mt-2 inline-flex items-center gap-2 text-sm font-semibold text-forest sm:text-base",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scale, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Scale, {
 													className: "size-4 shrink-0 text-amber-deep",
 													"aria-hidden": true
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.director.subtitle })]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.director.subtitle })]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-5 h-px w-full bg-[#e7e4db]" }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "my-5 h-px w-full bg-[#e7e4db]" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "max-w-2xl text-[15px] leading-relaxed text-[#475047] sm:text-base",
 												children: t.director.bio
 											})
@@ -2948,74 +2948,74 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "about",
 							className: "bg-forest py-16 text-white sm:py-24",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "relative mx-auto w-full max-w-md lg:col-span-5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "relative aspect-square overflow-hidden rounded-full border-8 border-amber bg-forest-deep shadow-2xl",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 											src: "/library/real-hall-hd.jpg",
 											alt: "Rows of study desks inside Namrata Study Library",
 											className: "h-full w-full object-cover",
 											loading: "lazy",
 											decoding: "async"
 										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "mt-5 flex flex-wrap justify-center gap-2 lg:mt-4",
-										children: t.about.tags.map((tag, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: t.about.tags.map((tag, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: idx % 2 === 0 ? "rounded-full bg-amber px-3.5 py-1 text-xs font-bold text-forest-deep" : "rounded-full bg-forest-mid px-3.5 py-1 text-xs font-semibold text-white ring-1 ring-white/20",
 											children: tag
 										}, tag))
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "lg:col-span-7",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-bold tracking-widest text-amber uppercase",
 											children: t.about.eyebrow
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 											className: "mt-2 text-3xl leading-tight font-extrabold sm:text-4xl",
 											children: [
 												t.about.titlePrefix,
 												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "font-accent-italic text-amber",
 													children: t.about.titleItalic
 												})
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-4 max-w-2xl text-base leading-relaxed text-white/80",
 											children: t.about.body
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "mt-8 grid grid-cols-3 gap-2.5 border-y border-white/15 py-5 sm:gap-4 sm:py-6",
-											children: t.about.metrics.map((metric) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											children: t.about.metrics.map((metric) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "text-lg font-extrabold text-amber sm:text-3xl",
 												children: metric.value
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "mt-1 text-[11px] leading-snug text-white/75 sm:text-xs",
 												children: metric.label
 											})] }, metric.label))
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "mt-7 flex flex-wrap items-center gap-6",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: "#contact",
 												className: "press inline-flex items-center gap-3 rounded-full bg-amber py-1.5 pr-2 pl-6 text-sm font-bold text-forest-deep hover:bg-amber-soft",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.about.cta }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.about.cta }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "grid size-8 place-items-center rounded-full bg-forest text-white",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 														className: "size-4",
 														"aria-hidden": true
 													})
 												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-3xl text-amber",
 												children: lang === "hi" ? "नम्रता" : "Namrata"
 											})]
@@ -3024,45 +3024,45 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							className: "bg-white py-16 sm:py-20",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "text-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-widest text-forest uppercase",
 										children: t.essentials.eyebrow
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 										className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-amber",
 												children: t.essentials.titleItalic
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("br", {}),
 											t.essentials.titleBottom
 										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6",
 									children: t.essentials.items.map((item, idx) => {
 										const Icon = ESSENTIAL_ICONS[idx] ?? Wifi;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex flex-col items-center rounded-[2rem] border border-[#e7e4db] bg-soft px-4 py-6 text-center transition-colors hover:border-amber/70 hover:bg-white",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 													className: "grid size-14 place-items-center rounded-full bg-white text-forest shadow-xs ring-1 ring-[#e6e3da]",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
 														className: "size-6 text-forest",
 														"aria-hidden": true
 													})
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "mt-4 text-lg font-extrabold text-[#1b241b]",
 													children: item.stat
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "mt-0.5 text-xs font-medium text-[#5c635b]",
 													children: item.label
 												})
@@ -3072,73 +3072,73 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "spaces",
 							className: "border-t border-[#efede6] bg-white py-16 sm:py-20",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-end justify-between gap-6",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-widest text-forest uppercase",
 										children: t.spaces.eyebrow
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 										className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
 										children: [
 											t.spaces.titlePrefix,
 											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-amber",
 												children: t.spaces.titleItalic
 											})
 										]
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => openGalleryPhoto(SPACE_IMAGES.length),
 										className: "press inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-semibold text-white hover:bg-forest-deep",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.spaces.viewPoster }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.spaces.viewPoster }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "grid size-8 place-items-center rounded-full bg-amber text-forest-deep",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, {
 												className: "size-3.5",
 												"aria-hidden": true
 											})
 										})]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "mt-10 grid gap-6 md:grid-cols-2",
 									children: SPACE_IMAGES.map((img, idx) => {
 										const copy = t.spaces.items[idx];
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 											className: "group overflow-hidden rounded-3xl border border-[#e7e4db] bg-soft p-4 transition-all hover:border-amber/60 hover:bg-white hover:shadow-lg",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => openGalleryPhoto(idx),
 												className: "block w-full overflow-hidden rounded-2xl bg-white text-left",
 												"aria-label": `Zoom image: ${copy.title}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 													src: img.src,
 													alt: img.alt,
 													className: "aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]",
 													loading: "lazy",
 													decoding: "async"
 												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "mt-4 flex items-end justify-between gap-4 px-1 pb-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 													className: "flex flex-wrap gap-1.5",
-													children: copy.tags.map((tag) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													children: copy.tags.map((tag) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "rounded-full bg-amber px-2.5 py-0.5 text-[11px] font-bold text-forest-deep",
 														children: tag
 													}, tag))
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 													className: "mt-2.5 text-base font-bold text-[#1b241b] sm:text-lg",
 													children: copy.title
-												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 													type: "button",
 													onClick: () => openGalleryPhoto(idx),
 													"aria-label": `Open ${copy.title}`,
 													className: "grid size-10 shrink-0 place-items-center rounded-full bg-forest text-white transition-colors group-hover:bg-amber group-hover:text-forest-deep",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, {
 														className: "size-4",
 														"aria-hidden": true
 													})
@@ -3149,22 +3149,22 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "routine",
 							className: "border-t border-[#efede6] bg-white py-16 sm:py-20",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "text-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-widest text-forest uppercase",
 										children: t.routine.eyebrow
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 										className: "mt-2 text-3xl font-extrabold tracking-tight text-[#1b241b] sm:text-4xl",
 										children: [
 											t.routine.titleStart,
 											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-amber",
 												children: t.routine.titleItalic
 											}),
@@ -3172,76 +3172,76 @@ function LibrarySite() {
 											t.routine.titleEnd
 										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mt-10 grid gap-6 md:grid-cols-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-3.5 border-b border-[#e2dfd4] pb-5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-12 place-items-center rounded-full bg-amber text-forest-deep shadow-xs",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Clock, {
 													className: "size-5",
 													"aria-hidden": true
 												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 												className: "text-xl font-extrabold text-[#1b241b]",
 												children: t.routine.scheduleTitle
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "text-xs font-medium text-[#5c635b]",
 												children: t.routine.scheduleSub
 											})] })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("ol", {
 											className: "mt-6 space-y-5",
-											children: t.routine.schedule.map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+											children: t.routine.schedule.map((slot) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 												className: "border-l-2 border-amber pl-4",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "text-xs font-bold tracking-wide text-forest uppercase",
 														children: slot.time
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 														className: "mt-0.5 text-base font-bold text-[#1b241b]",
 														children: slot.title
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 														className: "mt-1 text-xs leading-relaxed text-[#5c635b]",
 														children: slot.desc
 													})
 												]
 											}, slot.time))
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-3.5 border-b border-[#e2dfd4] pb-5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-12 place-items-center rounded-full bg-amber text-forest-deep shadow-xs",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, {
 													className: "size-5",
 													"aria-hidden": true
 												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 												className: "text-xl font-extrabold text-[#1b241b]",
 												children: t.routine.rulesTitle
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 												className: "text-xs font-medium text-[#5c635b]",
 												children: t.routine.rulesSub
 											})] })]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 											className: "mt-6 space-y-5",
-											children: t.routine.rules.map((rule) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+											children: t.routine.rules.map((rule) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 												className: "border-l-2 border-forest pl-4",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "text-xs font-bold tracking-wide text-amber-deep uppercase",
 														children: rule.tag
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 														className: "mt-0.5 text-base font-bold text-[#1b241b]",
 														children: rule.title
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 														className: "mt-1 text-xs leading-relaxed text-[#5c635b]",
 														children: rule.desc
 													})
@@ -3252,97 +3252,97 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "plans",
 							className: "bg-forest py-16 text-white sm:py-24",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-6xl px-4 sm:px-6",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-end justify-between gap-6",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-bold tracking-widest text-amber uppercase",
 											children: t.plans.eyebrow
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 											className: "mt-2 text-3xl font-extrabold sm:text-4xl",
 											children: [
 												t.plans.titlePrefix,
 												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "font-accent-italic text-amber",
 													children: t.plans.titleItalic
 												})
 											]
-										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: "#contact",
 											className: "press inline-flex items-center gap-3 rounded-full bg-amber py-1.5 pr-1.5 pl-5 text-xs font-bold text-forest-deep hover:bg-amber-soft",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.plans.askFee }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.plans.askFee }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-8 place-items-center rounded-full bg-forest text-white",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 													className: "size-3.5",
 													"aria-hidden": true
 												})
 											})]
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "mt-10 grid gap-6 lg:grid-cols-3",
 										children: t.plans.items.map((plan) => {
 											const isGold = plan.highlighted;
-											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 												className: `flex flex-col rounded-3xl p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${isGold ? "bg-amber text-forest-deep shadow-2xl ring-2 ring-amber-soft" : "border border-white/15 bg-forest-mid/80 text-white"}`,
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 														className: "flex items-start justify-between gap-3",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: `inline-block rounded-full px-3 py-0.5 text-[11px] font-bold uppercase ${isGold ? "bg-forest text-amber" : "bg-white/10 text-amber"}`,
 															children: plan.badge
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 															className: "mt-3 text-xl font-extrabold",
 															children: plan.name
-														})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 															type: "button",
 															onClick: () => selectPlanAndScroll(plan.id),
 															"aria-label": `Enquire for ${plan.name}`,
 															className: `grid size-10 shrink-0 place-items-center rounded-full ${isGold ? "bg-forest text-white" : "bg-amber text-forest-deep"}`,
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowUpRight, {
+															children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, {
 																className: "size-4",
 																"aria-hidden": true
 															})
 														})]
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 														className: `mt-4 flex items-baseline gap-2 border-b pb-5 ${isGold ? "border-forest/20" : "border-white/15"}`,
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 															className: `text-4xl font-extrabold ${isGold ? "text-forest-deep" : "text-amber"}`,
 															children: plan.headline
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 															className: `text-sm font-medium ${isGold ? "text-forest-deep/80" : "text-white/70"}`,
 															children: ["/ ", plan.sub]
 														})]
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+													/* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 														className: "mt-5 flex-1 space-y-3",
-														children: plan.features.map((feat) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+														children: plan.features.map((feat) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 															className: "flex items-start gap-2.5 text-sm",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 																className: `mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${isGold ? "bg-forest text-amber" : "bg-amber text-forest-deep"}`,
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+																children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
 																	className: "size-3",
 																	strokeWidth: 3,
 																	"aria-hidden": true
 																})
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 																className: isGold ? "font-medium text-forest-deep" : "text-white/90",
 																children: feat
 															})]
 														}, feat))
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 														type: "button",
 														onClick: () => selectPlanAndScroll(plan.id),
 														className: `press mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold ${isGold ? "bg-forest text-white hover:bg-forest-deep" : "bg-amber text-forest-deep hover:bg-amber-soft"}`,
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Armchair, {
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Armchair, {
 															className: "size-4",
 															"aria-hidden": true
 														}), plan.cta]
@@ -3351,135 +3351,135 @@ function LibrarySite() {
 											}, plan.id);
 										})
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "mt-6 text-center text-xs text-white/75",
 										children: t.plans.footnote
 									})
 								]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "contact",
 							className: "bg-white py-16 sm:py-22",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "lg:col-span-5",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-bold tracking-widest text-forest uppercase",
 											children: t.contact.eyebrow
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 											className: "mt-2 text-3xl leading-tight font-extrabold text-[#1b241b] sm:text-4xl",
 											children: [
 												t.contact.titleStart,
 												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "font-accent-italic text-amber",
 													children: t.contact.titleItalic
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("br", {}),
 												t.contact.titleEnd
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-4 text-sm leading-relaxed text-[#5c635b]",
 											children: t.contact.desc
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 											className: "mt-7 space-y-4",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 													className: "flex items-center gap-3.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, {
 															className: "size-4",
 															"aria-hidden": true
 														})
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 														href: `tel:+91${phone}`,
 														className: "text-sm font-bold text-[#1b241b] hover:text-forest",
 														children: ["+91 ", phonePretty]
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 													className: "flex items-center gap-3.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, {
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(Clock, {
 															className: "size-4",
 															"aria-hidden": true
 														})
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "text-sm font-medium text-[#3b423b]",
 														children: t.contact.hoursLine
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 													className: "flex items-center gap-3.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GraduationCap, {
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(GraduationCap, {
 															className: "size-4",
 															"aria-hidden": true
 														})
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "text-sm font-medium text-[#3b423b]",
 														children: t.contact.examsLine
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("li", {
 													className: "flex items-start gap-3.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "grid size-10 shrink-0 place-items-center rounded-full bg-amber text-forest-deep",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(MapPin, {
 															className: "size-4",
 															"aria-hidden": true
 														})
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "pt-2 text-sm font-medium text-[#3b423b]",
 														children: place
 													})]
 												})
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "mt-7 flex flex-wrap gap-2.5",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("a", {
 													href: whatsappDirectUrl,
 													target: "_blank",
 													rel: "noreferrer",
 													className: "press inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-xs font-bold text-white hover:bg-forest-deep",
 													children: t.contact.whatsappBtn
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 													href: MAP_URL,
 													target: "_blank",
 													rel: "noreferrer",
 													className: "press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] px-5 py-2.5 text-xs font-bold text-[#1b241b] hover:bg-soft",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, {
 														className: "size-3.5",
 														"aria-hidden": true
 													}), t.contact.mapsBtn]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("a", {
 													href: INSTAGRAM_URL,
 													target: "_blank",
 													rel: "noreferrer",
 													className: "press inline-flex items-center gap-2 rounded-full border border-[#d6d3c9] px-5 py-2.5 text-xs font-bold text-[#1b241b] hover:bg-soft",
 													children: t.contact.instaBtn
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 													type: "button",
 													onClick: () => {
 														playTapSound();
 														setTranslatorOpen(true);
 													},
 													className: "press inline-flex items-center gap-2 rounded-full border border-amber bg-amber/15 px-5 py-2.5 text-xs font-bold text-forest-deep hover:bg-amber",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Languages, {
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Languages, {
 														className: "size-3.5 text-forest",
 														"aria-hidden": true
 													}), t.contact.voiceHelpBtn]
@@ -3487,16 +3487,16 @@ function LibrarySite() {
 											]
 										})
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 									onSubmit: handleSubmit,
 									className: "rounded-3xl border border-[#e7e4db] bg-soft p-6 sm:p-8 lg:col-span-7",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "grid gap-4 sm:grid-cols-2",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 													className: "block text-xs font-bold text-[#1b241b]",
-													children: [t.contact.formName, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													children: [t.contact.formName, /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 														type: "text",
 														required: true,
 														placeholder: t.contact.formNamePh,
@@ -3509,9 +3509,9 @@ function LibrarySite() {
 														className: "mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 													className: "block text-xs font-bold text-[#1b241b]",
-													children: [t.contact.formPhone, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													children: [t.contact.formPhone, /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 														type: "tel",
 														required: true,
 														inputMode: "numeric",
@@ -3525,31 +3525,31 @@ function LibrarySite() {
 														className: "mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 													className: "block text-xs font-bold text-[#1b241b]",
-													children: [t.contact.formCourse, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+													children: [t.contact.formCourse, /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 														value: form.course,
 														onChange: (e) => setForm({
 															...form,
 															course: e.target.value
 														}),
 														className: "mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b]",
-														children: t.contact.courses.map((course) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+														children: t.contact.courses.map((course) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
 															value: course,
 															children: course
 														}, course))
 													})]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 													className: "block text-xs font-bold text-[#1b241b]",
-													children: [t.contact.formPlan, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+													children: [t.contact.formPlan, /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 														value: form.plan,
 														onChange: (e) => setForm({
 															...form,
 															plan: e.target.value
 														}),
 														className: "mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b]",
-														children: t.plans.items.map((plan) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+														children: t.plans.items.map((plan) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 															value: plan.id,
 															children: [
 																plan.name,
@@ -3562,9 +3562,9 @@ function LibrarySite() {
 												})
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "mt-4 block text-xs font-bold text-[#1b241b]",
-											children: [t.contact.formNote, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+											children: [t.contact.formNote, /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
 												rows: 4,
 												placeholder: t.contact.formNotePh,
 												value: form.note,
@@ -3575,14 +3575,14 @@ function LibrarySite() {
 												className: "mt-1.5 w-full rounded-xl border border-[#e0ddd2] bg-white px-4 py-3 text-sm font-medium text-[#1b241b] placeholder:text-[#9a9e97]"
 											})]
 										}),
-										error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										error ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-3 text-xs font-semibold text-red-700",
 											children: error
 										}) : null,
-										sentEnquiry ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										sentEnquiry ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "mt-4 rounded-2xl border border-forest/25 bg-white p-4 text-xs text-forest-deep",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 													className: "font-bold",
 													children: [
 														t.contact.savedTitle,
@@ -3590,11 +3590,11 @@ function LibrarySite() {
 														sentEnquiry.name
 													]
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "mt-1 text-[#5c635b]",
 													children: t.contact.savedDesc
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+												/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 													href: whatsappSubmittedUrl,
 													target: "_blank",
 													rel: "noreferrer",
@@ -3602,7 +3602,7 @@ function LibrarySite() {
 													children: [
 														t.contact.sendWa,
 														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+														/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 															className: "size-3.5",
 															"aria-hidden": true
 														})
@@ -3610,12 +3610,12 @@ function LibrarySite() {
 												})
 											]
 										}) : null,
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "submit",
 											className: "press mt-5 inline-flex items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-6 text-sm font-bold text-white hover:bg-forest-deep",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.contact.submitBtn }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.contact.submitBtn }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-8 place-items-center rounded-full bg-amber text-forest-deep",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Send, {
 													className: "size-3.5",
 													"aria-hidden": true
 												})
@@ -3625,34 +3625,34 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("section", {
 							id: "faq",
 							className: "bg-forest py-16 text-white sm:py-22",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto max-w-4xl px-4 sm:px-6",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "text-center",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-widest text-amber uppercase",
 										children: t.faq.eyebrow
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 										className: "mt-2 text-3xl font-extrabold sm:text-4xl",
 										children: [
 											t.faq.titlePrefix,
 											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-accent-italic text-amber",
 												children: t.faq.titleItalic
 											})
 										]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "mt-10 space-y-3.5",
 									children: t.faq.items.map((faq, idx) => {
 										const isOpen = openFaq === idx;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: `overflow-hidden rounded-2xl transition-colors ${isOpen ? "bg-amber text-forest-deep shadow-lg" : "border border-white/12 bg-forest-mid/70 text-white hover:border-white/25"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												"aria-expanded": isOpen,
 												onClick: () => {
@@ -3660,17 +3660,17 @@ function LibrarySite() {
 													setOpenFaq(isOpen ? -1 : idx);
 												},
 												className: "flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold sm:px-6 sm:text-base",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: faq.q }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: faq.q }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 													className: "grid size-7 shrink-0 place-items-center rounded-full bg-black/10",
-													children: isOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, {
+													children: isOpen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minus, {
 														className: "size-4",
 														"aria-hidden": true
-													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+													}) : /* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 														className: "size-4",
 														"aria-hidden": true
 													})
 												})]
-											}), isOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											}), isOpen ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 												className: "px-5 pb-5 text-xs leading-relaxed font-medium text-forest-deep/90 sm:px-6 sm:text-sm",
 												children: faq.a
 											}) : null]
@@ -3679,125 +3679,125 @@ function LibrarySite() {
 								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "overflow-hidden border-y border-amber/40 bg-amber py-3.5 text-forest-deep",
 							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "ribbon-track items-center gap-8 text-sm font-extrabold tracking-wide uppercase sm:text-base",
 								children: [
 									...t.ribbon,
 									...t.ribbon,
 									...t.ribbon
-								].map((tag, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								].map((tag, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex shrink-0 items-center gap-6",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tag }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "size-4 shrink-0 text-forest-deep" })]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: tag }), /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "size-4 shrink-0 text-forest-deep" })]
 								}, `bottom-${tag}-${i}`))
 							})
 						})
 					] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("footer", {
 						className: "bg-white text-[#1b241b]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mx-auto max-w-6xl px-4 py-14 sm:px-6",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-center justify-between gap-4 border-b border-[#e7e4db] pb-8",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 									className: "text-3xl font-extrabold sm:text-4xl",
 									children: [
 										t.footer.headingStart,
 										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "font-accent-italic text-amber",
 											children: t.footer.headingItalic
 										}),
 										" ",
 										t.footer.headingEnd
 									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 									href: `tel:+91${phone}`,
 									onClick: () => playTapSound(),
 									className: "press inline-flex shrink-0 items-center gap-3 rounded-full bg-forest py-1.5 pr-1.5 pl-5 text-xs font-bold whitespace-nowrap text-white hover:bg-forest-deep",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.footer.callBtn }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.footer.callBtn }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "grid size-8 place-items-center rounded-full bg-amber text-forest-deep",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Phone, {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, {
 											className: "size-3.5",
 											"aria-hidden": true
 										})
 									})]
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "lg:col-span-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-2.5",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "grid size-10 place-items-center overflow-hidden rounded-xl bg-[#12110e] p-1 shadow-xs ring-1 ring-[#c4a35a]/45",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 													src: "/namrata-logo-mark.png",
 													alt: "Namrata Library logo",
 													className: "size-full object-contain"
 												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "text-lg font-extrabold",
 												children: lang === "hi" ? "नम्रता" : "Namrata"
 											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-3 text-xs leading-relaxed text-[#5c635b]",
 											children: t.footer.blurb
 										})]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-wider text-amber-deep uppercase",
 										children: t.footer.navTitle
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
 										className: "mt-3 space-y-2 text-xs font-medium text-[#3b423b]",
-										children: t.nav.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										children: t.nav.map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: /* @__PURE__ */ import_jsx_runtime.jsx("a", {
 											href: item.href,
 											className: "hover:text-forest",
 											children: item.label
 										}) }, item.href))
 									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-xs font-bold tracking-wider text-amber-deep uppercase",
 										children: t.footer.contactTitle
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 										className: "mt-3 space-y-2 text-xs text-[#3b423b]",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: `tel:+91${phone}`,
 												className: "font-bold text-forest hover:underline",
 												children: ["+91 ", phonePretty]
 											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+											/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 												href: MAP_URL,
 												target: "_blank",
 												rel: "noreferrer",
 												className: "inline-flex items-start gap-1.5 hover:text-forest hover:underline",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, {
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, {
 													className: "mt-0.5 size-3.5 shrink-0 text-forest",
 													"aria-hidden": true
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: place })]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: place })]
 											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: t.footer.hoursDaily })
+											/* @__PURE__ */ import_jsx_runtime.jsx("li", { children: t.footer.hoursDaily })
 										]
 									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "text-xs font-bold tracking-wider text-amber-deep uppercase",
 											children: t.footer.quickTitle
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 											className: "mt-3 text-xs leading-relaxed text-[#5c635b]",
 											children: t.footer.quickDesc
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
 											href: whatsappDirectUrl,
 											target: "_blank",
 											rel: "noreferrer",
 											className: "press mt-3 inline-flex items-center gap-2 rounded-full bg-amber px-4 py-2 text-xs font-bold text-forest-deep",
-											children: [t.footer.quickWa, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, {
+											children: [t.footer.quickWa, /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, {
 												className: "size-3.5",
 												"aria-hidden": true
 											})]
@@ -3805,90 +3805,90 @@ function LibrarySite() {
 									] })
 								]
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "bg-forest px-4 pt-4 pb-20 text-xs text-white/85 sm:pb-4",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
 									"© ",
 									year,
 									" ",
 									t.footer.rights
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								] }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-amber",
 									children: t.footer.motto
 								})]
 							})
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: `veil fixed inset-0 z-50 grid place-items-center bg-forest-deep/92 p-4 ${photoIndex !== null ? "show" : "pointer-events-none"}`,
 						role: "dialog",
 						"aria-modal": "true",
 						"aria-hidden": photoIndex === null,
 						"aria-label": photoIndex === null ? "Gallery preview" : allGalleryPhotos[photoIndex].alt,
-						children: photoIndex !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: photoIndex !== null ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								className: "press absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white text-forest-deep shadow-md",
 								onClick: () => setPhotoIndex(null),
 								"aria-label": "Close gallery photo",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-5" })
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "size-5" })
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								className: "press absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-amber text-forest-deep shadow-md",
 								"aria-label": "Previous photo",
 								onClick: () => setPhotoIndex((i) => i === null ? null : (i + allGalleryPhotos.length - 1) % allGalleryPhotos.length),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "size-5 rotate-180" })
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "size-5 rotate-180" })
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("figure", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("figure", {
 								className: "max-h-full max-w-4xl",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 									src: allGalleryPhotos[photoIndex].src,
 									alt: allGalleryPhotos[photoIndex].alt,
 									className: "max-h-[75vh] w-full rounded-2xl object-contain shadow-2xl"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("figcaption", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("figcaption", {
 									className: "mt-3 text-center text-sm font-medium text-white/90",
 									children: allGalleryPhotos[photoIndex].caption
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								className: "press absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-amber text-forest-deep shadow-md",
 								"aria-label": "Next photo",
 								onClick: () => setPhotoIndex((i) => i === null ? null : (i + 1) % allGalleryPhotos.length),
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "size-5" })
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "size-5" })
 							})
 						] }) : null
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LiveTranslator, {
+					/* @__PURE__ */ import_jsx_runtime.jsx(LiveTranslator, {
 						open: translatorOpen,
 						onClose: () => setTranslatorOpen(false),
 						uiLang: lang
 					})
 				]
 			}),
-			!loaderVisible ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			!loaderVisible ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full border border-amber/40 bg-forest/95 p-1.5 text-white shadow-xl shadow-forest-deep/25 backdrop-blur-sm sm:right-6 sm:bottom-6",
 				role: "region",
 				"aria-label": "Language and Voice Controls",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "inline-flex items-center rounded-full border border-white/15 bg-white/10 p-0.5 text-xs font-bold",
 					role: "group",
 					"aria-label": "Language switch",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => switchLanguage("en"),
 						className: `rounded-full px-3 py-1.5 transition-colors ${lang === "en" ? "bg-amber text-forest-deep shadow-xs" : "text-white/85 hover:text-white"}`,
 						children: "EN"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => switchLanguage("hi"),
 						className: `rounded-full px-3 py-1.5 transition-colors ${lang === "hi" ? "bg-amber text-forest-deep shadow-xs" : "text-white/85 hover:text-white"}`,
 						children: "हिं"
 					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => {
 						playTapSound();
@@ -3897,16 +3897,16 @@ function LibrarySite() {
 					"aria-label": t.hero.ctaVoice,
 					title: t.hero.ctaVoice,
 					className: "press inline-flex items-center gap-1.5 rounded-full bg-amber px-3.5 py-1.5 text-xs font-bold text-forest-deep shadow-xs hover:bg-amber-soft",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Languages, {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Languages, {
 						className: "size-3.5",
 						"aria-hidden": true
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t.topbar.translateShort })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t.topbar.translateShort })]
 				})]
 			}) : null
 		]
 	});
 }
 function Home() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LibrarySite, {});
+	return /* @__PURE__ */ import_jsx_runtime.jsx(LibrarySite, {});
 }
 export { Home as component };

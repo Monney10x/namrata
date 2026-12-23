@@ -1,5 +1,5 @@
 import { C as getModularInstance, D as isCloudflareWorker, E as isCloudWorkstation, M as querystring, N as querystringDecode, O as isMobileCordova, T as isBrowserExtension, b as extractQuerystring, d as Logger, f as Component, g as base64Decode, h as FirebaseError, i as _registerComponent, j as pingServer, k as isReactNative, l as registerVersion, m as ErrorFactory, n as _getProvider, o as getApp, p as Deferred, r as _isFirebaseServerApp, t as SDK_VERSION, u as LogLevel, v as createSubscribe, w as getUA, x as getDefaultEmulatorHost, y as deepEqual } from "./@firebase/app+[...].mjs";
-// node_modules/@firebase/auth/dist/node-esm/totp-CrqILR_b.js
+// node_modules/@firebase/auth/dist/node-esm/totp-I265uCa_.js
 /**
 * @license
 * Copyright 2021 Google LLC
@@ -375,6 +375,16 @@ var CookieAuthProxiedEndpoints = [
 	"/v1/token"
 ];
 var DEFAULT_API_TIMEOUT_MS = new Delay(3e4, 6e4);
+var errorHttpStatusMap = /* @__PURE__ */ new WeakMap();
+/**
+* Returns the HTTP status code associated with an error thrown by
+* `_performFetchWithErrorHandling`, if it originated from a non-OK JSON error
+* response (non-JSON or unparseable responses throw `auth/network-request-failed`
+* without a recorded status).
+*/
+function _getHttpStatus(error) {
+	return error instanceof FirebaseError ? errorHttpStatusMap.get(error) : void 0;
+}
 function _addTidIfNecessary(auth, request) {
 	if (auth.tenantId && !request.tenantId) return {
 		...request,
@@ -422,12 +432,16 @@ async function _performFetchWithErrorHandling(auth, customErrorMap, fetchFn) {
 		if (response.ok && !("errorMessage" in json)) return json;
 		else {
 			const [serverErrorCode, serverErrorMessage] = (response.ok ? json.errorMessage : json.error.message).split(" : ");
-			if (serverErrorCode === "FEDERATED_USER_ID_ALREADY_LINKED") throw _makeTaggedError(auth, "credential-already-in-use", json);
-			else if (serverErrorCode === "EMAIL_EXISTS") throw _makeTaggedError(auth, "email-already-in-use", json);
-			else if (serverErrorCode === "USER_DISABLED") throw _makeTaggedError(auth, "user-disabled", json);
-			const authError = errorMap[serverErrorCode] || serverErrorCode.toLowerCase().replace(/[_\s]+/g, "-");
-			if (serverErrorMessage) throw _errorWithCustomMessage(auth, authError, serverErrorMessage);
-			else _fail(auth, authError);
+			let error;
+			if (serverErrorCode === "FEDERATED_USER_ID_ALREADY_LINKED") error = _makeTaggedError(auth, "credential-already-in-use", json);
+			else if (serverErrorCode === "EMAIL_EXISTS") error = _makeTaggedError(auth, "email-already-in-use", json);
+			else if (serverErrorCode === "USER_DISABLED") error = _makeTaggedError(auth, "user-disabled", json);
+			else {
+				const authError = errorMap[serverErrorCode] || serverErrorCode.toLowerCase().replace(/[_\s]+/g, "-");
+				error = serverErrorMessage ? _errorWithCustomMessage(auth, authError, serverErrorMessage) : _createError(auth, authError);
+			}
+			if (!response.ok) errorHttpStatusMap.set(error, response.status);
+			throw error;
 		}
 	} catch (e) {
 		if (e instanceof FirebaseError) throw e;
@@ -627,7 +641,10 @@ function utcTimestampToDateString(utcTimestamp) {
 *
 * @remarks
 * Returns the current token if it has not expired or if it will not expire in the next five
-* minutes. Otherwise, this will refresh the token and return a new one.
+* minutes. Otherwise, this will refresh the token and return a new one. If refreshing the token
+* fails because the refresh token is missing, revoked, or invalidated (for example, when the
+* user is deleted or their email or password is changed), this rejects with
+* `auth/user-token-expired` and signs the user out, requiring re-authentication.
 *
 * @param user - The user.
 * @param forceRefresh - Force refresh regardless of token expiration.
@@ -735,16 +752,22 @@ var ProactiveRefresh = class {
 		this.isRunning = false;
 		this.timerId = null;
 		this.errorBackoff = 3e4;
+		this.runId = 0;
 	}
 	_start() {
 		if (this.isRunning) return;
 		this.isRunning = true;
-		this.schedule();
+		this.runId++;
+		this.schedule(this.runId);
 	}
 	_stop() {
 		if (!this.isRunning) return;
 		this.isRunning = false;
-		if (this.timerId !== null) clearTimeout(this.timerId);
+		this.runId++;
+		if (this.timerId !== null) {
+			clearTimeout(this.timerId);
+			this.timerId = null;
+		}
 	}
 	getInterval(wasError) {
 		if (wasError) {
@@ -757,21 +780,36 @@ var ProactiveRefresh = class {
 			return Math.max(0, interval);
 		}
 	}
-	schedule(wasError = false) {
-		if (!this.isRunning) return;
+	schedule(runId, wasError = false) {
+		if (!this.isRunning || runId !== this.runId) return;
+		if (this.timerId !== null) {
+			clearTimeout(this.timerId);
+			this.timerId = null;
+		}
 		const interval = this.getInterval(wasError);
 		this.timerId = setTimeout(async () => {
-			await this.iteration();
+			this.timerId = null;
+			await this.iteration(runId);
 		}, interval);
 	}
-	async iteration() {
+	isRetryableError(error) {
+		if (_isUserInvalidated(error)) return false;
+		const code = error?.code;
+		if (code === `auth/network-request-failed` || code === `auth/too-many-requests` || code === `auth/quota-exceeded` || code === "auth/try-again-later") return true;
+		const httpStatus = _getHttpStatus(error);
+		return httpStatus !== void 0 && (httpStatus === 429 || httpStatus >= 500 && httpStatus < 600);
+	}
+	async iteration(runId) {
+		if (!this.isRunning || runId !== this.runId) return;
 		try {
 			await this.user.getIdToken(true);
 		} catch (e) {
-			if (e?.code === `auth/network-request-failed`) this.schedule(true);
+			if (!this.isRunning || runId !== this.runId) return;
+			if (this.isRetryableError(e)) this.schedule(runId, true);
+			else this._stop();
 			return;
 		}
-		this.schedule();
+		this.schedule(runId);
 	}
 };
 /**
@@ -4467,7 +4505,7 @@ function finalizeEnrollTotpMfa(auth, request) {
 	return _performApiRequest(auth, "POST", "/v2/accounts/mfaEnrollment:finalize", _addTidIfNecessary(auth, request));
 }
 var name = "@firebase/auth";
-var version = "1.13.12";
+var version = "1.13.13";
 /**
 * @license
 * Copyright 2020 Google LLC

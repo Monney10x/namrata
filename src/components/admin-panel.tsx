@@ -62,6 +62,9 @@ type Shift = "Morning" | "Afternoon" | "Evening" | "Night";
 const DEFAULT_WA_TEMPLATE =
   "Dear Library Member,\n\nYour membership plan is set to expire on [Expiry Date]. Kindly renew your plan on time to avoid your seat being allotted to another member.\n\nRegards,\nOwner | Namrata Library";
 
+const DEFAULT_WA_EXPIRED_TEMPLATE =
+  "Dear Student,\n\nYour library membership plan has expired. Please renew your plan to retain your reserved seat and continue your studies without interruption.\n\nNamrata Library";
+
 const SEATS = 100;
 
 const SHIFTS: { id: Shift; time: string; bar: string }[] = [
@@ -539,6 +542,7 @@ function AdminDesk() {
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
   const [waText, setWaText] = useState(DEFAULT_WA_TEMPLATE);
+  const [waExpiredText, setWaExpiredText] = useState(DEFAULT_WA_EXPIRED_TEMPLATE);
   const [slip, setSlip] = useState<Slip | null>(null);
   const [renewId, setRenewId] = useState<number | null>(null);
   const [seatShift, setSeatShift] = useState<"All" | Shift>("All");
@@ -719,7 +723,12 @@ function AdminDesk() {
       note(`${member.name} ka phone number sahi nahi hai`);
       return;
     }
-    const template = custom?.trim() || waText.trim() || DEFAULT_WA_TEMPLATE;
+    const isExpired = daysLeft(member.expiry) <= 0;
+    const template =
+      custom?.trim() ||
+      (isExpired
+        ? waExpiredText.trim() || DEFAULT_WA_EXPIRED_TEMPLATE
+        : waText.trim() || DEFAULT_WA_TEMPLATE);
     const body = template
       .replaceAll("{name}", member.name)
       .replaceAll("{seat}", placeText(member))
@@ -731,7 +740,7 @@ function AdminDesk() {
     if (!opened) window.location.href = url;
   }
 
-  function renew(member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number }) {
+  function renew(member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number; address?: string }) {
     if (!plan.holds.length || !plan.joined || !plan.expiry || plan.expiry <= plan.joined) {
       note("Nayi date aur kam se kam ek seat chuno.");
       return false;
@@ -751,6 +760,7 @@ function AdminDesk() {
                   ...item,
                   joined: plan.joined,
                   expiry: plan.expiry,
+                  ...(plan.address !== undefined ? { address: plan.address.trim() } : {}),
                   renewals:
                     typeof plan.renewals === "number" && Number.isFinite(plan.renewals)
                       ? Math.min(999, Math.max(0, Math.round(plan.renewals)))
@@ -1575,8 +1585,10 @@ function AdminDesk() {
             <WhatsApp
               members={[...data.members].sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry))}
               text={waText}
+              expiredText={waExpiredText}
               onText={setWaText}
-              onSend={(member) => remind(member, waText)}
+              onExpiredText={setWaExpiredText}
+              onSend={(member) => remind(member)}
             />
           ) : null}
           {view === "reports" ? (
@@ -2222,13 +2234,22 @@ function Dashboard(props: {
                       {placeText(member)} · {pretty(member.expiry)}
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => props.onRenew(member)}
-                    className="shrink-0 rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
-                  >
-                    Edit
-                  </button>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => props.onRemind(member)}
+                      className="rounded-lg bg-[#1d321b] px-3 py-1.5 text-xs font-semibold text-[#fffdf8] hover:bg-[#2a4427]"
+                    >
+                      Remind
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => props.onRenew(member)}
+                      className="rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
+                    >
+                      Edit
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -2458,7 +2479,7 @@ function Members({
   payments: Payment[];
   onAdd: (member: Member, payment: Payment | null) => void;
   onRemove: (member: Member) => void;
-  onRenew: (member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number }) => boolean;
+  onRenew: (member: Member, plan: { joined: string; expiry: string; holds: Hold[]; renewals?: number; address?: string }) => boolean;
   onUpdateRenewals: (member: Member, count: number) => void;
   onReceipt: (member: Member, payment: Payment) => void;
   renewId: number | null;
@@ -2475,6 +2496,7 @@ function Members({
     months: "1",
     expiry: addMonth(dayStamp(0)),
     renewals: "1",
+    address: "",
     picks: { Morning: true, Afternoon: false, Evening: false, Night: false } as Record<Shift, boolean>,
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
   });
@@ -2482,6 +2504,7 @@ function Members({
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    address: "",
     picks: { Morning: true, Afternoon: false, Evening: false, Night: false } as Record<Shift, boolean>,
     seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" } as Record<Shift, string>,
     plan: "Morning",
@@ -2501,6 +2524,7 @@ function Members({
       months: "1",
       expiry: addMonth(dayStamp(0)),
       renewals: String(Math.min(999, renewalCountOf(member, payments) + 1)),
+      address: member.address ?? "",
       picks: {
         Morning: holds.some((hold) => hold.shift === "Morning"),
         Afternoon: holds.some((hold) => hold.shift === "Afternoon"),
@@ -2546,6 +2570,7 @@ function Members({
         id: Date.now(),
         name: form.name.trim(),
         phone,
+        ...(form.address.trim() ? { address: form.address.trim() } : {}),
         seat: holds[0].seat,
         shift: holds[0].shift,
         joined: form.joined,
@@ -2573,6 +2598,7 @@ function Members({
     setForm({
       name: "",
       phone: "",
+      address: "",
       picks: { Morning: true, Afternoon: false, Evening: false, Night: false },
       seats: { Morning: "1", Afternoon: "1", Evening: "1", Night: "1" },
       plan: "Morning",
@@ -2700,6 +2726,17 @@ function Members({
                     value={form.phone}
                     onChange={(event) => setForm({ ...form, phone: event.target.value })}
                     className={`tabular-nums ${cField}`}
+                  />
+                </label>
+
+                <label className={`col-span-2 ${cLabel}`}>
+                  Address <span className="font-normal text-[#7c7367]">(Optional)</span>
+                  <input
+                    maxLength={240}
+                    placeholder="Village / Mohalla, City (e.g. Jamui, Bihar)"
+                    value={form.address}
+                    onChange={(event) => setForm({ ...form, address: event.target.value })}
+                    className={cField}
                   />
                 </label>
 
@@ -2940,7 +2977,7 @@ function Members({
       {members.length === 0 ? <p className="mt-5 text-[15px] text-[#6b6256]">No students admitted yet. Fill out the form above and click Save Admission.</p> : null}
       <ul className="mt-5 space-y-3">
         {members
-          .filter((member) => !query || `${member.name} ${member.phone} ${member.seat}`.toLowerCase().includes(query))
+          .filter((member) => !query || `${member.name} ${member.phone} ${member.seat} ${member.address ?? ""}`.toLowerCase().includes(query))
           .map((member) => {
             const active = stillIn(member.expiry);
             const start = monthBefore(member.expiry);
@@ -2962,6 +2999,9 @@ function Members({
                       </span>
                     </span>
                     <span className="mt-1 block text-[14.5px] font-medium text-[#3d372e] tabular-nums">{member.phone}</span>
+                    {member.address?.trim() ? (
+                      <span className="mt-0.5 block text-[13px] font-medium text-[#6b6256]">{member.address}</span>
+                    ) : null}
                     <span className="mt-1 block text-[14px] font-medium text-[#524a3f] tabular-nums">
                       {places(member).map((hold) => `${hold.shift} · Seat ${hold.seat}`).join("  |  ")}
                     </span>
@@ -3024,7 +3064,7 @@ function Members({
                   event.preventDefault();
                   const holds = SHIFTS.filter((item) => plan.picks[item.id]).map((item) => ({ shift: item.id, seat: Number(plan.seats[item.id]) }));
                   const renewals = Math.min(999, Math.max(0, Math.round(Number(plan.renewals) || 0)));
-                  if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds, renewals })) setRenewFor(null);
+                  if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds, renewals, address: plan.address })) setRenewFor(null);
                 }}
                 className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
               >
@@ -3109,6 +3149,16 @@ function Members({
                       </div>
                     </div>
                   </div>
+                  <label className="block text-[13px] font-semibold text-[#3f382f]">
+                    Address
+                    <input
+                      maxLength={240}
+                      placeholder="Village / Mohalla, City (e.g. Jamui, Bihar)"
+                      value={plan.address}
+                      onChange={(event) => setPlan({ ...plan, address: event.target.value })}
+                      className="mt-1.5 w-full rounded-xl border border-[#d8cfc0] bg-[#faf7f1] px-3 py-2 text-[14.5px] font-medium text-[#14120e] placeholder:text-[#92887a] focus:border-[#2a4427] focus:outline-none"
+                    />
+                  </label>
                   <div>
                     <p className="mb-2 text-[13px] font-semibold text-[#3f382f]">Shifts &amp; Seats</p>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -4583,8 +4633,8 @@ function Renewals({
           {expiring.length === 0 ? <li className="text-slate-500">No memberships expiring in the next 3 days.</li> : null}
           {expiring.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
-              <span>{member.name} · {placeText(member)} · {daysLeft(member.expiry)} days · {renewalCountOf(member, payments)} renewals</span>
-              <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white">Remind</button>
+              <span className="min-w-0">{member.name} · {placeText(member)} · {daysLeft(member.expiry)} {daysLeft(member.expiry) === 1 ? "day" : "days"} · {renewalCountOf(member, payments)} renewals</span>
+              <button type="button" onClick={() => onRemind(member)} className="shrink-0 rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#2a4427]">Remind</button>
             </li>
           ))}
         </ul>
@@ -4594,8 +4644,11 @@ function Renewals({
           {expired.length === 0 ? <li className="text-slate-500">No expired members right now.</li> : null}
           {expired.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-2">
-              <span>{member.name} · {placeText(member)} · {renewalCountOf(member, payments)} renewals</span>
-              <button type="button" onClick={() => onRenew(member)} className="rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-[#f6f3ec]">Edit</button>
+              <span className="min-w-0">{member.name} · {placeText(member)} · {renewalCountOf(member, payments)} renewals</span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <button type="button" onClick={() => onRemind(member)} className="rounded-lg bg-[#1d321b] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#2a4427]">Remind</button>
+                <button type="button" onClick={() => onRenew(member)} className="rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#1c1915] hover:bg-[#f0e9dc]">Edit</button>
+              </span>
             </li>
           ))}
           {gone.map((member) => (
@@ -4753,8 +4806,9 @@ function Notifications({
           <h3 className="font-semibold">Expired</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {expired.map((member) => (
-              <li key={member.id} className="rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
-                {member.name} · expired on {pretty(member.expiry)}
+              <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#e4ddd2] bg-[#fffdf8] px-3 py-2">
+                <span className="min-w-0">{member.name} · expired on {pretty(member.expiry)}</span>
+                <button type="button" onClick={() => onRemind(member)} className="shrink-0 rounded-lg bg-[#1d321b] px-2 py-1 text-xs text-white hover:bg-[#2a4427]">WhatsApp</button>
               </li>
             ))}
           </ul>
@@ -4780,32 +4834,66 @@ function Notifications({
 function WhatsApp({
   members,
   text,
+  expiredText,
   onText,
+  onExpiredText,
   onSend,
 }: {
   members: Member[];
   text: string;
+  expiredText: string;
   onText: (value: string) => void;
+  onExpiredText: (value: string) => void;
   onSend: (member: Member) => void;
 }) {
+  const [templateTab, setTemplateTab] = useState<"expiring" | "expired">("expiring");
+  const isExpiredTab = templateTab === "expired";
+  const currentValue = isExpiredTab ? expiredText : text;
+  const defaultValue = isExpiredTab ? DEFAULT_WA_EXPIRED_TEMPLATE : DEFAULT_WA_TEMPLATE;
+  const setCurrentValue = isExpiredTab ? onExpiredText : onText;
+
   return (
     <section className="rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-4">
       <h2 className="text-lg font-semibold">WhatsApp Reminders</h2>
       <p className="mt-1 text-sm text-slate-500">
-        Reminders are prepared for library number <b>93413 77075</b>. Edit the template below, click WhatsApp, then tap Send.
+        Reminders are prepared for library number <b>93413 77075</b>. Expired students automatically receive the <b>Expired</b> message, and active/expiring students receive the <b>Expiring Soon</b> message.
       </p>
+      <div
+        role="group"
+        aria-label="WhatsApp template type"
+        className="mt-3 inline-flex rounded-xl border border-[#dcd3c4] bg-[#faf7f1] p-1"
+      >
+        <button
+          type="button"
+          onClick={() => setTemplateTab("expiring")}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            !isExpiredTab ? "bg-[#1d321b] text-[#fffdf8] shadow-xs" : "text-[#474037] hover:text-[#14120e]"
+          }`}
+        >
+          Expiring Soon
+        </button>
+        <button
+          type="button"
+          onClick={() => setTemplateTab("expired")}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            isExpiredTab ? "bg-[#b93848] text-[#fffdf8] shadow-xs" : "text-[#474037] hover:text-[#14120e]"
+          }`}
+        >
+          Expired
+        </button>
+      </div>
       <textarea
-        value={text}
-        onChange={(event) => onText(event.target.value)}
+        value={currentValue}
+        onChange={(event) => setCurrentValue(event.target.value)}
         className="mt-3 w-full rounded-xl border border-[#dcd3c4] bg-[#faf7f1] px-3.5 py-2.5 text-sm leading-relaxed text-[#14120e] focus:border-[#2a4427] focus:bg-white focus:outline-none"
         rows={6}
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6257]">
         <span>Tip: <b>[Expiry Date]</b> (ya <b>{"{date}"}</b>), <b>{"{name}"}</b>, aur <b>{"{seat}"}</b> send karne par student ke hisab se apne-aap bhar jayenge.</span>
-        {text !== DEFAULT_WA_TEMPLATE ? (
+        {currentValue !== defaultValue ? (
           <button
             type="button"
-            onClick={() => onText(DEFAULT_WA_TEMPLATE)}
+            onClick={() => setCurrentValue(defaultValue)}
             className="rounded-lg border border-[#dcd3c4] bg-[#faf7f1] px-2.5 py-1 font-semibold text-[#1c1915] hover:bg-[#f0e9dc]"
           >
             Reset Template
@@ -4816,14 +4904,26 @@ function WhatsApp({
         {members.length === 0 ? <li className="text-slate-500">Add members first to send WhatsApp reminders.</li> : null}
         {members.map((member) => {
           const left = daysLeft(member.expiry);
-          const tag = left <= 0 ? "Expired" : left <= 3 ? `${left} days left` : "Active";
+          const expired = left <= 0;
+          const tag = expired ? "Expired" : left <= 3 ? `${left} ${left === 1 ? "day" : "days"} left` : "Active";
           return (
             <li key={member.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2">
-              <span>
+              <span className="min-w-0">
                 <span className="block font-medium">{member.name}</span>
-                <span className="text-slate-500">{member.phone} · {pretty(member.expiry)} · {tag}</span>
+                <span className="text-slate-500">
+                  {member.phone} · {pretty(member.expiry)} ·{" "}
+                  <span className={expired ? "font-semibold text-[#a12f3d]" : left <= 3 ? "font-semibold text-[#85611f]" : ""}>
+                    {tag}
+                  </span>
+                </span>
               </span>
-              <button type="button" onClick={() => onSend(member)} className="shrink-0 rounded-lg bg-[#1d321b] px-3 py-2 text-xs text-white">
+              <button
+                type="button"
+                onClick={() => onSend(member)}
+                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium text-white ${
+                  expired ? "bg-[#b93848] hover:bg-[#9f2c3a]" : "bg-[#1d321b] hover:bg-[#2a4427]"
+                }`}
+              >
                 WhatsApp
               </button>
             </li>

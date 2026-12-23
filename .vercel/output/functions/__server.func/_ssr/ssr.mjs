@@ -1,24 +1,19 @@
-import { r as __exportAll } from "../_runtime.mjs";
-import { a as mergeHeaders, c as makeSerovalPlugin, i as defaultSerovalDeserializerPlugins, l as toCrossJSONAsync, n as getNormalizedURL, o as parseSetCookie, p as createSerializationAdapter, r as createRawStreamRPCPlugin, s as splitSetCookieString, t as attachRouterServerSsrUtils, u as toCrossJSONStream } from "../_libs/@tanstack/router-core+[...].mjs";
-import { At as getScriptPreloadAttrs, Bt as isDangerousProtocol, Ft as _getRenderedMatches, Ht as rootRouteId, Kt as require_react, Mt as resolveManifestAssetLink, Nt as resolveManifestCssLink, Pt as waitForReason, Rt as invariant, Ut as isRedirect, Vt as isPromise, Wt as isNotFound, a as isSsrResponse, b as require_jsx_runtime, f as RouterProvider, i as disposeSsrResponse, jt as getStylesheetHref, n as bindSsrResponseToRequest, o as normalizeSsrResponse, r as defineHandlerCallback, s as stripSsrResponseBody, t as renderRouterToStream } from "../_libs/@tanstack/react-router+[...].mjs";
+import "../_runtime.mjs";
+import { a as defaultSerovalDeserializerPlugins, c as makeSerovalPlugin, i as createRawStreamRPCPlugin, l as toCrossJSONAsync, m as createSerializationAdapter, n as attachRouterServerSsrUtils, o as parseSetCookie, r as getNormalizedURL, s as splitSetCookieString, t as getSsrResponseHeaders, u as toCrossJSONStream } from "../_libs/@tanstack/router-core+[...].mjs";
+import { Gt as rootRouteId, Kt as isRedirect, Lt as waitForReason, Nt as resolveManifestAssetLink, Pt as resolveManifestCssLink, Rt as _getRenderedMatches, Ut as isDangerousProtocol, Vt as invariant, Wt as isPromise, Yt as require_react, a as disposeSsrResponse, c as stripSsrResponseBody, i as defineHandlerCallback, jt as getScriptPreloadAttrs, o as isSsrResponse, p as RouterProvider, qt as isNotFound, r as bindSsrResponseToRequest, s as normalizeSsrResponse, t as renderRouterToStream, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { t as fromJSON } from "../_libs/seroval.mjs";
 import { n as createServerHistory } from "../_libs/tanstack__history.mjs";
-// node_modules/.nitro/vite/services/ssr/index.js
-var ssr_exports = /* @__PURE__ */ __exportAll({
-	createServerEntry: () => createServerEntry,
-	default: () => server_default
-});
 require_react();
 var import_jsx_runtime = require_jsx_runtime();
 function StartServer(props) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RouterProvider, { router: props.router });
+	return /* @__PURE__ */ import_jsx_runtime.jsx(RouterProvider, { router: props.router });
 }
 var defaultStreamHandler = defineHandlerCallback(({ request, router, responseHeaders }) => renderRouterToStream({
 	request,
 	router,
 	responseHeaders,
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StartServer, { router })
+	children: /* @__PURE__ */ import_jsx_runtime.jsx(StartServer, { router })
 }));
 function getSetCookieValues(headers) {
 	const headersWithSetCookie = headers;
@@ -488,7 +483,7 @@ function getSerializedResponseState() {
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-CHG7fk_-.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-CwLLTOn9.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -1312,24 +1307,18 @@ function collectStaticHintsFromManifest(manifest, matchedRoutes) {
 		if (!routeManifest) continue;
 		for (const link of routeManifest.preloads ?? []) {
 			const attrs = getScriptPreloadAttrs(manifest, link);
-			const hint = {
-				href: attrs.href,
-				rel: attrs.rel,
-				as: "script"
-			};
-			addEarlyHintFetchAttrs(hint, attrs);
-			hints.push(hint);
+			attrs.as = "script";
+			hints.push(attrs);
 		}
 		for (const link of routeManifest.css ?? []) {
-			const stylesheetHref = getStylesheetHref(link);
-			if (manifest.inlineCss?.styles[stylesheetHref] !== void 0) continue;
-			const resolvedLink = resolveManifestCssLink(link);
+			const { href, crossOrigin } = resolveManifestCssLink(link);
+			if (manifest.inlineCss?.styles[href] !== void 0) continue;
 			const hint = {
-				href: stylesheetHref,
+				href,
 				rel: "preload",
 				as: "style"
 			};
-			if (resolvedLink.crossOrigin !== void 0) hint.crossOrigin = resolvedLink.crossOrigin;
+			if (crossOrigin !== void 0) hint.crossOrigin = crossOrigin;
 			hints.push(hint);
 		}
 	}
@@ -1367,18 +1356,6 @@ function createEarlyHintsEvent(opts) {
 		allLinks: Array.from(opts.sentLinks)
 	};
 }
-function createResponseLinkHeaderEntries(opts) {
-	for (const hint of opts.hints) {
-		const link = serializeEarlyHint(hint);
-		if (opts.sentLinks.has(link)) continue;
-		opts.sentLinks.add(link);
-		opts.entries.push({
-			phase: opts.phase,
-			hint,
-			link
-		});
-	}
-}
 function getResponseLinkHeaderEntries(opts) {
 	if (!opts.filter) return opts.entries.map((entry) => entry.link);
 	try {
@@ -1404,9 +1381,6 @@ function getResponseLinkHeaderFilter(responseLinkHeader) {
 	if (typeof responseLinkHeader !== "object") return;
 	return responseLinkHeader.filter;
 }
-function appendResponseLinkHeaders(opts) {
-	for (const link of getResponseLinkHeaderEntries(opts)) opts.responseHeaders.append("Link", link);
-}
 function collectResponseLinkHeaderEntries(opts) {
 	for (let index = 0; index < opts.event.hints.length; index++) opts.entries.push({
 		phase: opts.phase,
@@ -1415,26 +1389,29 @@ function collectResponseLinkHeaderEntries(opts) {
 	});
 }
 function collectEarlyHintsPhase(opts) {
-	const event = opts.onEarlyHints ? createEarlyHintsEvent({
+	if (!opts.onEarlyHints) {
+		for (const hint of opts.hints) {
+			const link = serializeEarlyHint(hint);
+			if (opts.responseLinkHeaderEntries && !opts.sentLinks.has(link)) opts.responseLinkHeaderEntries.push({
+				phase: opts.phase,
+				hint,
+				link
+			});
+			opts.sentLinks.add(link);
+		}
+		return;
+	}
+	const event = createEarlyHintsEvent({
 		phase: opts.phase,
 		hints: opts.hints,
 		sentLinks: opts.sentLinks,
 		sentHints: opts.sentHints
-	}) : void 0;
-	if (event) notifyEarlyHints(opts.phase, event, opts.onEarlyHints);
-	if (!opts.responseLinkHeaderEntries) return;
-	if (event) {
-		collectResponseLinkHeaderEntries({
-			phase: opts.phase,
-			event,
-			entries: opts.responseLinkHeaderEntries
-		});
-		return;
-	}
-	createResponseLinkHeaderEntries({
+	});
+	if (!event) return;
+	notifyEarlyHints(opts.phase, event, opts.onEarlyHints);
+	if (opts.responseLinkHeaderEntries) collectResponseLinkHeaderEntries({
 		phase: opts.phase,
-		hints: opts.hints,
-		sentLinks: opts.sentLinks,
+		event,
 		entries: opts.responseLinkHeaderEntries
 	});
 }
@@ -1442,8 +1419,9 @@ function createEarlyHintsCollector(opts) {
 	if (!opts?.onEarlyHints && !opts?.responseLinkHeader) return;
 	const sentLinks = /* @__PURE__ */ new Set();
 	const sentHints = opts.onEarlyHints ? new Array() : void 0;
-	const responseLinkHeaderEntries = opts.responseLinkHeader ? new Array() : void 0;
-	const responseLinkHeaderFilter = getResponseLinkHeaderFilter(opts.responseLinkHeader);
+	const { responseLinkHeader } = opts;
+	const filter = getResponseLinkHeaderFilter(responseLinkHeader);
+	const responseLinkHeaderEntries = responseLinkHeader && (filter || opts.onEarlyHints) ? new Array() : void 0;
 	return {
 		collectStatic: ({ manifest, matchedRoutes }) => {
 			if (!matchedRoutes?.length) return;
@@ -1467,12 +1445,12 @@ function createEarlyHintsCollector(opts) {
 			});
 		},
 		appendResponseHeaders: (headers) => {
-			if (!responseLinkHeaderEntries?.length) return;
-			appendResponseLinkHeaders({
-				responseHeaders: headers,
+			if (!responseLinkHeader || responseLinkHeaderEntries?.length === 0) return;
+			const links = responseLinkHeaderEntries ? getResponseLinkHeaderEntries({
 				entries: responseLinkHeaderEntries,
-				filter: responseLinkHeaderFilter
-			});
+				filter
+			}) : sentLinks;
+			for (const link of links) headers.append("Link", link);
 		}
 	};
 }
@@ -1483,35 +1461,48 @@ function normalizeTransformAssetResult(result) {
 function escapeCssString(value) {
 	return value.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\a ").replace(/\r/g, "\\d ").replace(/\f/g, "\\c ");
 }
-async function transformInlineCssTemplate(options) {
-	const { strings, urls } = options.template;
-	if (strings.length !== urls.length + 1) throw new Error(`TanStack Start inlineCss template for ${options.stylesheetHref} is invalid`);
-	let css = strings[0];
-	for (let index = 0; index < urls.length; index++) {
-		const transformed = normalizeTransformAssetResult(await options.transformFn({
-			kind: "css-url",
-			url: urls[index],
-			stylesheetHref: options.stylesheetHref
-		}));
-		css += escapeCssString(transformed.href) + strings[index + 1];
-	}
-	return css;
+async function resumeCss(next, value) {
+	let result = next(await value);
+	while (result !== null) result = next(isPromise(result) ? await result : result);
 }
-async function transformInlineCssStyles(inlineCss, transformFn) {
-	const transformedStyles = {};
-	const transformedEntries = await Promise.all(Object.entries(inlineCss.styles).map(async ([stylesheetHref, css]) => {
-		const template = inlineCss.templates?.[stylesheetHref];
-		return [stylesheetHref, template ? await transformInlineCssTemplate({
-			stylesheetHref,
-			template,
-			transformFn
-		}) : css];
-	}));
-	for (const [stylesheetHref, css] of transformedEntries) transformedStyles[stylesheetHref] = css;
-	return {
-		styles: transformedStyles,
-		...inlineCss.templates ? { templates: inlineCss.templates } : {}
-	};
+function transformInlineCss({ styles, templates }, transformFn) {
+	const sheets = [];
+	let pending;
+	for (const stylesheetHref of Object.keys(styles)) {
+		const template = templates?.[stylesheetHref];
+		if (!template) continue;
+		const { strings, urls } = template;
+		let css = strings[0];
+		let index = 0;
+		sheets.push({ next(previous) {
+			if (index > 0) css += escapeCssString(normalizeTransformAssetResult(previous).href) + strings[index];
+			else if (strings.length !== urls.length + 1) throw new Error(`TanStack Start inlineCss template for ${stylesheetHref} is invalid`);
+			if (index === urls.length) {
+				styles[stylesheetHref] = css;
+				return null;
+			}
+			return transformFn({
+				kind: "css-url",
+				url: urls[index++],
+				stylesheetHref
+			});
+		} });
+	}
+	while (sheets.length) {
+		let active = 0;
+		for (const sheet of sheets) try {
+			const value = sheet.next(sheet.previous);
+			if (isPromise(value)) (pending ??= []).push(resumeCss(sheet.next, value));
+			else if (value !== null) {
+				sheet.previous = value;
+				sheets[active++] = sheet;
+			}
+		} catch (error) {
+			(pending ??= []).push(Promise.reject(error));
+		}
+		sheets.length = active;
+	}
+	return pending;
 }
 function resolveTransformAssetsCrossOrigin(config, kind) {
 	if (!config) return void 0;
@@ -1562,55 +1553,87 @@ function resolveTransformAssetsConfig(transform) {
 		cache: transform.cache !== false
 	};
 }
+var linkGroups = ["preloads", "css"];
 function assignManifestLink(link, next) {
-	if (typeof link === "string") return next.crossOrigin ? next : next.href;
+	const { href, crossOrigin } = normalizeTransformAssetResult(next);
+	if (typeof link === "string") return crossOrigin ? {
+		href,
+		crossOrigin
+	} : href;
 	const nextLink = {
 		...link,
-		href: next.href
+		href
 	};
-	if (next.crossOrigin) nextLink.crossOrigin = next.crossOrigin;
+	if (crossOrigin) nextLink.crossOrigin = crossOrigin;
 	else delete nextLink.crossOrigin;
 	return nextLink;
 }
 async function transformManifestAssets(source, transformFn, _opts) {
+	if (_opts?.inlineCss === false && source.inlineCss) {
+		source = { ...source };
+		delete source.inlineCss;
+	}
 	const manifest = structuredClone(source);
-	const inlineCssEnabled = _opts?.inlineCss !== false;
+	const transform = (context) => {
+		const value = transformFn(context);
+		return isPromise(value) ? Promise.resolve(value) : value;
+	};
 	const scriptTransforms = /* @__PURE__ */ new Map();
 	const transformScript = (url) => {
 		const cached = scriptTransforms.get(url);
-		if (cached) return cached;
-		const transformed = Promise.resolve(transformFn({
+		if (cached !== void 0) return cached;
+		const value = transform({
 			url,
 			kind: "script"
-		})).then(normalizeTransformAssetResult);
-		scriptTransforms.set(url, transformed);
-		return transformed;
+		});
+		scriptTransforms.set(url, value);
+		return value;
 	};
-	if (!inlineCssEnabled) delete manifest.inlineCss;
-	else if (manifest.inlineCss) manifest.inlineCss = await transformInlineCssStyles(manifest.inlineCss, transformFn);
+	const assignScript = (link, value) => {
+		const assigned = assignManifestLink(link, value);
+		if (typeof value !== "string") scriptTransforms.set(resolveManifestAssetLink(link).href, assigned);
+		return assigned;
+	};
+	if (manifest.inlineCss?.templates) {
+		const pending = transformInlineCss(manifest.inlineCss, transform);
+		if (pending) await Promise.all(pending);
+	}
 	for (const route of Object.values(manifest.routes)) {
-		if (route.preloads?.length) route.preloads = await Promise.all(route.preloads.map(async (link) => {
-			const resolved = resolveManifestAssetLink(link);
-			const result = await transformScript(resolved.href);
-			return assignManifestLink(link, {
-				href: result.href,
-				crossOrigin: result.crossOrigin
+		for (const group of linkGroups) {
+			const links = route[group];
+			if (!links?.length || group === "css" && manifest.inlineCss) continue;
+			const assign = group === "preloads" ? assignScript : assignManifestLink;
+			const results = new Array(links.length);
+			let pending;
+			for (let i = 0; i < links.length; i++) try {
+				const link = links[i];
+				const url = resolveManifestAssetLink(link).href;
+				const value = group === "preloads" ? transformScript(url) : transform({
+					url,
+					kind: "stylesheet"
+				});
+				if (isPromise(value)) (pending ??= []).push(value.then((result) => {
+					results[i] = assign(link, result);
+				}));
+				else results[i] = value;
+			} catch (error) {
+				(pending ??= []).push(Promise.reject(error));
+			}
+			results.forEach((value, index) => {
+				try {
+					results[index] = assign(links[index], value);
+				} catch (error) {
+					(pending ??= []).push(Promise.reject(error));
+				}
 			});
-		}));
-		if (route.css?.length && !manifest.inlineCss) route.css = await Promise.all(route.css.map(async (link) => {
-			const result = normalizeTransformAssetResult(await transformFn({
-				url: resolveManifestCssLink(link).href,
-				kind: "stylesheet"
-			}));
-			return assignManifestLink(link, {
-				href: result.href,
-				crossOrigin: result.crossOrigin
-			});
-		}));
+			if (pending) await Promise.all(pending);
+			route[group] = results;
+		}
 		if (route.scripts?.length) for (const script of route.scripts) {
 			const src = script.attrs?.src;
 			if (typeof src !== "string") continue;
-			const result = await transformScript(src);
+			const value = transformScript(src);
+			const result = normalizeTransformAssetResult(assignScript(src, isPromise(value) ? await value : value));
 			script.attrs = {
 				...script.attrs,
 				src: result.href
@@ -1801,11 +1824,6 @@ var ServerFunctionSerializationAdapter = createSerializationAdapter({
 		return fn;
 	}
 });
-function getStartResponseHeaders(router) {
-	const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
-	const matches = _getRenderedMatches(router.stores.matches.get());
-	return matches.some((match) => match.headers) ? mergeHeaders(headers, ...matches.map((match) => match.headers)) : headers;
-}
 var cachedEntries;
 var defaultCsrfMiddleware = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" });
 var getCachedBaseManifest = createCachedBaseManifestLoader(() => getStartManifest());
@@ -1814,7 +1832,7 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		import("./router-Q7jOzpSx.mjs").then((n) => n.t),
+		import("./router-DYvZJ-zl.mjs"),
 		import("./start-COmmreO7.mjs"),
 		import("./empty-plugin-adapters-CeyhLWeJ.mjs")
 	]);
@@ -1835,9 +1853,8 @@ var ROUTER_BASEPATH = "/";
 var SERVER_FN_BASE = "/_serverFn/";
 var IS_PRERENDERING = process.env.TSS_PRERENDERING === "true";
 var IS_SHELL_ENV = process.env.TSS_SHELL === "true";
-var IS_DEV = false;
-var ERR_NO_RESPONSE = IS_DEV ? `It looks like you forgot to return a response from your server route handler. If you want to defer to the app router, make sure to have a component set in this route.` : "Internal Server Error";
-var ERR_NO_DEFER = IS_DEV ? `You cannot defer to the app router if there is no component defined on this route.` : "Internal Server Error";
+var ERR_NO_RESPONSE = "Internal Server Error";
+var ERR_NO_DEFER = "Internal Server Error";
 function throwRouteHandlerError() {
 	throw new Error(ERR_NO_RESPONSE);
 }
@@ -2065,8 +2082,7 @@ async function executeMiddleware(middlewares, terminal, ctx, signal, event, term
 * ```
 */
 function createStartHandler(cbOrOptions) {
-	const handlerOptions = typeof cbOrOptions === "function" ? {} : cbOrOptions;
-	const cb = typeof cbOrOptions === "function" ? cbOrOptions : cbOrOptions.handler;
+	const { handler: cb, ssr, ...handlerOptions } = typeof cbOrOptions === "function" ? { handler: cbOrOptions } : cbOrOptions;
 	const finalManifestResolver = createFinalManifestResolver({
 		...handlerOptions,
 		cacheCreateTransform: true
@@ -2076,8 +2092,7 @@ function createStartHandler(cbOrOptions) {
 	const startRequestResolver = async (request, requestOpts, event) => {
 		const signal = request.signal;
 		let router;
-		let routerPromise;
-		let responseOwnsCleanup = false;
+		let cleanupOwner = "handler";
 		let response;
 		try {
 			signal.throwIfAborted();
@@ -2117,12 +2132,11 @@ function createStartHandler(cbOrOptions) {
 				executedRequestMiddlewares = /* @__PURE__ */ new Set();
 				flattenedRequestMiddlewares = flattenMiddlewares(requestMiddleware, void 0, executedRequestMiddlewares);
 			}
+			let routerResult;
 			const getRouter = () => {
-				routerPromise ??= (async () => {
-					signal.throwIfAborted();
+				if (routerResult) return routerResult;
+				const setupRouter = (requestRouter) => {
 					const routerUrl = url === requestUrl ? getNormalizedURL(url).url : url;
-					const pendingRouter = entries.routerEntry.getRouter();
-					const requestRouter = isPromise(pendingRouter) ? await waitForReason(pendingRouter, signal) : pendingRouter;
 					let isShell = IS_SHELL_ENV;
 					if (IS_PRERENDERING && !isShell) isShell = request.headers.get(HEADERS.TSS_SHELL) === "true";
 					const history = createServerHistory(routerUrl.pathname + routerUrl.search + routerUrl.hash);
@@ -2137,12 +2151,19 @@ function createStartHandler(cbOrOptions) {
 					});
 					router = requestRouter;
 					return requestRouter;
-				})();
-				return routerPromise;
+				};
+				try {
+					signal.throwIfAborted();
+					const pendingRouter = entries.routerEntry.getRouter();
+					routerResult = isPromise(pendingRouter) ? waitForReason(pendingRouter, signal).then(setupRouter) : setupRouter(pendingRouter);
+				} catch (error) {
+					routerResult = Promise.reject(error);
+				}
+				return routerResult;
 			};
 			const handlerType = isServerFnRequest ? "serverFn" : "router";
 			const startContext = {
-				getRouter,
+				getRouter: () => routerResult = Promise.resolve(getRouter()),
 				startOptions: requestStartOptions,
 				request,
 				executedRequestMiddlewares,
@@ -2168,19 +2189,23 @@ function createStartHandler(cbOrOptions) {
 						getBaseManifest: () => getBaseManifest(matchedRoutes)
 					});
 					const manifest = isPromise(pendingManifest) ? await waitForReason(pendingManifest, signal) : pendingManifest;
+					if (cleanupOwner !== "handler") throw new DOMException("Document request abandoned", "AbortError");
 					const earlyHints = createEarlyHintsForRequest(requestOpts);
 					earlyHints?.collectStatic({
 						manifest,
 						matchedRoutes
 					});
 					const storedStartContext = getStartContext({ throwIfNotFound: false });
-					attachRouterServerSsrUtils({
+					const documentSsr = attachRouterServerSsrUtils({
 						router: routerInstance,
+						request,
+						streaming: requestOpts?.ssr?.streaming ?? ssr?.streaming,
 						manifest,
 						getRequestAssets: () => storedStartContext?.requestAssets
 					});
 					routerInstance.options.additionalContext = { serverContext };
 					await routerInstance.load({
+						_document: documentSsr,
 						_signal: signal,
 						_skipLocationUpdate: true
 					});
@@ -2192,7 +2217,7 @@ function createStartHandler(cbOrOptions) {
 						signal
 					});
 					signal.throwIfAborted();
-					const responseHeaders = getStartResponseHeaders(routerInstance);
+					const responseHeaders = getSsrResponseHeaders(routerInstance, "text/html; charset=utf-8");
 					earlyHints?.appendResponseHeaders(responseHeaders);
 					signal.throwIfAborted();
 					return normalizeSsrResponse(await cb({
@@ -2252,12 +2277,15 @@ function createStartHandler(cbOrOptions) {
 			}
 			bindSsrResponseToRequest(router, result, signal);
 			signal.throwIfAborted();
-			responseOwnsCleanup = result.serverSsrCleanup === "stream";
+			if (result.serverSsrCleanup === "stream") cleanupOwner = "stream";
 			response = result.response;
 		} finally {
-			if (router?.serverSsr && !responseOwnsCleanup) {
-				router.serverSsr.cleanup();
-				if (response) response = finalizeResponse(response, event);
+			if (cleanupOwner === "handler") {
+				cleanupOwner = "done";
+				if (router?.serverSsr) {
+					router.serverSsr.cleanup();
+					if (response) response = finalizeResponse(response, event);
+				}
 			}
 		}
 		return response;
@@ -2288,7 +2316,8 @@ async function handleRedirectResponse(ssrResponse, getRouter, signal, serializeR
 		opts.href = href;
 		redirect.headers.set("Location", href);
 	} else {
-		const router = await getRouter();
+		const pendingRouter = getRouter();
+		const router = isPromise(pendingRouter) ? await pendingRouter : pendingRouter;
 		signal.throwIfAborted();
 		router.resolveRedirect(redirect);
 	}
@@ -2327,7 +2356,8 @@ function withParsedParams(handler, matchedRoutes) {
 	};
 }
 async function handleServerRoutes({ getRouter, request, executeRouter, context, executedRequestMiddlewares, signal, event }) {
-	const router = await getRouter();
+	const pendingRouter = getRouter();
+	const router = isPromise(pendingRouter) ? await pendingRouter : pendingRouter;
 	const { pathname } = router.latestLocation;
 	const [matchedRoutes, rawParams, foundRoute] = router.getMatchedRoutes(pathname);
 	const isExactMatch = foundRoute && rawParams["**"] === void 0;
@@ -2376,4 +2406,4 @@ async function handleServerRoutes({ getRouter, request, executeRouter, context, 
 var fetch = createStartHandler(defaultStreamHandler);
 var createServerEntry = createServerEntry$1;
 var server_default = createServerEntry({ fetch });
-export { createServerEntry, server_default as default, ssr_exports as t };
+export { createServerEntry, server_default as default };

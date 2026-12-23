@@ -1,8 +1,8 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { Kt as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
+import { Yt as require_react, x as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { a as deleteApp, c as initializeApp, o as getApp, s as getApps } from "../_libs/@firebase/app+[...].mjs";
-import { c as signInWithEmailAndPassword, d as signOut, n as createUserWithEmailAndPassword, r as getAuth, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import "../_libs/firebase.mjs";
+import { c as signInWithEmailAndPassword, d as signOut, n as createUserWithEmailAndPassword, r as getAuth, t as GoogleAuthProvider } from "../_libs/firebase__auth.mjs";
 import { a as onSnapshot, c as updateDoc, d as doc, f as getFirestore, i as limit, l as writeBatch, m as serverTimestamp, n as getDoc, o as query, p as initializeFirestore, r as getDocs, s as setDoc, t as deleteDoc, u as collection } from "../_libs/@firebase/firestore+[...].mjs";
 // node_modules/.nitro/vite/services/ssr/assets/orbit-loader-BGdOI_Sa.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
@@ -925,7 +925,7 @@ var REAL_BUBBLES = [
 	}
 ];
 function OrbitLoader({ caption, label = "Loading" }) {
-	(0, import_react.useEffect)(() => {
+	import_react.useEffect(() => {
 		if (!isSoundEnabled()) return;
 		playWaterRipple();
 		const interval = window.setInterval(() => {
@@ -933,7 +933,7 @@ function OrbitLoader({ caption, label = "Loading" }) {
 		}, 520);
 		return () => window.clearInterval(interval);
 	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "grid h-full min-h-svh w-full place-items-center overflow-hidden bg-white px-6 text-[#1b241b]",
 		role: "status",
 		"aria-live": "polite",
@@ -944,141 +944,141 @@ function OrbitLoader({ caption, label = "Loading" }) {
 				playWaterRipple();
 			}
 		},
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex flex-col items-center",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "relative size-76 sm:size-84",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
 					viewBox: "0 0 260 260",
 					className: "orbit-spin size-full",
 					"aria-hidden": "true",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("defs", { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 								id: "koiBodyGrad",
 								x1: "0%",
 								y1: "15%",
 								x2: "100%",
 								y2: "85%",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "0%",
 										stopColor: "#fde1a6"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "45%",
 										stopColor: "#f3a81e"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "100%",
 										stopColor: "#cf660c"
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 								id: "koiBellyHighlight",
 								x1: "0%",
 								y1: "0%",
 								x2: "100%",
 								y2: "0%",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "0%",
 										stopColor: "#ffffff",
 										stopOpacity: "0.92"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "65%",
 										stopColor: "#ffffff",
 										stopOpacity: "0.35"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "100%",
 										stopColor: "#ffffff",
 										stopOpacity: "0"
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 								id: "koiFinGrad",
 								x1: "0%",
 								y1: "0%",
 								x2: "100%",
 								y2: "100%",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 									offset: "0%",
 									stopColor: "#f3a81e",
 									stopOpacity: "0.88"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 									offset: "100%",
 									stopColor: "#2a4427",
 									stopOpacity: "0.22"
 								})]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
 								id: "koiTailGrad",
 								x1: "0%",
 								y1: "50%",
 								x2: "100%",
 								y2: "50%",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "0%",
 										stopColor: "#d87010",
 										stopOpacity: "0.95"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "60%",
 										stopColor: "#f3a81e",
 										stopOpacity: "0.72"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "100%",
 										stopColor: "#fbd384",
 										stopOpacity: "0.28"
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("radialGradient", {
 								id: "realBubbleGrad",
 								cx: "34%",
 								cy: "30%",
 								r: "68%",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "0%",
 										stopColor: "#ffffff",
 										stopOpacity: "0.98"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "48%",
 										stopColor: "#e8f1ea",
 										stopOpacity: "0.35"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "80%",
 										stopColor: "#2a4427",
 										stopOpacity: "0.14"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "94%",
 										stopColor: "#2a4427",
 										stopOpacity: "0.42"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
 										offset: "100%",
 										stopColor: "#f3a81e",
 										stopOpacity: "0.58"
 									})
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("filter", {
 								id: "fishDropGlow",
 								x: "-20%",
 								y: "-20%",
 								width: "140%",
 								height: "140%",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("feDropShadow", {
 									dx: "0",
 									dy: "2",
 									stdDeviation: "2.2",
@@ -1093,12 +1093,12 @@ function OrbitLoader({ caption, label = "Loading" }) {
 							const cy = 130 + b.r * Math.sin(rad);
 							const highlightR = Math.max(.6, b.size * .28);
 							const f = (n) => n.toFixed(2);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
 								opacity: b.opacity,
 								className: "bubble-anim",
 								style: { animationDelay: b.delay },
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: f(cx),
 										cy: f(cy),
 										r: f(b.size),
@@ -1107,14 +1107,14 @@ function OrbitLoader({ caption, label = "Loading" }) {
 										strokeWidth: b.size > 4 ? "0.9" : "0.65",
 										strokeOpacity: .48
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: f(cx - b.size * .34),
 										cy: f(cy - b.size * .34),
 										r: f(highlightR),
 										fill: "#ffffff",
 										fillOpacity: .98
 									}),
-									b.size >= 4 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									b.size >= 4 ? /* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: f(cx + b.size * .28),
 										cy: f(cy + b.size * .3),
 										r: f(highlightR * .65),
@@ -1124,62 +1124,62 @@ function OrbitLoader({ caption, label = "Loading" }) {
 								]
 							}, idx);
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+						/* @__PURE__ */ import_jsx_runtime.jsx("g", {
 							transform: "translate(130 35)",
 							filter: "url(#fishDropGlow)",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
 								className: "fish-body-anim",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-11 -7 C-4 -18, 6 -21, 11 -13 C6 -8, -3 -6, -11 -7 Z",
 										fill: "url(#koiFinGrad)",
 										className: "fish-fin-left"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-11 7 C-4 18, 6 21, 11 13 C6 8, -3 6, -11 7 Z",
 										fill: "url(#koiFinGrad)",
 										className: "fish-fin-right"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M12 -5 C16 -12, 22 -12, 23 -6 C19 -4, 15 -4, 12 -5 Z",
 										fill: "url(#koiFinGrad)"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M12 5 C16 12, 22 12, 23 6 C19 4, 15 4, 12 5 Z",
 										fill: "url(#koiFinGrad)"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("g", {
 										transform: "translate(27 0)",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("path", {
 											d: "M-2 0 C7 -9, 18 -13, 25 -10 C20 -4, 19 -1, 21 0 C19 1, 20 4, 25 10 C18 13, 7 9, -2 0 Z",
 											fill: "url(#koiTailGrad)",
 											className: "fish-tail-anim"
 										})
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-33 0 C-31 -7, -19 -11, -3 -10 C11 -9, 21 -4, 29 0 C21 4, 11 9, -3 10 C-19 11, -31 7, -33 0 Z",
 										fill: "url(#koiBodyGrad)"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-17 -5 C-11 -8, -2 -7, 2 -3 C-2 0, -10 1, -16 -2 Z",
 										fill: "#2a4427",
 										fillOpacity: "0.82"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M5 1 C11 -1, 17 1, 19 4 C14 6, 8 6, 5 1 Z",
 										fill: "#b85309",
 										fillOpacity: "0.78"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-26 -1 C-14 -4, 2 -4, 19 -1 C8 -1, -10 -1, -26 -1 Z",
 										fill: "url(#koiBellyHighlight)"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-4 0 C3 -2, 13 -1.5, 19 0 C13 1.5, 3 2, -4 0 Z",
 										fill: "#ffffff",
 										fillOpacity: "0.75"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("path", {
 										d: "M-18 -6 C-15 -3, -15 3, -18 6",
 										fill: "none",
 										stroke: "#7b3c07",
@@ -1187,25 +1187,25 @@ function OrbitLoader({ caption, label = "Loading" }) {
 										strokeOpacity: "0.55",
 										strokeLinecap: "round"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: "-24",
 										cy: "-5.2",
 										r: "2.1",
 										fill: "#172415"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: "-24.6",
 										cy: "-5.8",
 										r: "0.75",
 										fill: "#ffffff"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: "-24",
 										cy: "5.2",
 										r: "2.1",
 										fill: "#172415"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
 										cx: "-24.6",
 										cy: "4.6",
 										r: "0.75",
@@ -1215,17 +1215,17 @@ function OrbitLoader({ caption, label = "Loading" }) {
 							})
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-10 text-center",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "namrata-blink font-accent-italic text-2xl font-bold tracking-tight text-forest-deep sm:text-3xl",
 						children: "Namrata"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "font-site mt-1 text-xs font-bold tracking-[0.22em] text-amber-deep uppercase",
 						children: label
 					})]
 				})]
-			}), caption ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			}), caption ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 				className: "mt-1 text-[11px] font-semibold tracking-[0.22em] text-forest/65 uppercase",
 				children: caption
 			}) : null]
