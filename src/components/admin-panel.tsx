@@ -3054,7 +3054,7 @@ function Members({
         if (!editingMember || typeof document === "undefined") return null;
         return createPortal(
           <div
-            className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+            className="modal-backdrop-smooth fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
             onClick={() => setRenewFor(null)}
           >
             <div className="flex min-h-full items-center justify-center py-4">
@@ -3066,7 +3066,7 @@ function Members({
                   const renewals = Math.min(999, Math.max(0, Math.round(Number(plan.renewals) || 0)));
                   if (onRenew(editingMember, { joined: plan.start, expiry: plan.expiry, holds, renewals, address: plan.address })) setRenewFor(null);
                 }}
-                className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
+                className="modal-content-smooth w-full max-w-lg overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
               >
                 <header className="flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]">
                   <div className="min-w-0">
@@ -3824,7 +3824,7 @@ function Seats({
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#e6dfd3]">
                 <div
-                  className={`h-full rounded-full transition-all ${item.bar}`}
+                  className={`h-full rounded-full transition-[width] duration-300 ease-out ${item.bar}`}
                   style={{ width: `${item.pct}%` }}
                 />
               </div>
@@ -3979,7 +3979,7 @@ function Seats({
                           ? `${member.name} (${member.phone})`
                           : "Available"
                     }
-                    className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-all sm:min-h-[4.9rem] ${
+                    className={`flex min-h-[4.6rem] flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center leading-none transition-colors duration-150 sm:min-h-[4.9rem] ${
                       parkedSeat
                         ? "border-[#d1ad55] bg-[#f5e7c4] text-[#4e3911] hover:bg-[#edd9a8]"
                         : member
@@ -4132,13 +4132,13 @@ function Seats({
       {picked && pickedRow && shift === "All" && !activeInspectShift && typeof document !== "undefined"
         ? createPortal(
             <div
-              className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+              className="modal-backdrop-smooth fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
               onClick={() => setPicked(null)}
             >
               <div className="flex min-h-full items-center justify-center py-4">
                 <article
                   onClick={(event) => event.stopPropagation()}
-                  className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
+                  className="modal-content-smooth w-full max-w-md overflow-hidden rounded-2xl border border-[#e5ded3] bg-[#fffdf8] shadow-xl"
                 >
                   <header className="flex items-center justify-between gap-3 bg-[#1b331a] px-5 py-4 text-[#fffdf8]">
                     <div>
@@ -4203,11 +4203,11 @@ function Seats({
       {picked && activeInspectShift && chosen && typeof document !== "undefined"
         ? createPortal(
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+          className="modal-backdrop-smooth fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
           onClick={() => { setPicked(null); setInspectShift(null); setEditing(false); setRenewing(false); }}
         >
           <div className="flex min-h-full items-center justify-center py-4">
-          <div className="w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
+          <div className="modal-content-smooth w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
             <button
               type="button"
               onClick={() => { setPicked(null); setInspectShift(null); setEditing(false); setRenewing(false); }}
@@ -4415,14 +4415,14 @@ function Seats({
       {picked && activeInspectShift && !chosen && typeof document !== "undefined"
         ? createPortal(
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
+          className="modal-backdrop-smooth fixed inset-0 z-50 overflow-y-auto bg-[#162816]/45 p-3 backdrop-blur-[2px]"
           onClick={() => { setPicked(null); setInspectShift(null); }}
         >
           <div className="flex min-h-full items-center justify-center py-4">
             <form
               onSubmit={save}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl"
+              className="modal-content-smooth w-full max-w-md rounded-2xl border border-[#e4ddd2] bg-[#fffdf8] p-5 text-sm shadow-xl"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[17px] font-bold text-[#1c1915]">Seat {picked} is available</p>

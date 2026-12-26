@@ -223,6 +223,9 @@
 .ribbon-track {
   display: flex;
   width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   animation: ribbon-scroll 28s linear infinite;
 }
 
@@ -231,15 +234,45 @@
 }
 
 @media (hover: hover) {
-  button {
-    transition-property: background-color, color, border-color, box-shadow, transform;
-    transition-duration: 180ms;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  button,
+  .press {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  button:active {
-    transition-duration: 80ms;
+  button:active,
+  .press:active {
+    transform: scale(0.98);
   }
+}
+
+@keyframes modalBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalContentSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-backdrop-smooth {
+  animation: modalBackdropFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity;
+}
+
+.modal-content-smooth {
+  animation: modalContentSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .desk-bg {
@@ -350,7 +383,8 @@ html {
 }
 
 .admin-view-enter {
-  animation: adminViewEnter 190ms cubic-bezier(0.2, 0, 0, 1);
+  animation: adminViewEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
 }
 
 .admin-shell button:active:not(:disabled) {
